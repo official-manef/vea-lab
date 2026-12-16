@@ -1,0 +1,224 @@
+[
+  {
+    "id": "change-2026-12-17-rona-pilot",
+    "date": "2026-12-17",
+    "title": "RONA website pilot results published",
+    "summary": "Published cache-inclusive RONA pilot summary for DeepSeek 1214 and Gemini 4 Neon High, plain vs guide, one run per condition. All four pages passed 4/4 functional checks and exceeded the 14,000-character limit; raw pages remain restricted and measuredAt is not verified.",
+    "studyId": "rona",
+    "kind": "data",
+    "breaksTrend": false,
+    "sources": [
+      {
+        "label": "PR #8: RONA results",
+        "url": "https://github.com/official-manef/vea-lab/pull/8"
+      },
+      {
+        "label": "Commit 577e1b1",
+        "url": "https://github.com/official-manef/vea-lab/commit/577e1b181fcc2b59b872ffceeda2b88eb7de5ecd"
+      }
+    ]
+  },
+  {
+    "id": "change-2026-12-16-three-files-results",
+    "date": "2026-12-16",
+    "title": "VEA 3.3 three-file artifact results published",
+    "summary": "Published 18 static-check observations for three short artifacts across DeepSeek 1017, DeepSeek 1214 and Gemini 4 Neon High, plain vs guide. Totals out of 15: 1017 11 to 14, 1214 15 to 14, Gemini 15 to 15. Guide fixed 1017 funnel counts; Markdown-fenced HTML cost one point on two guide forms. First six DeepSeek guide CLI invocations failed before inference and were re-run after baselines; post hoc guard follow-up is separate (1214 5/5, 1017 INVALID_TOOL).",
+    "studyId": "three-files",
+    "kind": "data",
+    "breaksTrend": true,
+    "sources": [
+      {
+        "label": "PR #7: VEA 3.3",
+        "url": "https://github.com/official-manef/vea-lab/pull/7"
+      },
+      {
+        "label": "Commit 0e492eb",
+        "url": "https://github.com/official-manef/vea-lab/commit/0e492eb068b7e5ca143424893f0ebee319ac2c28"
+      },
+      {
+        "label": "Three-file README",
+        "url": "https://github.com/official-manef/vea-lab/blob/main/evals/v3_3/README.md"
+      }
+    ]
+  },
+  {
+    "id": "change-2026-12-16-mcp-traffic-results",
+    "date": "2026-12-16",
+    "title": "VEA 3.3 MCP traffic replay results published",
+    "summary": "Published replay totals over 13 known recipes: classic [80 calls, 163,694 bytes], compact single [58, 161,457], compact 2,400-token window [16, 143,591]. All transports delivered identical instructions; no provider token, speed or cost saving is inferred.",
+    "studyId": "mcp",
+    "kind": "data",
+    "breaksTrend": true,
+    "sources": [
+      {
+        "label": "PR #7: VEA 3.3",
+        "url": "https://github.com/official-manef/vea-lab/pull/7"
+      },
+      {
+        "label": "Commit 0e492eb",
+        "url": "https://github.com/official-manef/vea-lab/commit/0e492eb068b7e5ca143424893f0ebee319ac2c28"
+      },
+      {
+        "label": "Traffic JSON",
+        "url": "https://github.com/official-manef/vea-lab/blob/main/evals/v3_3/traffic.json"
+      }
+    ]
+  },
+  {
+    "id": "change-2026-12-16-planner-3-3-results",
+    "date": "2026-12-16",
+    "title": "VEA 3.3 deterministic planner checks published",
+    "summary": "Published structural replay results for VEA 3.3.0 (graph digest 9847b355...): 48 skills, 13 example recipes replayed 10 times each (130 deterministic reruns) and 6 invalid requests blocked; CLI and MCP plan IDs and stages agree. Offline determinism only, not model quality.",
+    "studyId": "planner",
+    "kind": "data",
+    "breaksTrend": true,
+    "sources": [
+      {
+        "label": "PR #7: VEA 3.3",
+        "url": "https://github.com/official-manef/vea-lab/pull/7"
+      },
+      {
+        "label": "Commit 0e492eb",
+        "url": "https://github.com/official-manef/vea-lab/commit/0e492eb068b7e5ca143424893f0ebee319ac2c28"
+      },
+      {
+        "label": "Results JSON",
+        "url": "https://github.com/official-manef/vea-lab/blob/main/evals/v3_3/results.json"
+      }
+    ]
+  },
+  {
+    "id": "change-2026-12-16-three-files-scorer-freeze",
+    "date": "2026-12-16",
+    "title": "VEA 3.3 artifact contracts and scorer frozen",
+    "summary": "Froze three short artifact briefs and precommitted static checks and score.py before inference. The 3.2 guide diagnostic and 3.3 artifact/scorer sets differ and are not comparable as a trend.",
+    "studyId": "three-files",
+    "kind": "scorer",
+    "breaksTrend": true,
+    "sources": [
+      {
+        "label": "PR #7: VEA 3.3",
+        "url": "https://github.com/official-manef/vea-lab/pull/7"
+      },
+      {
+        "label": "Commit 9e3d0a1",
+        "url": "https://github.com/official-manef/vea-lab/commit/9e3d0a16dd9c692735e6c24bb3244b1fdd79d3fb"
+      },
+      {
+        "label": "Scorer",
+        "url": "https://github.com/official-manef/vea-lab/blob/main/evals/v3_3/score.py"
+      }
+    ]
+  },
+  {
+    "id": "change-2026-12-16-three-files-followup",
+    "date": "2026-12-16",
+    "title": "Three-file guard follow-up reported separately",
+    "summary": "Post hoc reminder suffix on guided HTML form: DeepSeek 1214 returned plain HTML and passed 5/5; DeepSeek 1017 returned INVALID_TOOL and no usable document, a transport failure rather than a model answer. Not merged into primary n = 1 results and no causal claim is made.",
+    "studyId": "three-files",
+    "kind": "correction",
+    "breaksTrend": false,
+    "sources": [
+      {
+        "label": "PR #7: VEA 3.3",
+        "url": "https://github.com/official-manef/vea-lab/pull/7"
+      },
+      {
+        "label": "Commit 0e492eb",
+        "url": "https://github.com/official-manef/vea-lab/commit/0e492eb068b7e5ca143424893f0ebee319ac2c28"
+      },
+      {
+        "label": "Three-file follow-up note",
+        "url": "https://github.com/official-manef/vea-lab/blob/main/evals/v3_3/README.md"
+      }
+    ]
+  },
+  {
+    "id": "change-2026-12-16-guides-3-2-results",
+    "date": "2026-12-16",
+    "title": "VEA 3.2 guide diagnostic results published",
+    "summary": "Published 48-item guide diagnostic across three runtimes and conditions none / v3.1 / v3.2: 1017 44 / 48 / 40 (v3.2 has 6 invalid from one malformed batch and 8 misses), 1214 47 / 48 / 48, Gemini 48 / 48 / 48. Guide prompts changed from 3.1 to 3.2; no evidence 3.2 improves on 3.1.",
+    "studyId": "guides",
+    "kind": "data",
+    "breaksTrend": true,
+    "sources": [
+      {
+        "label": "PR #6: VEA 3.2",
+        "url": "https://github.com/official-manef/vea-lab/pull/6"
+      },
+      {
+        "label": "Commit b6fd2d4",
+        "url": "https://github.com/official-manef/vea-lab/commit/b6fd2d496e91e8e831d82ed8a256ed776ae9d1da"
+      },
+      {
+        "label": "Guide README",
+        "url": "https://github.com/official-manef/vea-lab/blob/main/evals/v3_2/README.md"
+      }
+    ]
+  },
+  {
+    "id": "change-2026-12-16-guides-followup",
+    "date": "2026-12-16",
+    "title": "Separate 1017 guide follow-up correction",
+    "summary": "Post hoc 24-request follow-up for DeepSeek 1017 under the same 48 questions and frozen scoring: 3.1 42/48, 3.2 44/48, guard 48/48. One sample per batch; the first run still stands and follow-up is not merged into primary results.",
+    "studyId": "guides",
+    "kind": "correction",
+    "breaksTrend": false,
+    "sources": [
+      {
+        "label": "PR #6: VEA 3.2",
+        "url": "https://github.com/official-manef/vea-lab/pull/6"
+      },
+      {
+        "label": "Commit b6fd2d4",
+        "url": "https://github.com/official-manef/vea-lab/commit/b6fd2d496e91e8e831d82ed8a256ed776ae9d1da"
+      },
+      {
+        "label": "Guide follow-up note",
+        "url": "https://github.com/official-manef/vea-lab/blob/main/evals/v3_2/README.md"
+      }
+    ]
+  },
+  {
+    "id": "change-2026-12-16-guides-scorer-freeze",
+    "date": "2026-12-16",
+    "title": "VEA 3.2 diagnostic questions, scoring and controls frozen",
+    "summary": "Froze 48 multiple-choice items, scoring and prompt arrays before evaluation. Guide prompt changes from 3.1 to 3.2 make cross-version comparisons non-comparable for trends.",
+    "studyId": "guides",
+    "kind": "scorer",
+    "breaksTrend": true,
+    "sources": [
+      {
+        "label": "PR #6: VEA 3.2",
+        "url": "https://github.com/official-manef/vea-lab/pull/6"
+      },
+      {
+        "label": "Commit f232288",
+        "url": "https://github.com/official-manef/vea-lab/commit/f2322880d5f19b416b033e00e3a17a0c446ca40d"
+      },
+      {
+        "label": "Guide protocol and scores",
+        "url": "https://github.com/official-manef/vea-lab/tree/main/evals/v3_2"
+      }
+    ]
+  },
+  {
+    "id": "change-2026-12-16-planner-3-1",
+    "date": "2026-12-16",
+    "title": "VEA 3.1 interactive planner and reproducible case checks",
+    "summary": "Published the interactive VEA 3.1 planner and reproducible fixture/case checks. Planner checks are offline deterministic structural checks, not model quality or user outcomes.",
+    "studyId": "planner",
+    "kind": "data",
+    "breaksTrend": false,
+    "sources": [
+      {
+        "label": "PR #5: VEA 3.1",
+        "url": "https://github.com/official-manef/vea-lab/pull/5"
+      },
+      {
+        "label": "Commit fbdfe4b",
+        "url": "https://github.com/official-manef/vea-lab/commit/fbdfe4b14cd586eccd221606e06392742cd36e69"
+      }
+    ]
+  }
+]

@@ -1,14 +1,18 @@
 """Compile the explorer snapshots from the same catalog used by the HTTP service."""
-import json,sys
+import json,re,sys
 from pathlib import Path
 
 root=Path(sys.argv[1]).resolve()
 site=Path(__file__).resolve().parent
 sys.path.insert(0,str(root))
+sys.path.insert(0,str(site))
 import vea, vea_engine as e, vea_cases
+import build_evidence
+
 graph=vea.graph()
 results=json.loads((site.parent/'evals/v3_3/results.json').read_text())
-assert results['graph']==e.digest(graph)
+assert vea.VERSION=='3.3.0',vea.VERSION
+assert results['graph']==e.digest(graph),(results['graph'],e.digest(graph))
 cases={}
 for key,item in vea_cases.CASES.items():
     plan=e.plan(graph,key,**item.get('options',{}))
@@ -17,7 +21,41 @@ for key,item in vea_cases.CASES.items():
     cases[key]=dict(item,optional=optional,plan={k:plan[k] for k in ('stages','dependencies','reasons','estimated_tokens')})
 catalog={k:{key:r[key] for key in ('id','description','tags','output','aliases','packs','cost')} for k,r in graph.items()}
 stats={k:results[k] for k in ('version','replays','blocked','skills')}
-data=dict(cases=cases,skills=catalog,stats=stats,study=json.loads((site/'study.json').read_text()))
-js=json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
-html=(site/'template.html').read_text().replace('%%CSS%%',(site/'style.css').read_text()).replace('%%APP%%',(site/'app.js').read_text()).replace('%%DATA%%',js)
-(site/'index.html').write_text(html)
+
+# Validate and aggregate before touching the existing build output.
+evidence=build_evidence.build(site)
+data=dict(cases=cases,skills=catalog,stats=stats,evidence=evidence)
+js=json.dumps(data,ensure_ascii=False,separators=(',',':'),sort_keys=True)
+js=js.replace('<',r'\u003c').replace('>',r'\u003e').replace('&',r'\u0026').replace('\u2028',r'\u2028').replace('\u2029',r'\u2029')
+
+def read(name):
+    return (site/name).read_text(encoding='utf8')
+
+def script(name):
+    text=read(name).replace('</script',r'<\/script')
+    if re.search(r'''['"]use strict['"]\s*(?:\r?\n)+\s*\(\s*function''',text):
+        raise ValueError(name+': missing semicolon after use strict directive')
+    if re.search(r'''\}\)\(\)\s*(?:\r?\n)+\s*\(\s*function''',text):
+        raise ValueError(name+': consecutive IIFEs need a semicolon separator')
+    stripped=text.rstrip()
+    if stripped and not stripped.endswith(';'):
+        text=stripped+';\n'
+    return text
+
+html=read('template.html')
+for key,value in {
+    '%%CSS%%':read('style.css'),
+    '%%RESULTS_CSS%%':read('results.css'),
+    '%%APP%%':script('app.js'),
+    '%%RESULTS_CORE%%':script('results_core.js'),
+    '%%RESULTS_IO%%':script('results_io.js'),
+    '%%RESULTS_OVERVIEW%%':script('results_overview.js'),
+    '%%RESULTS_BOARD%%':script('results_board.js'),
+    '%%RESULTS_COMPARE%%':script('results_compare.js'),
+    '%%RESULTS_META%%':script('results_meta.js'),
+    '%%RESULTS%%':script('results.js'),
+    '%%DATA%%':js,
+}.items():
+    html=html.replace(key,value)
+assert '%%' not in html, 'unreplaced template placeholder'
+(site/'index.html').write_text(html,encoding='utf8')

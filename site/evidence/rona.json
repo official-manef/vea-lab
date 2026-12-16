@@ -1,0 +1,275 @@
+{
+  "id": "rona",
+  "title": "RONA website",
+  "shortTitle": "RONA",
+  "kind": "pilot",
+  "question": "Did the VEA website guide help each model build the RONA booking page with fewer tokens and less time?",
+  "summary": "In one run per condition, both models finished sooner with the VEA website guide. DeepSeek 1214 used fewer tokens with VEA, while Gemini 4 Neon High used more once separately reported cache reads were included. All four pages passed 4/4 functional checks and exceeded the 14,000-character limit; this pilot cannot establish a consistent improvement in design quality.",
+  "veaVersion": "3.3.0",
+  "guideVersion": "3.3.0",
+  "rubricVersion": "rona-functional-checks-v1",
+  "recipeIds": ["website"],
+  "measuredAt": null,
+  "publishedAt": "2026-12-17",
+  "protocol": "Both models received the same RONA booking brief. VEA runs added nine website guides and model-specific instructions; no manual edits were made and failed attempts were excluded. One run per variant (n=1). At 360 px, four functional checks covered the price for four people, the capacity limit after switching times, rejection of an invalid email and the final total for two people. Pages also faced a 14,000-character limit. Time runs from API request or CLI launch to completion, includes network latency and excludes guide preparation. Changes are calculated before rounding.",
+  "unit": "Single run per variant (one booking-page generation); aggregated rows are descriptive n=1 comparisons within each model.",
+  "validity": {
+    "label": "Pilot",
+    "requires": [
+      "repeated runs per condition",
+      "independent scoring of design quality"
+    ],
+    "passed": false,
+    "note": "Descriptive pilot with one run per variant; all four pages passed 4/4 functional checks but exceeded the 14,000-character limit, and this test cannot establish a consistent improvement in design quality."
+  },
+  "access": {
+    "level": "public-summary",
+    "raw": "restricted",
+    "note": "The four interactive pages and raw logs have restricted access. Only summary results are public."
+  },
+  "sources": [
+    {
+      "label": "RONA public summary in site/app.js at reference commit",
+      "url": "https://github.com/official-manef/vea-lab/blob/98ea50ed7c95155ce70ea243b6620ce0faadcb06/site/app.js"
+    },
+    {
+      "label": "VEA 3.3.0 protocol and evaluation files",
+      "url": "https://github.com/official-manef/vea-lab/tree/main/evals/v3_3"
+    }
+  ],
+  "limits": [
+    "One run per variant (n=1); no confidence intervals or consistent design-quality claim.",
+    "All four pages exceeded the 14,000-character limit.",
+    "Raw interactive pages and logs are restricted; only the public summary is available.",
+    "Time includes network latency and excludes guide preparation; cache use can affect timing.",
+    "DeepSeek (Ollama API) and Gemini (agy CLI) use different system contexts and token accounting.",
+    "Token volume includes separately reported cache reads; billing depends on provider rates and was not measured."
+  ],
+  "metrics": [
+    {
+      "id": "time",
+      "label": "Time",
+      "unit": "s",
+      "direction": "lower",
+      "precision": 2,
+      "selectable": true,
+      "deltaMode": "relative-percent",
+      "denominator": "1 run per condition",
+      "aggregation": "single run per condition (descriptive pilot)",
+      "missing": "N/A",
+      "comparability": "same brief, rubric, VEA version, tools and timing policy; within-model guide effect requires same model, effort and runtime",
+      "basis": "observed"
+    },
+    {
+      "id": "volume",
+      "label": "Tokens",
+      "unit": "tokens",
+      "direction": "lower",
+      "precision": 0,
+      "selectable": true,
+      "deltaMode": "relative-percent",
+      "denominator": "1 run per condition",
+      "aggregation": "single run per condition (descriptive pilot)",
+      "missing": "N/A",
+      "comparability": "same brief, rubric, VEA version, tools and token accounting; volume includes API total plus separately reported cache reads without double counting; billing is not inferred",
+      "basis": "observed"
+    }
+  ],
+  "variants": [
+    {
+      "id": "deepseek-1214-plain",
+      "modelKey": "deepseek-1214",
+      "modelId": "ollama-cloud/deepseek-v4.1-flash:1214",
+      "label": "DeepSeek 1214",
+      "modelLabel": "DeepSeek V4.1 Flash 1214",
+      "family": "DeepSeek",
+      "provider": "Ollama API",
+      "runtime": "Ollama API",
+      "effort": null,
+      "condition": "plain",
+      "status": "measured",
+      "statusReason": null,
+      "recipeVersion": "3.3.0",
+      "notes": "Same model run without the VEA website guide; no manual edits."
+    },
+    {
+      "id": "deepseek-1214-guide",
+      "modelKey": "deepseek-1214",
+      "modelId": "ollama-cloud/deepseek-v4.1-flash:1214",
+      "label": "DeepSeek 1214",
+      "modelLabel": "DeepSeek V4.1 Flash 1214",
+      "family": "DeepSeek",
+      "provider": "Ollama API",
+      "runtime": "Ollama API",
+      "effort": null,
+      "condition": "guide",
+      "status": "measured",
+      "statusReason": null,
+      "recipeVersion": "3.3.0",
+      "notes": "Same model with nine website guides and model-specific instructions via VEA 3.3.0; no manual edits."
+    },
+    {
+      "id": "gemini-4-neon-high-plain",
+      "modelKey": "gemini-4-neon-high",
+      "modelId": "gemini-4-neon-high",
+      "label": "Gemini 4 Neon High",
+      "modelLabel": "Gemini 4 Neon High",
+      "family": "Gemini",
+      "provider": "agy CLI",
+      "runtime": "agy CLI",
+      "effort": null,
+      "condition": "plain",
+      "status": "measured",
+      "statusReason": null,
+      "recipeVersion": "3.3.0",
+      "notes": "Same model run without the VEA website guide; no manual edits."
+    },
+    {
+      "id": "gemini-4-neon-high-guide",
+      "modelKey": "gemini-4-neon-high",
+      "modelId": "gemini-4-neon-high",
+      "label": "Gemini 4 Neon High",
+      "modelLabel": "Gemini 4 Neon High",
+      "family": "Gemini",
+      "provider": "agy CLI",
+      "runtime": "agy CLI",
+      "effort": null,
+      "condition": "guide",
+      "status": "measured",
+      "statusReason": null,
+      "recipeVersion": "3.3.0",
+      "notes": "Same model with nine website guides and model-specific instructions via VEA 3.3.0; reported cache reads separately."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "rona-booking",
+      "label": "RONA booking page"
+    }
+  ],
+  "observations": [
+    {
+      "id": "obs-1",
+      "studyId": "rona",
+      "variantId": "deepseek-1214-plain",
+      "taskId": "rona-booking",
+      "repeatId": "1",
+      "pairId": "deepseek-1214-pair",
+      "elapsedMs": 108284,
+      "input": null,
+      "output": null,
+      "providerTotal": 32945,
+      "cacheReadExtra": null,
+      "volume": 32945,
+      "checksPassed": 4,
+      "checksTotal": 4,
+      "constraintFailures": ["length_limit_14000"],
+      "checks": null,
+      "billedAmount": null,
+      "currency": null,
+      "missingReasons": {
+        "input": "not reported publicly",
+        "output": "not reported publicly",
+        "cacheReadExtra": "not reported separately",
+        "billedAmount": "provider billing not measured",
+        "currency": "provider currency not reported"
+      },
+      "provenance": "public summary migrated from site/app.js @ 98ea50e"
+    },
+    {
+      "id": "obs-2",
+      "studyId": "rona",
+      "variantId": "deepseek-1214-guide",
+      "taskId": "rona-booking",
+      "repeatId": "1",
+      "pairId": "deepseek-1214-pair",
+      "elapsedMs": 82674,
+      "input": null,
+      "output": null,
+      "providerTotal": 30829,
+      "cacheReadExtra": null,
+      "volume": 30829,
+      "checksPassed": 4,
+      "checksTotal": 4,
+      "constraintFailures": ["length_limit_14000"],
+      "checks": null,
+      "billedAmount": null,
+      "currency": null,
+      "missingReasons": {
+        "input": "not reported publicly",
+        "output": "not reported publicly",
+        "cacheReadExtra": "not reported separately",
+        "billedAmount": "provider billing not measured",
+        "currency": "provider currency not reported"
+      },
+      "provenance": "public summary migrated from site/app.js @ 98ea50e"
+    },
+    {
+      "id": "obs-3",
+      "studyId": "rona",
+      "variantId": "gemini-4-neon-high-plain",
+      "taskId": "rona-booking",
+      "repeatId": "1",
+      "pairId": "gemini-4-neon-high-pair",
+      "elapsedMs": 118246,
+      "input": null,
+      "output": null,
+      "providerTotal": 35179,
+      "cacheReadExtra": null,
+      "volume": 35179,
+      "checksPassed": 4,
+      "checksTotal": 4,
+      "constraintFailures": ["length_limit_14000"],
+      "checks": null,
+      "billedAmount": null,
+      "currency": null,
+      "missingReasons": {
+        "input": "not reported publicly",
+        "output": "not reported publicly",
+        "cacheReadExtra": "not reported separately",
+        "billedAmount": "provider billing not measured",
+        "currency": "provider currency not reported"
+      },
+      "provenance": "public summary migrated from site/app.js @ 98ea50e"
+    },
+    {
+      "id": "obs-4",
+      "studyId": "rona",
+      "variantId": "gemini-4-neon-high-guide",
+      "taskId": "rona-booking",
+      "repeatId": "1",
+      "pairId": "gemini-4-neon-high-pair",
+      "elapsedMs": 108763,
+      "input": null,
+      "output": null,
+      "providerTotal": 20631,
+      "cacheReadExtra": 17185,
+      "volume": 37816,
+      "checksPassed": 4,
+      "checksTotal": 4,
+      "constraintFailures": ["length_limit_14000"],
+      "checks": null,
+      "billedAmount": null,
+      "currency": null,
+      "missingReasons": {
+        "input": "not reported publicly",
+        "output": "not reported publicly",
+        "billedAmount": "provider billing not measured",
+        "currency": "provider currency not reported"
+      },
+      "provenance": "public summary migrated from site/app.js @ 98ea50e"
+    }
+  ],
+  "aggregates": [],
+  "notes": [
+    "Tokens include cache reads. Changes compare each model with its own run without VEA.",
+    "All four pages passed 4/4 functional checks. All four exceeded the 14,000-character limit. This test cannot establish a consistent improvement in design quality.",
+    "Both models received the same RONA brief. Nine website guides and model-specific instructions were added for the VEA runs; no manual edits were made and failed attempts were excluded.",
+    "At 360 px, the four functional checks were the price for four people, the capacity limit after switching times, rejection of an invalid email and the final total for two people.",
+    "Volume adds reported input, output and separately reported cache reads, counting reasoning tokens only once. Only Gemini with VEA reported cache reads separately (20,631 + 17,185 = 37,816). These counts measure volume; billing depends on provider rates.",
+    "Time includes network latency from API request or CLI launch to completion and excludes guide preparation. Changes were calculated before rounding. Cache use can affect timing, and DeepSeek (Ollama API) and Gemini (agy CLI) use different system contexts and token accounting.",
+    "The four interactive pages and raw logs have restricted access. Only summary results are public.",
+    "measuredAt is not verified and is null; publishedAt is supported by the public summary commit and PR #8 date (2026-12-17)."
+  ],
+  "followup": null
+}

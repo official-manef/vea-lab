@@ -1,90 +1,144 @@
-"""Optional external browser QA in a disposable Playwright environment."""
-from playwright.sync_api import sync_playwright
-import sys
+#!/usr/bin/env python3
+"""Run the local offline browser QA suite through Node Playwright.
 
-url=sys.argv[1]
-errors=[]
-with sync_playwright() as runner:
-    b=runner.chromium.launch()
-    for w in [320,375,768,820,1024,1366]:
-        page=b.new_page(viewport={'width':w,'height':850},has_touch=w<800,reduced_motion='reduce')
-        page.set_default_timeout(3500)
-        page.on('pageerror',lambda e:errors.append(str(e)))
-        def verify():
-            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(w,page.url)
-            assert not errors,errors
-        def click(q):
-            page.locator(q).first.click()
-        page.goto(url)
-        verify()
-        print(w,'task',page.locator('#pick' if w<=800 else '.choice').first.bounding_box()['y'],flush=True)
-        assert page.locator('.step').count()==9
-        click('#id')
-        assert 'pendaftaran' in page.inner_text('#brief')
-        click('#next')
-        assert 'Requirements' in page.inner_text('#cursor')
-        click('#example')
-        assert page.locator('blockquote').count()==1
-        click('#steps')
-        page.locator('.step summary').first.focus()
-        page.keyboard.press('Enter')
-        page.wait_for_selector('.step[open]')
-        verify()
-        if w<=800:
-            page.select_option('#pick','video')
-        else:
-            click('.choice[href="#planner/video"]')
-        page.wait_for_selector('[data-key="vea-video-audit"]')
-        assert page.locator('[data-key="vea-video-voice"]').count()==0
-        click('#edit')
-        verify()
-        if w==375:
-            page.route('**/api/mcp',lambda route:route.abort())
-            click('#submit')
-            page.get_by_text('The planner is unavailable.',exact=False).wait_for()
-            assert page.locator('#submit').is_enabled()
-            page.unroute('**/api/mcp')
-        click('#theme')
-        click('nav a[href="#skills"]')
-        page.wait_for_selector('#query')
-        assert page.locator('.catalog details').count()==48
-        page.fill('#query','vea-code-ui')
-        assert page.locator('.catalog details').count()==1
-        click('.catalog summary')
-        click('[data-add]')
-        verify()
-        page.fill('#query','impossible-query-xyz')
-        assert 'No matching' in page.inner_text('#catalog')
-        click('#clear')
-        page.select_option('#pack','education')
-        assert page.locator('.catalog details').count()==2
-        click('.catalog summary')
-        click('[data-add]')
-        assert page.locator('[data-remove]').count()==2
-        verify()
-        click('nav a[href="#results"]')
-        page.wait_for_selector('#chart')
-        assert page.locator('#rona').count()==1
-        rows=page.locator('#rona tbody tr:has(td)')
-        assert rows.count()==4
-        for row,expected in zip(rows.all(),[
-            ('32,945','108.28 s'),('30,829','−6.4%','82.67 s','−23.7%'),
-            ('35,179','118.25 s'),('37,816','+7.5%','108.76 s','−8.0%')
-        ]):
-            assert all(value in row.inner_text() for value in expected)
-        click('#rona summary')
-        assert '20,631 + 17,185 = 37,816' in page.inner_text('#rona details')
-        assert not page.locator('#rona a, #rona iframe').count()
-        verify()
-        for col in range(4):
-            click('[data-m="%d"]'%col)
-            assert page.locator('.metricrow').count()==5
-        click('.faq:has(table) summary')
-        assert page.locator('.faq tbody tr').count()==13
-        verify()
-        click('nav a[href="#setup"]')
-        page.wait_for_selector('h2')
-        verify()
-        page.close()
-    b.close()
-print('All browser checks passed')
+The actual checks live in ``site/browser_check.mjs``. Python is only the
+launcher: it resolves Node and the Playwright package, sets NODE_PATH, and
+propagates the child exit code. No third-party Python packages are required.
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+DEFAULT_URL = "http://127.0.0.1:4173"
+SITE_DIR = Path(__file__).resolve().parent
+ROOT_DIR = SITE_DIR.parent
+NODE_SCRIPT = SITE_DIR / "browser_check.mjs"
+
+
+def _url_from_args() -> str:
+    args = sys.argv[1:]
+    for i, arg in enumerate(args):
+        if arg == "--url" and i + 1 < len(args):
+            return args[i + 1]
+        if arg.startswith("--url="):
+            return arg.split("=", 1)[1]
+    positional = [a for a in args if not a.startswith("-")]
+    if positional:
+        return positional[0]
+    value = os.environ.get("PREVIEW_URL", "").strip()
+    return value or DEFAULT_URL
+
+
+def _playwright_root(candidate: str) -> Path | None:
+    """Return a directory suitable for NODE_PATH, or None if not usable."""
+    if not candidate:
+        return None
+    base = Path(candidate).expanduser()
+    try:
+        base = base.resolve()
+    except OSError:
+        return None
+    if not base.exists():
+        return None
+
+    # PLAYWRIGHT_NODE_PATH may point at node_modules, the package itself, or
+    # the parent of node_modules.
+    for root in (base, base.parent, base / "node_modules"):
+        pkg = root / "playwright" / "package.json"
+        if pkg.is_file():
+            return root
+    pkg = base / "package.json"
+    if pkg.is_file():
+        try:
+            import json
+
+            data = json.loads(pkg.read_text(encoding="utf8"))
+            if str(data.get("name", "")).startswith("playwright"):
+                return base.parent
+        except Exception:
+            pass
+    return None
+
+
+def _resolve_playwright() -> tuple[Path, list[str]]:
+    candidates: list[str] = []
+    for env_name in ("PLAYWRIGHT_NODE_PATH", "NODE_PATH"):
+        value = os.environ.get(env_name, "")
+        if value:
+            candidates.extend(p for p in value.split(os.pathsep) if p)
+    candidates.extend(
+        [
+            str(SITE_DIR / "node_modules"),
+            str(ROOT_DIR / "node_modules"),
+        ]
+    )
+
+    seen: set[str] = set()
+    checked: list[str] = []
+    for candidate in candidates:
+        root = _playwright_root(candidate)
+        checked.append(candidate)
+        if root is not None and str(root) not in seen:
+            seen.add(str(root))
+            return root, checked
+    return None, checked  # type: ignore[return-value]
+
+
+def _resolve_node() -> str | None:
+    node = os.environ.get("NODE", "").strip() or "node"
+    return shutil.which(node)
+
+
+def main() -> int:
+    url = _url_from_args()
+    node = _resolve_node()
+    if not node:
+        print(
+            "[browser_check] Node.js was not found in PATH. Install Node or set NODE.",
+            file=sys.stderr,
+        )
+        return 2
+    if not NODE_SCRIPT.is_file():
+        print(f"[browser_check] Missing browser script: {NODE_SCRIPT}", file=sys.stderr)
+        return 2
+    root, checked = _resolve_playwright()
+    if root is None:
+        print(
+            "[browser_check] Playwright module not found. Set PLAYWRIGHT_NODE_PATH "
+            "or NODE_PATH to a node_modules directory containing playwright. "
+            f"Checked: {', '.join(checked)}",
+            file=sys.stderr,
+        )
+        return 2
+
+    env = os.environ.copy()
+    existing_node_path = env.get("NODE_PATH", "")
+    parts = [str(root)]
+    if existing_node_path:
+        parts.extend(p for p in existing_node_path.split(os.pathsep) if p)
+    env["NODE_PATH"] = os.pathsep.join(dict.fromkeys(parts))
+    env["PREVIEW_URL"] = url
+    env.setdefault("PLAYWRIGHT_NODE_PATH", str(root))
+
+    print(
+        f"[browser_check] node={node} playwright={root} preview={url}",
+        flush=True,
+    )
+    try:
+        proc = subprocess.run(
+            [node, str(NODE_SCRIPT), url],
+            cwd=str(ROOT_DIR),
+            env=env,
+        )
+    except OSError as exc:
+        print(f"[browser_check] Failed to launch Node: {exc}", file=sys.stderr)
+        return 2
+    return int(proc.returncode)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

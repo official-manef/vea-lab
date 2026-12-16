@@ -26,3 +26,14 @@ for name in ('LICENSE','NOTICE','LICENSE-APACHE-2.0'):
 transport=(site/'api/mcp.py').read_text()
 assert transport.count('compact=False')==1
 (out/'api/compact.py').write_text(transport.replace('compact=False','compact=True'))
+expected={
+    'index.html','LICENSE.txt','NOTICE.txt','LICENSE-APACHE-2.0.txt',
+    'api/mcp.py','api/compact.py',
+    '_vea/__init__.py','_vea/data.py','_vea/vea_rank.py','_vea/vea_engine.py',
+    '_vea/vea_mcp.py','_vea/vea_cases.py',
+}
+actual={p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file()}
+extra=actual-expected
+assert not extra, 'unexpected files in export: '+', '.join(sorted(extra))
+assert expected<=actual, 'missing files in export: '+', '.join(sorted(expected-actual))
+assert not any('__pycache__' in p.parts or p.suffix in ('.pyc','.env') or p.name.startswith('.') for p in out.rglob('*')), 'cache/private file in export'

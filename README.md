@@ -24,6 +24,49 @@ Totals here sum all runtime calls per task, including selection. The [original t
 
 [Task prompts](evals/comparative/frozen_tasks.json) · [Scoring rules](evals/comparative/rubric.py) · [Sanitized outputs](evals/comparative/results/live-all.json) · [Offline audit](evals/comparative/results/offline-checks.json)
 
+## Results evidence boards
+
+[Results](https://vea.manef.dev/#results) is the entry point for model comparisons. It is built from one
+structured source per study in `site/evidence/`, validated and aggregated by `site/build_evidence.py` and
+embedded into the standalone `site/index.html` by `site/render.py`. The UI never keeps a second copy of a
+published number in markup.
+
+- Overview `#results` answers the supported questions (RONA website time, Three files static checks and
+  guide effects, 48 guide checks) and states which answers are not available yet (cost, design quality,
+  a cross-task winner).
+- Directory `#results/all` lists all six evidence sets: `#results/board/rona`, `three-files`, `guides`,
+  `planner`, `mcp`, `routing`. Filters, sort state, search and comparisons are URL-addressable, and the
+  board supports copy-link, CSV and JSON export of public filtered fields.
+- Profiles and evidence: `#results/model/deepseek-1214`, `#results/study/rona`,
+  `#results/compare?study=rona&models=deepseek-1214,gemini-4-neon-high`,
+  `#results/methodology`, `#results/changes`.
+- Legacy Results anchors (`#results/rona`, `#results/three-files`, `#results/tool-calls`,
+  `#results/guides`, `#results/planner`, `#results/model-study`) resolve to the matching board.
+- The RONA pilot is one run per variant (n=1): all four pages passed 4/4 functional checks and exceeded
+  the 14,000-character limit. Raw pages and logs remain restricted; only the public summary is evidence.
+  Three files guide effects, guide multiple-choice checks, planner determinism, MCP transport bytes and
+  the older five-approach routing study stay separate and are never combined into a composite score.
+
+Build and test evidence/Results offline (Python 3.10+ standard library; Node 18+ only for the JS unit
+checks and the optional browser QA):
+
+```sh
+python3 site/build_evidence.py site
+PYTHONDONTWRITEBYTECODE=1 python3 site/test_evidence.py
+node site/test_results_core.mjs
+node site/test_results_io.mjs
+python3 site/render.py /path/to/pinned/vea-3.3.0
+node --check site/app.js
+python3 site/package.py /path/to/pinned/vea-3.3.0 /tmp/vea-export
+PYTHONDONTWRITEBYTECODE=1 python3 site/test_http.py /tmp/vea-export
+PYTHONDONTWRITEBYTECODE=1 python3 site/test_export.py /tmp/vea-export
+```
+
+Browser QA uses an external Playwright environment (Node) against a local preview of the exported
+directory: `python3 site/browser_check.py "$PREVIEW_URL"`. Set `PLAYWRIGHT_NODE_PATH` (or `NODE_PATH`) to a
+`node_modules` directory that contains Playwright; no machine-specific paths are embedded in the repo.
+See `docs/evidence-ui-contract.md` and `site/evidence/CONTRACT.md` for the module and data contracts.
+
 ## Reproduce offline checks
 
 Python 3.10+ with the standard library. Run from the repo root.

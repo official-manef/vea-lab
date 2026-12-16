@@ -1,0 +1,318 @@
+{
+  "id": "routing",
+  "title": "Study 01 - Workflow routing",
+  "shortTitle": "Routing",
+  "kind": "comparative",
+  "question": "How do five routing and skill-loading approaches compare on ten synthetic tasks for task passes, prompt size, exact routing and total tokens?",
+  "summary": "Study 01 old model study: five approaches on ten synthetic tasks with one model (DeepSeek V4.1 Flash 1214) and one run per task-arm. Published aggregates: No skill 8/10 passed, 454.9 prompt bytes, N/A exact matches, 5,823.6 total tokens/task; Description proxy 9, 4,079.5, 9, 13,998.3; All eight skills 9, 27,822.9, N/A, 11,745.7; Original router 8, 3,399.7, 8, 12,918.3; Phrase prototype 7, 2,938.1, 4, 7,413.2. Sample cannot establish a general winner or cross-model parity.",
+  "veaVersion": "2.0.0",
+  "guideVersion": "2.0.0",
+  "rubricVersion": "evals/comparative/rubric.py @ 98ea50e (published Study 01 aggregate snapshot)",
+  "recipeIds": [],
+  "measuredAt": null,
+  "publishedAt": "2026-12-16",
+  "protocol": "Historical Study 01 comparative experiment: ten synthetic tasks across eight workflows, one model profile (DeepSeek V4.1 Flash 1214), five approaches (no skill, description proxy, all eight skills, original legacy router with AI evidence, phrase prototype pinned to product snapshot 28f5ac0), one run per task-arm, behavior rubric separate from routing exact-match count. Aggregates come from site/study.json and README 'What changed after testing'; per-task observations are not available in this public summary.",
+  "unit": "ten synthetic tasks per approach; published arm aggregates (mean prompt bytes and mean total tokens per task across all runtime calls); no per-task observation rows.",
+  "validity": {
+    "label": "Pilot",
+    "requires": [
+      "multiple models and runs per task-arm",
+      "larger task sample",
+      "independent replication",
+      "per-task observations for uncertainty intervals"
+    ],
+    "passed": false,
+    "note": "Ten synthetic tasks, one model, one run per task-arm; descriptive directional evidence only, not a general winner or cross-model parity."
+  },
+  "access": {
+    "level": "public-summary",
+    "raw": "restricted",
+    "note": "Only published arm aggregates are in the evidence UI; raw transcripts and per-task outputs are not embedded here."
+  },
+  "sources": [
+    {
+      "label": "Comparative experiment files",
+      "url": "https://github.com/official-manef/vea-lab/tree/main/evals/comparative"
+    },
+    {
+      "label": "README - What changed after testing",
+      "url": "https://github.com/official-manef/vea-lab/blob/main/README.md"
+    },
+    {
+      "label": "Published aggregate snapshot",
+      "url": "https://github.com/official-manef/vea-lab/blob/main/site/study.json"
+    }
+  ],
+  "limits": [
+    "Ten synthetic tasks, one model, one run per task-arm; cannot establish a general winner or cross-model parity.",
+    "README table sums all runtime calls per task, including selection, while the original table averages per call; the two bases must not be mixed.",
+    "No per-task observations are available in the public summary; only published aggregates exist and none are synthesized.",
+    "Fixed approaches (No skill, All eight skills) have no routing selection, so exactMatches is null (N/A), not zero.",
+    "Description proxy is a proxy, not a real platform router; phrase prototype scores describe the pinned experiment, not the final CLI or a native client."
+  ],
+  "metrics": [
+    {
+      "id": "tasksPassed",
+      "label": "Tasks passed",
+      "unit": "tasks",
+      "direction": "higher",
+      "precision": 0,
+      "selectable": true,
+      "deltaMode": "percentage-points",
+      "denominatorValue": 10,
+      "denominator": "10 synthetic tasks",
+      "aggregation": "published count of behavior tasks passed out of 10 per approach",
+      "missing": "N/A",
+      "comparability": "same 10 synthetic tasks, rubric, model and runtime; descriptive approach comparison only, not cross-model parity",
+      "basis": "observed"
+    },
+    {
+      "id": "promptBytes",
+      "label": "Mean prompt bytes",
+      "unit": "bytes",
+      "direction": "lower",
+      "precision": 1,
+      "selectable": true,
+      "deltaMode": "relative-percent",
+      "denominator": "mean per task prompt bytes (published aggregate)",
+      "aggregation": "published mean task prompt bytes per approach",
+      "missing": "N/A",
+      "comparability": "same tasks and model; different approaches include different prompt content; descriptive only",
+      "basis": "observed"
+    },
+    {
+      "id": "exactMatches",
+      "label": "Exact routing matches",
+      "unit": "tasks",
+      "direction": "higher",
+      "precision": 0,
+      "selectable": true,
+      "deltaMode": "percentage-points",
+      "denominatorValue": 10,
+      "denominator": "10 synthetic tasks",
+      "aggregation": "published count of tasks with exact intended skill-set selection out of 10",
+      "missing": "N/A for fixed methods with no routing selection",
+      "comparability": "method-specific routing selection; fixed methods have no routing decision so value is null (N/A), not zero",
+      "basis": "observed"
+    },
+    {
+      "id": "totalTokens",
+      "label": "Mean total tokens per task",
+      "unit": "tokens",
+      "direction": "lower",
+      "precision": 1,
+      "selectable": true,
+      "deltaMode": "relative-percent",
+      "denominator": "mean across 10 tasks summing all runtime calls per task",
+      "aggregation": "published mean total runtime tokens per task, including all calls for an arm",
+      "missing": "N/A",
+      "comparability": "same model and tasks; README totals sum all runtime calls per task, while the original table averages per call; no provider billing claim",
+      "basis": "observed"
+    }
+  ],
+  "variants": [
+    {
+      "id": "no-skill",
+      "modelKey": "no-skill",
+      "modelId": null,
+      "label": "No skill",
+      "modelLabel": "No skill",
+      "family": null,
+      "provider": null,
+      "runtime": null,
+      "effort": null,
+      "condition": "no-skill",
+      "status": "measured",
+      "statusReason": null,
+      "recipeVersion": "2.0.0",
+      "notes": "Fixed method without routing selection."
+    },
+    {
+      "id": "description-proxy",
+      "modelKey": "description-proxy",
+      "modelId": null,
+      "label": "Description proxy",
+      "modelLabel": "Description proxy",
+      "family": null,
+      "provider": null,
+      "runtime": null,
+      "effort": null,
+      "condition": "description-proxy",
+      "status": "measured",
+      "statusReason": null,
+      "recipeVersion": "2.0.0",
+      "notes": "Exact routing matches 9/10."
+    },
+    {
+      "id": "all-eight",
+      "modelKey": "all-eight",
+      "modelId": null,
+      "label": "All eight skills",
+      "modelLabel": "All eight skills",
+      "family": null,
+      "provider": null,
+      "runtime": null,
+      "effort": null,
+      "condition": "all-eight",
+      "status": "measured",
+      "statusReason": null,
+      "recipeVersion": "2.0.0",
+      "notes": "Fixed method without routing selection."
+    },
+    {
+      "id": "original-router",
+      "modelKey": "original-router",
+      "modelId": null,
+      "label": "Original router",
+      "modelLabel": "Original router",
+      "family": null,
+      "provider": null,
+      "runtime": null,
+      "effort": null,
+      "condition": "original-router",
+      "status": "measured",
+      "statusReason": null,
+      "recipeVersion": "2.0.0",
+      "notes": "Exact routing matches 8/10."
+    },
+    {
+      "id": "phrase-prototype",
+      "modelKey": "phrase-prototype",
+      "modelId": null,
+      "label": "Phrase prototype",
+      "modelLabel": "Phrase prototype",
+      "family": null,
+      "provider": null,
+      "runtime": null,
+      "effort": null,
+      "condition": "phrase-prototype",
+      "status": "measured",
+      "statusReason": null,
+      "recipeVersion": "2.0.0",
+      "notes": "Exact routing matches 4/10."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "study01-task-1",
+      "label": "Synthetic task 1"
+    },
+    {
+      "id": "study01-task-2",
+      "label": "Synthetic task 2"
+    },
+    {
+      "id": "study01-task-3",
+      "label": "Synthetic task 3"
+    },
+    {
+      "id": "study01-task-4",
+      "label": "Synthetic task 4"
+    },
+    {
+      "id": "study01-task-5",
+      "label": "Synthetic task 5"
+    },
+    {
+      "id": "study01-task-6",
+      "label": "Synthetic task 6"
+    },
+    {
+      "id": "study01-task-7",
+      "label": "Synthetic task 7"
+    },
+    {
+      "id": "study01-task-8",
+      "label": "Synthetic task 8"
+    },
+    {
+      "id": "study01-task-9",
+      "label": "Synthetic task 9"
+    },
+    {
+      "id": "study01-task-10",
+      "label": "Synthetic task 10"
+    }
+  ],
+  "observations": [],
+  "aggregates": [
+    {
+      "id": "routing-no-skill",
+      "variantId": "no-skill",
+      "taskId": null,
+      "n": 10,
+      "values": {
+        "tasksPassed": 8,
+        "promptBytes": 454.9,
+        "exactMatches": null,
+        "totalTokens": 5823.6
+      },
+      "missingReasons": {
+        "exactMatches": "not applicable: fixed method has no routing selection"
+      }
+    },
+    {
+      "id": "routing-description-proxy",
+      "variantId": "description-proxy",
+      "taskId": null,
+      "n": 10,
+      "values": {
+        "tasksPassed": 9,
+        "promptBytes": 4079.5,
+        "exactMatches": 9,
+        "totalTokens": 13998.3
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "routing-all-eight",
+      "variantId": "all-eight",
+      "taskId": null,
+      "n": 10,
+      "values": {
+        "tasksPassed": 9,
+        "promptBytes": 27822.9,
+        "exactMatches": null,
+        "totalTokens": 11745.7
+      },
+      "missingReasons": {
+        "exactMatches": "not applicable: fixed method has no routing selection"
+      }
+    },
+    {
+      "id": "routing-original-router",
+      "variantId": "original-router",
+      "taskId": null,
+      "n": 10,
+      "values": {
+        "tasksPassed": 8,
+        "promptBytes": 3399.7,
+        "exactMatches": 8,
+        "totalTokens": 12918.3
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "routing-phrase-prototype",
+      "variantId": "phrase-prototype",
+      "taskId": null,
+      "n": 10,
+      "values": {
+        "tasksPassed": 7,
+        "promptBytes": 2938.1,
+        "exactMatches": 4,
+        "totalTokens": 7413.2
+      },
+      "missingReasons": {}
+    }
+  ],
+  "notes": [
+    "Five approaches from site/study.json: no-skill, description-proxy, all-eight, original-router, phrase-prototype.",
+    "Published aggregates are kept exactly: exactMatches is null for No skill and All eight skills with a missingReasons entry; never treated as zero.",
+    "README table sums all runtime calls per task, including selection; the original table averages per call. Totals per task and per-call averages are different bases.",
+    "No per-task observations are available; no observations were synthesized from aggregates.",
+    "Phrase-based prototype selected the intended set on 4/10 tasks; description proxy matched 9/10 but required an extra model call; VEA now favors native discovery or explicit skill IDs.",
+    "Sample cannot establish a general winner or cross-model parity; keep Study 01 separate from model ranking."
+  ],
+  "followup": null
+}

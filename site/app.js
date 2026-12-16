@@ -1,5 +1,5 @@
 'use strict'
-const {cases,skills,stats,study}=DATA
+const {cases,skills,stats}=DATA
 const $=id=>document.getElementById(id)
 const all=(q,root=document)=>Array.from(root.querySelectorAll(q))
 const main=$('main')
@@ -16,7 +16,7 @@ const intro=(a,b,note)=>'<div class="intro"><h1>'+a+' <i>'+b+'</i></h1><p>'+note
 const copy=(text,label='Copy command',style='outline')=>'<button type="button" class="'+style+'" data-copy="'+esc(text)+'">'+label+'</button>'
 const command=text=>'<div class="command"><code>'+esc(text)+'</code>'+copy(text)+'</div>'
 const pairs=(items,selected)=>items.map(([id,label])=>'<option value="'+id+'" '+(id===selected?'selected':'')+'>'+esc(label)+'</option>').join('')
-let lang='en',metric=0,active,request,timer,initialized=false
+let lang='en',active,request,timer,initialized=false
 $('version').textContent='v'+stats.version
 const theme=$('theme')
 function showTheme(){theme.setAttribute('aria-pressed',document.documentElement.dataset.theme==='dark')}
@@ -93,7 +93,8 @@ function skillDetail(k,plan){
    (k==='memory'?'<p>Local only. Get human permission before loading private context.</p>':'')+
    '<div class="buttons">'+(k==='memory'?'':copy('vea load --skill '+k,'Copy load command'))+
    link(repo+'/tree/main/skills/'+k,'Read skill')+'</div>'+
-   (!plan&&related.length?'<div class="buttons">'+related.map(i=>'<a class="quiet" href="#planner/'+i+'">'+cases[i].field+' example →</a>').join('')+'</div>':'')+'</div>'
+   (!plan&&related.length?'<div class="buttons">'+related.map(i=>'<a class="quiet" href="#planner/'+i+'">'+cases[i].field+' example →</a>').join('')+'</div>':'')+
+   (['vea-code-frontend','vea-data-funnel','vea-video-caption'].includes(k)?'<div class="buttons"><a class="quiet" href="#results/board/three-files">View evidence →</a></div>':'')+'</div>'
 }
 function routeList(p){
   return p.stages.flatMap((group,i)=>group.map(k=>'<details class="step" data-key="'+k+'"><summary><span class="index">'+num(i+1)+'</span><span>'+title(k)+'</span><small>'+esc(skills[k].output)+'</small></summary>'+skillDetail(k,p)+'</details>')).join('')
@@ -140,7 +141,7 @@ function planner(key){
     $('brief').lang=lang
     $('brief').textContent=text
     for(const l of ['en','id'])$(l).setAttribute('aria-pressed',lang===l)
-    $('briefActions').innerHTML=copy(text,'Copy brief','solid')+'<button class="outline" id="example">See sample output</button>'
+    $('briefActions').innerHTML=copy(text,'Copy brief','solid')+'<button class="outline" id="example">See sample output</button>'+(key==='website'?'<a class="outline" href="#results/board/rona">View evidence</a>':'')
     $('example').onclick=()=>{panel('sample');$('sample').focus();$('sample').scrollIntoView({block:'center'})}
   }
   for(const l of ['en','id'])$(l).onclick=()=>{lang=l;brief()}
@@ -268,71 +269,6 @@ function catalog(){
   $('clear').onclick=()=>{$('query').value='';$('pack').value='';filter();$('query').focus()}
   filter()
 }
-function rona(){
-  // Use unrounded elapsed seconds for the within-model changes.
-  const change=(value,base)=>{
-    const percent=(value/base-1)*100
-    return (percent<0?'−':'+')+Math.abs(percent).toFixed(1)+'%'
-  }
-  function pair(model,tokens,seconds,guidedTokens,guidedSeconds){
-    return `<tbody>
-      <tr><th colspan="3" scope="rowgroup">${model}</th></tr>
-      <tr><th scope="row">Without VEA</th><td>${fmt(tokens)}</td><td>${seconds.toFixed(2)} s</td></tr>
-      <tr><th scope="row">With VEA</th>
-        <td>${fmt(guidedTokens)} <span>${change(guidedTokens,tokens)}</span></td>
-        <td>${guidedSeconds.toFixed(2)} s <span>${change(guidedSeconds,seconds)}</span></td>
-      </tr>
-    </tbody>`
-  }
-  return `<section class="section" id="rona" aria-labelledby="rona-title">
-    <h2 id="rona-title">RONA website</h2>
-    <div>
-      <span class="kicker">VEA 3.3.0 / One run per variant</span>
-      <p>Both models finished sooner with VEA on this booking page. DeepSeek used fewer tokens. Gemini used more when we counted cache reads.</p>
-      <table class="data rona" aria-labelledby="rona-title" aria-describedby="rona-note">
-        <thead><tr><th scope="col">Variant</th><th scope="col">Tokens</th><th scope="col">Time</th></tr></thead>
-        ${pair('DeepSeek 1214',32945,108.284,30829,82.674)}
-        ${pair('Gemini 4 Neon High',35179,118.246,20631+17185,108.763)}
-      </table>
-      <p class="sub" id="rona-note">Tokens include cache reads. Changes compare each model with its own run without VEA.</p>
-      <p>All four pages passed 4/4 functional checks. All four exceeded the 14,000-character limit. This test cannot establish a consistent improvement in design quality.</p>
-      <details class="faq">
-        <summary>Method, token counts and limits</summary>
-        <p>Both models received the same RONA brief. We added nine website guides and model-specific instructions for the VEA runs. We made no manual edits and excluded failed attempts.</p>
-        <p>At 360 px we checked the price for four people, the capacity limit after switching times, rejection of an invalid email and the final total for two people.</p>
-        <p>We added reported input, output and separately reported cache reads, counting reasoning tokens only once. Only Gemini with VEA reported cache reads separately (20,631 + 17,185 = 37,816). These counts measure volume. Billing depends on provider rates.</p>
-        <p>Time includes network latency from API request or CLI launch to completion. It excludes guide preparation. We calculated changes before rounding. Cache use can affect timing, and DeepSeek (Ollama API) and Gemini (agy CLI) use different system contexts and token accounting.</p>
-        <p class="sub">The four interactive pages and raw logs have restricted access. Only summary results are public.</p>
-      </details>
-    </div>
-  </section>`
-}
-
-function results(){
-  const labels=['Tasks passed','Prompt bytes','Exact matches','Total tokens']
-  const notes=['A response had to pass every check for that task. Every method missed the same exact error string.','Average final task prompt size. This excludes prior calls, responses and model overhead.','An exact match requires all and only the expected skills. Fixed approaches have no selection step.','Mean runtime tokens per task, including earlier selection calls. Token counts alone cannot establish price or quality.']
-  main.innerHTML=intro('Test','results','See what three models delivered, how much the agent loaded and which checks you can repeat.')+
-   rona()+
-   '<section class="section"><h2>Three files</h2><div><p>We asked for a signup form, a funnel report and timed captions. Each file had five checks.</p><div class="tablewrap"><table class="data"><thead><tr><th>Model</th><th>Plain</th><th>Guide</th></tr></thead><tbody><tr><td>DeepSeek 1017</td><td>11/15</td><td>14/15</td></tr><tr><td>DeepSeek 1214</td><td>15/15</td><td>14/15</td></tr><tr><td>Gemini 4 Neon High</td><td>15/15</td><td>15/15</td></tr></tbody></table></div><p class="sub">The guide fixed a counting error on 1017. Both DeepSeek versions wrapped the HTML in Markdown. This pilot checks structure and selected values, with only one sample per condition.</p>'+link(lab+'v3_3','Read the files and scoring rules')+'</div></section>'+
-   '<section class="section"><h2>Tool calls</h2><div><p>For 13 complete examples, classic MCP used 80 calls. Reading one stage at a time used 58. Grouping stages within 2,400 estimated guide tokens used 16.</p><p class="sub">All three delivered identical instructions. Serialized JSON fell from 163,694 to 143,591 bytes. We did not measure provider charges.</p>'+link(lab+'v3_3/traffic.json','Inspect each workflow')+'</div></section>'+
-   '<section class="section"><h2>48 guide checks</h2><div><p>Each model answered one multiple-choice question per workflow. DeepSeek 1017 scored 40/48 with VEA 3.2, down from 48/48 with 3.1. One formatting error cost six answers. DeepSeek 1214 and Gemini 4 Neon High scored 48/48 with both versions.</p><p class="sub">A separate 1017 run scored 42 with 3.1, 44 with 3.2 and 48 with an extra format check. These questions do not measure completed work.</p>'+link(lab+'v3_2','See answers and follow-up')+'</div></section>'+
-   '<section class="section"><h2>Planner checks</h2><div><span class="kicker">VEA '+stats.version+' / Offline</span><p>All '+fmt(stats.replays)+' repeat comparisons matched the original plans. The CLI and MCP agreed on '+keys.length+' example tasks. All '+stats.blocked+' invalid requests were rejected.</p><p class="sub">These synthetic checks cannot predict model quality. Guide estimates use 218 units per 1,000 bytes, fitted on 36 guides. Actual costs vary by tokenizer.</p><details class="faq"><summary>Inspect all '+keys.length+' examples</summary><table class="data"><thead><tr><th>Task</th><th>Steps</th><th>Skills</th><th>Est. tokens</th></tr></thead><tbody>'+
-   keys.map(k=>{const c=cases[k],p=c.plan;return '<tr><td><a href="#planner/'+k+'">'+c.field+'</a></td><td>'+p.stages.length+'</td><td>'+Object.keys(p.dependencies).length+'</td><td>'+fmt(p.estimated_tokens)+'</td></tr>'}).join('')+'</tbody></table></details>'+link(lab+'v3_1','Reproduce these checks')+'</div></section>'+
-   '<section class="section"><h2>Model study</h2><div><span class="kicker">16 Dec 2026 / DeepSeek 1214</span><p>On ten synthetic tasks, the description proxy and loading all eight skills each passed nine. The unaided model passed eight. This study predates the current planner.</p><div class="metrics" role="group" aria-label="Study metric">'+labels.map((s,i)=>'<button data-m="'+i+'">'+s+'</button>').join('')+'</div><div id="chart" aria-live="polite"></div><p id="note" class="sub"></p>'+link(lab+'comparative/results','Inspect scores and outputs')+'</div></section>'
-  function render(){
-    all('[data-m]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.m)===metric))
-    const rate=metric===0||metric===2
-    const max=rate?10:Math.max(...study.map(row=>row[metric+1]))
-    $('chart').innerHTML=study.map(row=>{
-      const v=row[metric+1]
-      const value=v===null?'n/a':rate?v+' / 10':fmt(Math.round(v))+(metric===1?' B':'')
-      return '<div class="metricrow"><span>'+row[0]+'</span><div class="track"><span style="width:'+100*v/max+'%"></span></div><span class="mono">'+value+'</span></div>'
-    }).join('')
-    $('note').textContent=notes[metric]
-  }
-  all('[data-m]').forEach(b=>b.onclick=()=>{metric=Number(b.dataset.m);render()})
-  render()
-}
 function setup(){
   main.innerHTML=intro('Set up','VEA','Use a portable file, a local Python CLI or the read-only MCP service. Each provides instructions for your agent to follow.')+
   '<section class="section"><h2>Portable file</h2><div><p>Import vea.skill in a compatible client, or unzip the archive and open vea/SKILL.md. Use the included Python scripts for planning.</p>'+link(repo+'/raw/refs/heads/main/vea.skill','Download vea.skill')+'</div></section>'+
@@ -345,7 +281,13 @@ function setup(){
 function route(){
   request?.abort()
   const [part,key]=location.hash.slice(1).split('/')
-  const views={skills:catalog,results,setup}
+  if(part==='results'&&window.VEAR&&typeof window.VEAR.route==='function'){
+    all('nav a').forEach(a=>{if(a.getAttribute('href')==='#results')a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
+    window.VEAR.route(location.hash)
+    initialized=true
+    return
+  }
+  const views={skills:catalog,setup}
   const page=Object.hasOwn(views,part)?part:'planner'
   const wasChoice=document.activeElement?.classList.contains('choice')
   const wasPicker=document.activeElement?.id==='pick'

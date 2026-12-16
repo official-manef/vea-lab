@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "reference": "98ea50ed7c95155ce70ea243b6620ce0faadcb06",
+  "studies": [
+    {"id": "rona", "file": "rona.json"},
+    {"id": "three-files", "file": "three-files.json"},
+    {"id": "guides", "file": "guides.json"},
+    {"id": "planner", "file": "planner.json"},
+    {"id": "mcp", "file": "mcp.json"},
+    {"id": "routing", "file": "routing.json"}
+  ]
+}

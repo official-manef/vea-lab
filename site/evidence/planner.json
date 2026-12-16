@@ -1,0 +1,231 @@
+{
+  "id": "planner",
+  "title": "Deterministic planner checks",
+  "shortTitle": "Planner",
+  "kind": "replay",
+  "question": "Does the VEA 3.3 planner return identical plans across CLI and MCP, replay deterministically and block invalid requests?",
+  "summary": {
+    "version": "3.3.0",
+    "graph": "9847b355ff79a79bc92ac2f326921ebd4c4baf40b8b3942e81b09f87cdeb9ced",
+    "replays": 130,
+    "blocked": 6,
+    "examples": 13,
+    "skills": 48,
+    "cases": [
+      {
+        "recipeId": "website",
+        "stages": 6,
+        "skills": 9,
+        "estimatedTokens": 4262,
+        "planId": "216383276a65ccdef7991b07931506b938c54f1ea9c40539e3d45db4684a12ec"
+      },
+      {
+        "recipeId": "video",
+        "stages": 14,
+        "skills": 14,
+        "estimatedTokens": 4539,
+        "planId": "18174a5367189ed9d9853dd7641e5aa06752439713a31c5513340c8bc34b1e58"
+      },
+      {
+        "recipeId": "shorts",
+        "stages": 5,
+        "skills": 5,
+        "estimatedTokens": 1412,
+        "planId": "d99f66740399625a938b6a0914ddbbcf807c43621bf41a79b2ec5eec9e6172ef"
+      },
+      {
+        "recipeId": "copy",
+        "stages": 4,
+        "skills": 4,
+        "estimatedTokens": 1206,
+        "planId": "9273a5b1cc3208819a18a53caf5a560327b4e3762d729bc8074b420294f58289"
+      },
+      {
+        "recipeId": "review",
+        "stages": 1,
+        "skills": 1,
+        "estimatedTokens": 649,
+        "planId": "1db576a29a3fc205eaa6de631913d937f244638c6af675041a4002fe70213342"
+      },
+      {
+        "recipeId": "redesign",
+        "stages": 5,
+        "skills": 8,
+        "estimatedTokens": 4092,
+        "planId": "a7c99c717503d6f61566f4333d5b8c74fcac4fc2af82f0f5ef4a6d03c7861c3b"
+      },
+      {
+        "recipeId": "analytics",
+        "stages": 4,
+        "skills": 4,
+        "estimatedTokens": 1743,
+        "planId": "62be3d2f80d562930e777a86ddccac9cc2702e89019a9b0bb8a0d84daae0355c"
+      },
+      {
+        "recipeId": "lesson",
+        "stages": 4,
+        "skills": 4,
+        "estimatedTokens": 1550,
+        "planId": "4b3148dc1d766314a08ad2eb37e1b08f3b3d6a0df462e30824e2fe2fc9328558"
+      },
+      {
+        "recipeId": "interviews",
+        "stages": 2,
+        "skills": 3,
+        "estimatedTokens": 1854,
+        "planId": "88ae40733c64ca5acc104f04534443cb44e6acd2524d6224e788653156a0bc7b"
+      },
+      {
+        "recipeId": "support",
+        "stages": 4,
+        "skills": 4,
+        "estimatedTokens": 1368,
+        "planId": "fdf145eab55a5cf0c52baf4fcaa226515ef995a73228e73f4f4cece2afe72dc6"
+      },
+      {
+        "recipeId": "proposal",
+        "stages": 3,
+        "skills": 4,
+        "estimatedTokens": 1308,
+        "planId": "f00a26508ecc4fdded3799472e7c476d77e26ccaacc2734c8996f26746f5389d"
+      },
+      {
+        "recipeId": "operations",
+        "stages": 4,
+        "skills": 4,
+        "estimatedTokens": 1815,
+        "planId": "21fc5c2fcabc7b6fa5109782eeae21eff57f5791f92bf3272852ca3254acc560"
+      },
+      {
+        "recipeId": "localize",
+        "stages": 2,
+        "skills": 3,
+        "estimatedTokens": 1591,
+        "planId": "416c3d54d3d55532cdf0c6de5334eefde97d04e8cd6a73a35f87263660a3747f"
+      }
+    ]
+  },
+  "veaVersion": "3.3.0",
+  "guideVersion": "3.3.0",
+  "rubricVersion": "evals/v3_3/check.py @ 3bc8d1e and results.json @ 0e492eb",
+  "recipeIds": [
+    "website",
+    "video",
+    "shorts",
+    "copy",
+    "review",
+    "redesign",
+    "analytics",
+    "lesson",
+    "interviews",
+    "support",
+    "proposal",
+    "operations",
+    "localize"
+  ],
+  "measuredAt": null,
+  "publishedAt": "2026-12-16",
+  "protocol": "Run independent structural assertions against the pinned VEA 3.3.0 checkout: CLI and read-only MCP plans for 13 example recipes, 48 workflow IDs and aliases, 10 deterministic reruns per example in normal and reversed graph insertion order (130 reruns), and six invalid requests that must be rejected. Plans are compared for equal plan_id, ordered stages and dependencies; no inference or paid API calls.",
+  "unit": "deterministic structural check per example recipe; summary counts aggregate 13 examples and 130 reruns; not a model observation.",
+  "validity": {
+    "label": "Offline structural",
+    "requires": [
+      "deterministic CLI and MCP plan equality",
+      "repeated reruns with reversed graph insertion order",
+      "invalid request rejection"
+    ],
+    "passed": true,
+    "note": "Offline deterministic checks pass for the pinned VEA 3.3.0 graph; they do not measure model quality, plan quality or user outcomes."
+  },
+  "access": {
+    "level": "public-summary",
+    "raw": "restricted",
+    "note": "Only public summary counts, cases and plan IDs are in the evidence UI; raw logs and private workspace state are not included."
+  },
+  "sources": [
+    {
+      "label": "Structural replay results",
+      "url": "https://github.com/official-manef/vea-lab/tree/main/evals/v3_3"
+    },
+    {
+      "label": "Results JSON",
+      "url": "https://github.com/official-manef/vea-lab/blob/main/evals/v3_3/results.json"
+    },
+    {
+      "label": "README",
+      "url": "https://github.com/official-manef/vea-lab/blob/main/evals/v3_3/README.md"
+    }
+  ],
+  "limits": [
+    "Offline deterministic structural checks only; not model quality, plan quality, aesthetics or user outcomes.",
+    "Plan IDs depend on the pinned VEA 3.3.0 core tree and graph digest 9847b355ff79a79bc92ac2f326921ebd4c4baf40b8b3942e81b09f87cdeb9ced.",
+    "No live inference, provider cost or latency is measured.",
+    "Thirteen example recipes cover the published catalog snapshot, not every possible brief."
+  ],
+  "metrics": [],
+  "variants": [],
+  "tasks": [
+    {
+      "id": "website",
+      "label": "Website"
+    },
+    {
+      "id": "video",
+      "label": "Video"
+    },
+    {
+      "id": "shorts",
+      "label": "Shorts"
+    },
+    {
+      "id": "copy",
+      "label": "Copy"
+    },
+    {
+      "id": "review",
+      "label": "Review"
+    },
+    {
+      "id": "redesign",
+      "label": "Redesign"
+    },
+    {
+      "id": "analytics",
+      "label": "Analytics"
+    },
+    {
+      "id": "lesson",
+      "label": "Lesson"
+    },
+    {
+      "id": "interviews",
+      "label": "Interviews"
+    },
+    {
+      "id": "support",
+      "label": "Support"
+    },
+    {
+      "id": "proposal",
+      "label": "Proposal"
+    },
+    {
+      "id": "operations",
+      "label": "Operations"
+    },
+    {
+      "id": "localize",
+      "label": "Localize"
+    }
+  ],
+  "observations": [],
+  "aggregates": [],
+  "notes": [
+    "Planner checks are offline deterministic structural checks, not a model ranking.",
+    "130 deterministic replays = 13 example recipes x 10; all 130 matched and 6 invalid requests were blocked.",
+    "48 workflow IDs resolve in the VEA 3.3.0 graph; graph digest 9847b355ff79a79bc92ac2f326921ebd4c4baf40b8b3942e81b09f87cdeb9ced.",
+    "Summary cases expose recipeId, stages, skills, estimatedTokens and planId for the 13 examples.",
+    "Old #results/planner shortcut should land on #results/board/planner."
+  ],
+  "followup": null
+}

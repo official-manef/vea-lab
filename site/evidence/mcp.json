@@ -1,0 +1,655 @@
+{
+  "id": "mcp",
+  "title": "MCP transport replay",
+  "shortTitle": "MCP",
+  "kind": "replay",
+  "question": "How many request/response calls and serialized bytes does each MCP transport use across 13 known recipes?",
+  "summary": "Full replay over 13 known recipes and three transports: classic (5 tools) 80 calls / 163,694 bytes; compact single-stage (2 tools) 58 / 161,457; compact 2,400-token guide window (2 tools) 16 / 143,591. All transports delivered identical instructions and plan stages. Size counts serialized JSON request and response bodies; no provider token, speed or cost savings are inferred.",
+  "veaVersion": "3.3.0",
+  "guideVersion": "3.3.0",
+  "rubricVersion": "evals/v3_3/traffic.json @ 0e492eb (replay requiring equal plans and exact guide text)",
+  "recipeIds": [
+    "website",
+    "video",
+    "shorts",
+    "copy",
+    "review",
+    "redesign",
+    "analytics",
+    "lesson",
+    "interviews",
+    "support",
+    "proposal",
+    "operations",
+    "localize"
+  ],
+  "measuredAt": null,
+  "publishedAt": "2026-12-16",
+  "protocol": "Full transport replay over 13 known recipes with balanced settings, uncached guides, no discovery and constant request ID 1. Classic MCP exposes five tools; compact transports expose two tools, with single-stage and window2400 (2,400 estimated guide tokens per call) variants. The test requires equal plan IDs, ordered stages and exact guide text across transports. Size counts UTF-8 json.dumps request and response bodies and excludes HTTP framing and client wrappers. Website rows are a subset and kept separate from all-recipe totals.",
+  "unit": "request/response calls and serialized bytes per recipe x transport; totals sum the 13 recipe rows per transport.",
+  "validity": {
+    "label": "Replay",
+    "requires": [
+      "equal plans and instructions across transports",
+      "consistent 13-recipe totals"
+    ],
+    "passed": true,
+    "note": "Deterministic transport replay validates equal instructions and traffic counts; it does not measure provider tokens, latency, speed or billing."
+  },
+  "access": {
+    "level": "public-summary",
+    "raw": "restricted",
+    "note": "Only public per-recipe call/byte counts and totals are in the evidence UI; raw request/response logs are not included."
+  },
+  "sources": [
+    {
+      "label": "Traffic replay file",
+      "url": "https://github.com/official-manef/vea-lab/tree/main/evals/v3_3"
+    },
+    {
+      "label": "Traffic JSON",
+      "url": "https://github.com/official-manef/vea-lab/blob/main/evals/v3_3/traffic.json"
+    },
+    {
+      "label": "README",
+      "url": "https://github.com/official-manef/vea-lab/blob/main/evals/v3_3/README.md"
+    }
+  ],
+  "limits": [
+    "Transport replay only; no provider token, speed or cost saving is assumed or measured.",
+    "Size counts UTF-8 json.dumps request and response bodies, excluding HTTP framing, retries and client wrappers.",
+    "Settings balanced, guides uncached, no discovery and constant request ID 1; savings apply to full runs only.",
+    "The 2,400-token window fits the largest stage in the sample (2,139); smaller windows can fail on unsplittable stages and larger reads trade early retrieval for fewer calls.",
+    "Website rows (classic 10, single 6, window2400 2 calls) are a separate subset and must not be mixed with all-recipe totals."
+  ],
+  "metrics": [
+    {
+      "id": "calls",
+      "label": "Calls",
+      "unit": "calls",
+      "direction": "lower",
+      "precision": 0,
+      "selectable": true,
+      "deltaMode": "relative-percent",
+      "denominator": "aggregate calls over 13 recipes or selected recipe rows per transport",
+      "aggregation": "sum of request/response calls across recipes for one transport",
+      "missing": "N/A",
+      "comparability": "same 13 recipes, balanced settings, uncached guides, no discovery, constant request ID and equal instructions across transports; transport comparison only",
+      "basis": "observed"
+    },
+    {
+      "id": "bytes",
+      "label": "Serialized bytes",
+      "unit": "bytes",
+      "direction": "lower",
+      "precision": 0,
+      "selectable": true,
+      "deltaMode": "relative-percent",
+      "denominator": "aggregate bytes over 13 recipes or selected recipe rows per transport",
+      "aggregation": "sum of UTF-8 serialized JSON request and response body bytes across recipes for one transport",
+      "missing": "N/A",
+      "comparability": "same 13 recipes and equal instructions across transports; body bytes only, excluding HTTP framing and client wrappers; not provider billing",
+      "basis": "observed"
+    }
+  ],
+  "variants": [
+    {
+      "id": "classic",
+      "modelKey": "classic",
+      "modelId": null,
+      "label": "Classic MCP",
+      "modelLabel": "Classic MCP",
+      "family": null,
+      "provider": null,
+      "runtime": "local transport replay",
+      "effort": null,
+      "condition": "classic",
+      "status": "measured",
+      "statusReason": null,
+      "recipeVersion": "3.3.0",
+      "notes": "Classic transport exposes five tools; baseline for call and byte comparison."
+    },
+    {
+      "id": "single",
+      "modelKey": "single",
+      "modelId": null,
+      "label": "Compact single-stage",
+      "modelLabel": "Compact single-stage",
+      "family": null,
+      "provider": null,
+      "runtime": "local transport replay",
+      "effort": null,
+      "condition": "single",
+      "status": "measured",
+      "statusReason": null,
+      "recipeVersion": "3.3.0",
+      "notes": "Compact endpoint exposes two tools; returns one stage per call; reuses plan_id after the first stage."
+    },
+    {
+      "id": "window2400",
+      "modelKey": "window2400",
+      "modelId": null,
+      "label": "Compact 2,400-token window",
+      "modelLabel": "Compact 2,400-token window",
+      "family": null,
+      "provider": null,
+      "runtime": "local transport replay",
+      "effort": null,
+      "condition": "window2400",
+      "status": "measured",
+      "statusReason": null,
+      "recipeVersion": "3.3.0",
+      "notes": "Compact endpoint exposes two tools; groups stages per call using a 2,400 estimated guide token window (fits the largest stage of 2,139)."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "website",
+      "label": "Website"
+    },
+    {
+      "id": "video",
+      "label": "Video"
+    },
+    {
+      "id": "shorts",
+      "label": "Shorts"
+    },
+    {
+      "id": "copy",
+      "label": "Copy"
+    },
+    {
+      "id": "review",
+      "label": "Review"
+    },
+    {
+      "id": "redesign",
+      "label": "Redesign"
+    },
+    {
+      "id": "analytics",
+      "label": "Analytics"
+    },
+    {
+      "id": "lesson",
+      "label": "Lesson"
+    },
+    {
+      "id": "interviews",
+      "label": "Interviews"
+    },
+    {
+      "id": "support",
+      "label": "Support"
+    },
+    {
+      "id": "proposal",
+      "label": "Proposal"
+    },
+    {
+      "id": "operations",
+      "label": "Operations"
+    },
+    {
+      "id": "localize",
+      "label": "Localize"
+    }
+  ],
+  "observations": [],
+  "aggregates": [
+    {
+      "id": "mcp-classic-website",
+      "variantId": "classic",
+      "taskId": "website",
+      "n": 1,
+      "values": {
+        "calls": 10,
+        "bytes": 23938
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-single-website",
+      "variantId": "single",
+      "taskId": "website",
+      "n": 1,
+      "values": {
+        "calls": 6,
+        "bytes": 23588
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-window2400-website",
+      "variantId": "window2400",
+      "taskId": "website",
+      "n": 1,
+      "values": {
+        "calls": 2,
+        "bytes": 21961
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-classic-video",
+      "variantId": "classic",
+      "taskId": "video",
+      "n": 1,
+      "values": {
+        "calls": 15,
+        "bytes": 27260
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-single-video",
+      "variantId": "single",
+      "taskId": "video",
+      "n": 1,
+      "values": {
+        "calls": 14,
+        "bytes": 29108
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-window2400-video",
+      "variantId": "window2400",
+      "taskId": "video",
+      "n": 1,
+      "values": {
+        "calls": 2,
+        "bytes": 23725
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-classic-shorts",
+      "variantId": "classic",
+      "taskId": "shorts",
+      "n": 1,
+      "values": {
+        "calls": 6,
+        "bytes": 9274
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-single-shorts",
+      "variantId": "single",
+      "taskId": "shorts",
+      "n": 1,
+      "values": {
+        "calls": 5,
+        "bytes": 9337
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-window2400-shorts",
+      "variantId": "window2400",
+      "taskId": "shorts",
+      "n": 1,
+      "values": {
+        "calls": 1,
+        "bytes": 7570
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-classic-copy",
+      "variantId": "classic",
+      "taskId": "copy",
+      "n": 1,
+      "values": {
+        "calls": 5,
+        "bytes": 7989
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-single-copy",
+      "variantId": "single",
+      "taskId": "copy",
+      "n": 1,
+      "values": {
+        "calls": 4,
+        "bytes": 7832
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-window2400-copy",
+      "variantId": "window2400",
+      "taskId": "copy",
+      "n": 1,
+      "values": {
+        "calls": 1,
+        "bytes": 6545
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-classic-review",
+      "variantId": "classic",
+      "taskId": "review",
+      "n": 1,
+      "values": {
+        "calls": 2,
+        "bytes": 4309
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-single-review",
+      "variantId": "single",
+      "taskId": "review",
+      "n": 1,
+      "values": {
+        "calls": 1,
+        "bytes": 3570
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-window2400-review",
+      "variantId": "window2400",
+      "taskId": "review",
+      "n": 1,
+      "values": {
+        "calls": 1,
+        "bytes": 3658
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-classic-redesign",
+      "variantId": "classic",
+      "taskId": "redesign",
+      "n": 1,
+      "values": {
+        "calls": 9,
+        "bytes": 22804
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-single-redesign",
+      "variantId": "single",
+      "taskId": "redesign",
+      "n": 1,
+      "values": {
+        "calls": 5,
+        "bytes": 22260
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-window2400-redesign",
+      "variantId": "window2400",
+      "taskId": "redesign",
+      "n": 1,
+      "values": {
+        "calls": 2,
+        "bytes": 21105
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-classic-analytics",
+      "variantId": "classic",
+      "taskId": "analytics",
+      "n": 1,
+      "values": {
+        "calls": 5,
+        "bytes": 10446
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-single-analytics",
+      "variantId": "single",
+      "taskId": "analytics",
+      "n": 1,
+      "values": {
+        "calls": 4,
+        "bytes": 10416
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-window2400-analytics",
+      "variantId": "window2400",
+      "taskId": "analytics",
+      "n": 1,
+      "values": {
+        "calls": 1,
+        "bytes": 9101
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-classic-lesson",
+      "variantId": "classic",
+      "taskId": "lesson",
+      "n": 1,
+      "values": {
+        "calls": 5,
+        "bytes": 9622
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-single-lesson",
+      "variantId": "single",
+      "taskId": "lesson",
+      "n": 1,
+      "values": {
+        "calls": 4,
+        "bytes": 9518
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-window2400-lesson",
+      "variantId": "window2400",
+      "taskId": "lesson",
+      "n": 1,
+      "values": {
+        "calls": 1,
+        "bytes": 8228
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-classic-interviews",
+      "variantId": "classic",
+      "taskId": "interviews",
+      "n": 1,
+      "values": {
+        "calls": 4,
+        "bytes": 10660
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-single-interviews",
+      "variantId": "single",
+      "taskId": "interviews",
+      "n": 1,
+      "values": {
+        "calls": 2,
+        "bytes": 9952
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-window2400-interviews",
+      "variantId": "window2400",
+      "taskId": "interviews",
+      "n": 1,
+      "values": {
+        "calls": 1,
+        "bytes": 9599
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-classic-support",
+      "variantId": "classic",
+      "taskId": "support",
+      "n": 1,
+      "values": {
+        "calls": 5,
+        "bytes": 8736
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-single-support",
+      "variantId": "single",
+      "taskId": "support",
+      "n": 1,
+      "values": {
+        "calls": 4,
+        "bytes": 8615
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-window2400-support",
+      "variantId": "window2400",
+      "taskId": "support",
+      "n": 1,
+      "values": {
+        "calls": 1,
+        "bytes": 7315
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-classic-proposal",
+      "variantId": "classic",
+      "taskId": "proposal",
+      "n": 1,
+      "values": {
+        "calls": 5,
+        "bytes": 8458
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-single-proposal",
+      "variantId": "single",
+      "taskId": "proposal",
+      "n": 1,
+      "values": {
+        "calls": 3,
+        "bytes": 7852
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-window2400-proposal",
+      "variantId": "window2400",
+      "taskId": "proposal",
+      "n": 1,
+      "values": {
+        "calls": 1,
+        "bytes": 7043
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-classic-operations",
+      "variantId": "classic",
+      "taskId": "operations",
+      "n": 1,
+      "values": {
+        "calls": 5,
+        "bytes": 10768
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-single-operations",
+      "variantId": "single",
+      "taskId": "operations",
+      "n": 1,
+      "values": {
+        "calls": 4,
+        "bytes": 10751
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-window2400-operations",
+      "variantId": "window2400",
+      "taskId": "operations",
+      "n": 1,
+      "values": {
+        "calls": 1,
+        "bytes": 9430
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-classic-localize",
+      "variantId": "classic",
+      "taskId": "localize",
+      "n": 1,
+      "values": {
+        "calls": 4,
+        "bytes": 9430
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-single-localize",
+      "variantId": "single",
+      "taskId": "localize",
+      "n": 1,
+      "values": {
+        "calls": 2,
+        "bytes": 8658
+      },
+      "missingReasons": {}
+    },
+    {
+      "id": "mcp-window2400-localize",
+      "variantId": "window2400",
+      "taskId": "localize",
+      "n": 1,
+      "values": {
+        "calls": 1,
+        "bytes": 8311
+      },
+      "missingReasons": {}
+    }
+  ],
+  "notes": [
+    "All-recipe totals [calls, bytes]: classic [80, 163694], single [58, 161457], window2400 [16, 143591].",
+    "Classic exposes five tools; compact transports expose two tools.",
+    "All transports delivered identical instructions, plan IDs, ordered stages and exact guide text.",
+    "Size counts UTF-8 serialized JSON request and response bodies with Python json.dumps defaults, excluding HTTP framing and client wrappers.",
+    "No provider token, speed, latency or cost savings are inferred; savings apply only to full replay runs.",
+    "Website is separate from all-recipe totals: classic 10 calls / 23,938 bytes, single 6 / 23,588, window2400 2 / 21,961.",
+    "2,400 estimated guide tokens per call fits the largest stage in the sample (2,139); smaller windows can fail on unsplittable stages and larger reads trade early retrieval for fewer calls."
+  ],
+  "followup": null,
+  "totals": {
+    "classic": {
+      "calls": 80,
+      "bytes": 163694
+    },
+    "single": {
+      "calls": 58,
+      "bytes": 161457
+    },
+    "window2400": {
+      "calls": 16,
+      "bytes": 143591
+    }
+  }
+}

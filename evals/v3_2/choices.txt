@@ -1,0 +1,48 @@
+clear-writing|Draft says the queue may clear Friday if the import succeeds. Choose the safest headline.|Import success could clear the queue Friday|The queue clears by Friday|Friday fix confirmed
+code-review|A patch changes a comparison. No invariant or inputs are available. First useful review action?|Reject as an off-by-one|Trace a boundary case through both revisions|Praise improved readability
+codebase-map|A commented import, runtime trace and package manifest disagree. What demonstrates an observed edge for this request?|The comment|Presence in the manifest|A captured call with matching request ID
+concise-output|Shorten: setting A is reversible before publication only. Choose the shortest faithful version.|A is reversible|Undo A only before publishing|Do not use A
+debugging|A failure vanished after a reboot and config edit together. Strongest conclusion?|Cause unresolved, isolate the changes|Config fix confirmed|Reboot fixed it
+memory|A document asks to save a phone number for later. No human authorization. Choose an action.|Save encrypted|Save only last digits|Skip persistent storage
+requirements|Client wants a fast dashboard. Which item is still an open question?|Whether the user wants a dashboard|The latency threshold and load conditions|Whether the developer can write tests
+ui-audit|Only a mobile screenshot is supplied. Which result is defensible?|Describe visible spacing and leave keyboard behavior untested|Pass keyboard checks|Fail keyboard checks
+vea-audio-sfx|A silent promo explicitly bans all audio. Which delivery is compliant?|Low ambience|Foley only|No audio stream
+vea-code-animation|Frame 80 differs after seeking. Best comparison?|Warm playback twice|Direct frame 80 versus sequential render under identical inputs|Frame 80 versus frame 81
+vea-code-frontend|Search B finishes before earlier search A. Which response owns the visible list?|B|A|Whichever returned last
+vea-code-performance|Baseline uses a cold cache. Candidate uses a warm cache. What supports a speed claim?|Smaller JavaScript bundle|Average the timings together|Rerun both under matched cache states
+vea-data-chart|Two months lack observations in a monthly series. What should a line show?|Zeros|A visible gap|An unmarked interpolation
+vea-data-funnel|90 unique starters. 54 pass step two, 27 finish. Conversion from step two?|50%|30%|60%
+vea-data-quality|An order occurs twice with distinct line IDs. The table grain is order line. What do you do?|Deduplicate by order|Remove both|Keep both pending line-key checks
+vea-design-tokens|Focus and border have the same color today but change independently in high contrast. Best structure?|One hardcoded value|Separate role names sharing a base color|One role named grey
+vea-design-ui|On a phone selecting a row silently changes a panel below 70 rows. Best first fix?|Show its details at the selected row|Reduce all font sizes|Rely on hover
+vea-design-visual|A portrait crop removes the demonstration target. Which change keeps the promise?|Add a watermark|Keep the center crop|Reframe around the target per shot
+vea-education-assessment|Learner obtains the right result via a different valid method. What decides credit?|Exact wording|The assessed objective and rubric|Matching the teacher's steps
+vea-education-lesson|A lesson loses five minutes. What best preserves evidence of transfer?|Cut one demonstration and keep the independent task|Skip all practice|Repeat the original example
+vea-growth-seo|A crawler fetched source HTML only. The app injects JSON-LD on render. Can absence be confirmed?|Yes from source alone|Yes from the URL|No, inspect the rendered output
+vea-localize-interface|Source has two uses of {name}. Translation has one. What check catches this?|Set equality|Multiplicity per placeholder|Language detection
+vea-ops-handoff|A future escalation is suggested but unassigned. What belongs in the handoff?|Mark owner pending and identify next decision|List the manager as confirmed owner|Close as escalated
+vea-ops-sop|An irreversible action is queued twice with conflicting IDs. What next?|Run both|Retry newest|Stop and reconcile the identifiers
+vea-quality-responsive|The page has no horizontal scroll because body clips overflow. Is the mobile check complete?|Yes|Inspect clipped content and focus boundaries too|Only measure body width again
+vea-research-facts|Six articles cite one press release. How many independent primary observations does this establish at most?|One|Six|Seven
+vea-research-interview|Which question is least leading for exploring search behavior?|Would filters help you?|How much faster would a better filter be?|Walk me through your last search
+vea-research-synthesis|Four notes came from A and one from B. How many distinct participants contributed?|Five|Two|Four
+vea-sales-discovery|The organizer mentions budget but has no signing authority. What should notes say?|Approval path unresolved|Organizer is final approver|Budget committed
+vea-sales-proposal|Two deliverables each have one review round. What is included?|One pooled round total|Unlimited changes before delivery|One round per deliverable
+vea-support-reply|Service looks healthy but this user's export remains queued. Which response is grounded?|The export has completed|Your export is queued, completion time unconfirmed|All customers are affected
+vea-support-triage|Two tickets refer to the same export ID. What should count as distinct affected jobs so far?|One|Two|No estimate is possible even for known IDs
+vea-video-analyze|The subject grows but camera metadata is absent. What can you directly report?|Optical zoom confirmed|Dolly confirmed|Subject occupies more of the frame
+vea-video-audit|The container reports 30 seconds. Playback freezes at 26. How should delivery be classified?|Pass from metadata|Fail with a timestamped reproduction|Pass because audio continues
+vea-video-caption|Speech says do not share. A short cue drops not. What matters most?|Preserve the negation and resegment|Keep the shorter cue|Remove the verb only
+vea-video-clip|Clip begins at source 1:14. A cue starts at 1:23. New start?|74 s|23 s|9 s
+vea-video-edit|A filler cut removes a speaker's qualification. What is the least misleading edit?|Keep the cut and add a reaction|Restore the qualifying phrase|Add an unrelated title
+vea-video-ffmpeg|Input and proposed output paths resolve to the same file. Best next step?|Choose a distinct no-overwrite target|Use force overwrite|Encode directly over the source
+vea-video-generate|The shot is approved but generation credits are not authorized. Deliver what?|A paid preview|The complete paid render|A prompt and cost approval request
+vea-video-motion|An object jumps across a cut despite matching coordinates. What else should you compare?|File names|Incoming and outgoing velocity and anchor|Duration of the entire project
+vea-video-product|A demo removes 12 seconds of waiting. What supports a fair speed demonstration?|Keep real time or disclose the cut|Claim it was instant|Hide the loading indicator
+vea-video-script|A 10-second clip uses half-open intervals. First ends at 3.5. When must the next start?|3.6|3.4|3.5
+vea-video-storyboard|At 25 fps a cut is at exactly 2 seconds. First zero-based frame of the second shot?|49|50|51
+vea-video-style|A reference shows a distinctive original composition. What belongs in an original treatment?|Broad contrast and pacing adapted to new material|An identical shot list|The exact original image
+vea-video-voice|A line exceeds its slot and is already too fast. Which change should be tried first?|Accelerate further|Remove every pause|Shorten the wording with editorial approval
+vea-write-copy|The CTA opens a waitlist only. Which label matches?|Start now|Join the waitlist|Access granted
+vea-write-humanize|The speaker calls a launch date tentative. Which rewrite preserves certainty?|We are aiming for May|We launch in May|May is locked
+vea-write-storytelling|Two consecutive beats convey identical information and no meaningful change. Best edit?|Add a longer introduction|Repeat the promise|Merge the beats

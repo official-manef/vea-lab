@@ -2,7 +2,7 @@
 
 [Use the planner](https://vea.manef.dev/#planner) · [Combine skills](https://vea.manef.dev/#skills) · [Inspect results](https://vea.manef.dev/#results) · [Set up VEA](https://vea.manef.dev/#setup)
 
-VEA 3.2 includes 48 workflows and 13 example briefs in English and Indonesian. The public planner takes skill IDs and settings. Memory stays local. The [current checks](evals/v3_2) compare CLI and MCP plans, replay 13 examples ten times each and verify six invalid requests. See the [3.0 checks](evals/v3) for the earlier release.
+VEA 3.3 includes 48 workflows and 13 example briefs in English and Indonesian. The public planner takes skill IDs and settings. Memory stays local. The [current checks](evals/v3_3) compare CLI and MCP plans, replay 13 examples ten times each and verify six invalid requests. See the [3.0 checks](evals/v3) for the earlier release.
 
 ## Study 01 · Eight workflows
 

@@ -178,7 +178,7 @@ async function compute(args,success){
     if(!response.ok)throw Error('Network')
     const {result}=await response.json()
     if(own.signal.aborted||request!==own)return
-    if(result.isError){status.textContent='No plan fits these limits. Increase the budget or include a required skill.';return}
+    if(result.isError){status.textContent=result.content?.[0]?.text||'No plan fits these limits.';return}
     const p=JSON.parse(result.content[0].text)
     if(p.version!==stats.version)throw Error('Revision')
     status.textContent=''
@@ -190,8 +190,9 @@ async function compute(args,success){
 function editor(){
   const {key,item}=active
   const present=active.opts||item.options||{}
-  const opts=Object.keys(item.plan.reasons).filter(k=>item.plan.reasons[k]==='enhancement')
+  const opts=item.optional
   $('pane').innerHTML='<form class="editor" id="adjust"><h3>Customize this example</h3><p class="sub">Only skill IDs and settings go to VEA. Your brief stays here.</p>'+
+   '<label class="field">Plan size<select name="profile">'+pairs([['core','Core · required work'],['balanced','Balanced · limit extras'],['full','Full · consider all extras']],present.profile||'balanced')+'</select></label>'+
    '<label class="field">Instruction budget, in tokens<input name="budget" type="number" min="1" max="25600" value="'+(present.budget||25600)+'" required></label>'+
    (key==='video'?'<label class="field">Visuals<select name="renderer">'+pairs([['code','Code animation'],['generate','Generator brief']],present.renderer)+'</select></label>':'')+
    (opts.length?'<h3>Allow optional skills</h3>':'')+opts.map(k=>'<label class="editrow"><input type="checkbox" value="'+k+'" '+(present.exclude?.includes(k)?'':'checked')+'>'+title(k)+'</label>').join('')+
@@ -201,11 +202,11 @@ function editor(){
     ev.preventDefault()
     const f=new FormData(ev.target),budget=Number(f.get('budget'))
     const exclude=[...item.options?.exclude||[],...all('input[type=checkbox]:not(:checked)',ev.target).map(i=>i.value)]
-    const args={recipe:key,budget,exclude}
+    const args={recipe:key,budget,exclude,profile:f.get('profile')}
     if(key==='video')args.renderer=f.get('renderer')
     compute(args,p=>{
       active.p=p;active.opts=args
-      active.cmd='vea plan --recipe '+key+' --budget '+budget+(args.renderer?' --renderer '+args.renderer:'')+exclude.map(k=>' --exclude '+k).join('')
+      active.cmd='vea plan --recipe '+key+' --profile '+args.profile+' --budget '+budget+(args.renderer?' --renderer '+args.renderer:'')+exclude.map(k=>' --exclude '+k).join('')
       showPlan();$('steps').focus();$('view').scrollIntoView({block:'start'});notify('Plan updated')
     })
   }
@@ -270,7 +271,9 @@ function catalog(){
 function results(){
   const labels=['Tasks passed','Prompt bytes','Exact matches','Total tokens']
   const notes=['A response had to pass every check for that task. Every method missed the same exact error string.','Average final task prompt size. This excludes prior calls, responses and model overhead.','An exact match requires all and only the expected skills. Fixed approaches have no selection step.','Mean runtime tokens per task, including earlier selection calls. Token counts alone cannot establish price or quality.']
-  main.innerHTML=intro('Test','results','The latest checks measure how consistently VEA plans. The earlier study measured how one model answered. They answer different questions.')+
+  main.innerHTML=intro('Test','results','See what three models delivered, how much the agent loaded and which checks you can repeat.')+
+   '<section class="section"><h2>Three files</h2><div><p>We asked for a signup form, a funnel report and timed captions. Each file had five checks.</p><div class="tablewrap"><table class="data"><thead><tr><th>Model</th><th>Plain</th><th>Guide</th></tr></thead><tbody><tr><td>DeepSeek 1017</td><td>11/15</td><td>14/15</td></tr><tr><td>DeepSeek 1214</td><td>15/15</td><td>14/15</td></tr><tr><td>Gemini 4 Neon High</td><td>15/15</td><td>15/15</td></tr></tbody></table></div><p class="sub">The guide fixed a counting error on 1017. Both DeepSeek versions wrapped the HTML in Markdown. This pilot checks structure and selected values, with only one sample per condition.</p>'+link(lab+'v3_3','Read the files and scoring rules')+'</div></section>'+
+   '<section class="section"><h2>Tool calls</h2><div><p>For 13 complete examples, classic MCP used 80 calls. Reading one stage at a time used 58. Grouping stages within 2,400 estimated guide tokens used 16.</p><p class="sub">All three delivered identical instructions. Serialized JSON fell from 163,694 to 143,591 bytes. We did not measure provider charges.</p>'+link(lab+'v3_3/traffic.json','Inspect each workflow')+'</div></section>'+
    '<section class="section"><h2>48 guide checks</h2><div><p>Each model answered one multiple-choice question per workflow. DeepSeek 1017 scored 40/48 with VEA 3.2, down from 48/48 with 3.1. One formatting error cost six answers. DeepSeek 1214 and Gemini 4 Neon High scored 48/48 with both versions.</p><p class="sub">A separate 1017 run scored 42 with 3.1, 44 with 3.2 and 48 with an extra format check. These questions do not measure completed work.</p>'+link(lab+'v3_2','See answers and follow-up')+'</div></section>'+
    '<section class="section"><h2>Planner checks</h2><div><span class="kicker">VEA '+stats.version+' / Offline</span><p>All '+fmt(stats.replays)+' repeat comparisons matched the original plans. The CLI and MCP agreed on '+keys.length+' example tasks. All '+stats.blocked+' invalid requests were rejected.</p><p class="sub">These synthetic checks cannot predict model quality. Guide estimates use 218 units per 1,000 bytes, fitted on 36 guides. Actual costs vary by tokenizer.</p><details class="faq"><summary>Inspect all '+keys.length+' examples</summary><table class="data"><thead><tr><th>Task</th><th>Steps</th><th>Skills</th><th>Est. tokens</th></tr></thead><tbody>'+
    keys.map(k=>{const c=cases[k],p=c.plan;return '<tr><td><a href="#planner/'+k+'">'+c.field+'</a></td><td>'+p.stages.length+'</td><td>'+Object.keys(p.dependencies).length+'</td><td>'+fmt(p.estimated_tokens)+'</td></tr>'}).join('')+'</tbody></table></details>'+link(lab+'v3_1','Reproduce these checks')+'</div></section>'+
@@ -292,11 +295,11 @@ function results(){
 function setup(){
   main.innerHTML=intro('Set up','VEA','Use a portable file, a local Python CLI or the read-only MCP service. Each provides instructions for your agent to follow.')+
   '<section class="section"><h2>Portable file</h2><div><p>Import vea.skill in a compatible client, or unzip the archive and open vea/SKILL.md. Use the included Python scripts for planning.</p>'+link(repo+'/raw/refs/heads/main/vea.skill','Download vea.skill')+'</div></section>'+
-  '<section class="section"><h2>Local CLI</h2><div><p>Start with Git and Python 3.10 or later. This command downloads the repository and prints one example.</p>'+command('git clone --depth 1 '+repo+'.git && python3 vea/vea.py examples analytics')+
+  '<section class="section"><h2>Local CLI</h2><div><p>Start with Git and Python 3.10 or later. This command downloads the repository and prints one example.</p>'+command('git clone --depth 1 '+repo+'.git && python3 vea/vea.py start analytics')+
   '<p>To use the short vea commands from the planner, install from the checkout in a virtual environment.</p>'+command('python3 -m pip install ./vea')+command('vea plan --recipe analytics')+
   '<p>After installation you can work offline. Load a single set of instructions with its ID. The agent must still check the output.</p>'+command('vea load --skill vea-data-quality')+link(repo+'/blob/main/docs/planning.md','Checkpoints and repairs')+'</div></section>'+
   '<section class="section"><h2>Public MCP</h2><div><p>Choose Streamable HTTP in your MCP client. Paste this address into its server field.</p>'+command('https://vea.manef.dev/api/mcp').replace('Copy command','Copy URL')+
-  '<p>Use vea_examples for briefs, vea_list and vea_info for discovery, vea_plan for steps and vea_load for one public skill. Keep private content out of remote requests. Memory requires explicit local permission.</p>'+command('https://vea.manef.dev/api/compact').replace('Copy command','Copy URL')+'<p>For two tools, use this second endpoint. Search finds IDs. Execute returns a schedule and one stage of instructions. It cannot run code.</p>'+link(repo+'/blob/main/docs/compact.md','Compact mode and PTC')+'</div></section>'
+  '<p>Use vea_examples for briefs, vea_list and vea_info for discovery, vea_plan for steps and vea_load for one public skill. Keep private content out of remote requests. Memory requires explicit local permission.</p>'+command('https://vea.manef.dev/api/compact').replace('Copy command','Copy URL')+'<p>For two tools, use this second endpoint. Search finds IDs. Execute returns one stage by default. Set window to 2400 to group stages, or checks_only to review one stage. It cannot run code.</p>'+link(repo+'/blob/main/docs/compact.md','Compact mode and PTC')+'</div></section>'
 }
 function route(){
   request?.abort()

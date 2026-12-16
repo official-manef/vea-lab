@@ -63,8 +63,9 @@ PYTHONDONTWRITEBYTECODE=1 python3 site/test_export.py /tmp/vea-export
 ```
 
 Browser QA uses an external Playwright environment (Node) against a local preview of the exported
-directory: `python3 site/browser_check.py "$PREVIEW_URL"`. See `docs/evidence-ui-contract.md` and
-`site/evidence/CONTRACT.md` for the module and data contracts.
+directory: `python3 site/browser_check.py "$PREVIEW_URL"`. Set `PLAYWRIGHT_NODE_PATH` (or `NODE_PATH`) to a
+`node_modules` directory that contains Playwright; no machine-specific paths are embedded in the repo.
+See `docs/evidence-ui-contract.md` and `site/evidence/CONTRACT.md` for the module and data contracts.
 
 ## Reproduce offline checks
 

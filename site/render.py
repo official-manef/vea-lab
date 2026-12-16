@@ -1,5 +1,5 @@
 """Compile the explorer snapshots from the same catalog used by the HTTP service."""
-import json,sys
+import json,re,sys
 from pathlib import Path
 
 root=Path(sys.argv[1]).resolve()
@@ -32,7 +32,15 @@ def read(name):
     return (site/name).read_text(encoding='utf8')
 
 def script(name):
-    return read(name).replace('</script',r'<\/script')
+    text=read(name).replace('</script',r'<\/script')
+    if re.search(r'''['"]use strict['"]\s*(?:\r?\n)+\s*\(\s*function''',text):
+        raise ValueError(name+': missing semicolon after use strict directive')
+    if re.search(r'''\}\)\(\)\s*(?:\r?\n)+\s*\(\s*function''',text):
+        raise ValueError(name+': consecutive IIFEs need a semicolon separator')
+    stripped=text.rstrip()
+    if stripped and not stripped.endswith(';'):
+        text=stripped+';\n'
+    return text
 
 html=read('template.html')
 for key,value in {

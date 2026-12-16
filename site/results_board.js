@@ -218,7 +218,7 @@ V.views = V.views || {};
     return parts.join(' · ');
   }
 
-  function introHtml(ctx, study){
+  function introHtml(ctx, study, extraHtml){
     return '<section class="intro">' +
       '<div>' +
         '<p class="kicker">Results · ' + esc(ctx, study.id) + ' board</p>' +
@@ -226,6 +226,7 @@ V.views = V.views || {};
         '<p>' + esc(ctx, study.question || '') + '</p>' +
       '</div>' +
       '<div class="buttons">' +
+        (extraHtml || '') +
         '<button type="button" class="outline" data-action="copy-link" data-focus-key="copy-link">Copy link</button>' +
       '</div>' +
     '</section>';
@@ -356,7 +357,7 @@ V.views = V.views || {};
   function assembleBoard(ctx, study, opts){
     opts = opts || {};
     const idAttr = opts.sectionId ? ' id="' + esc(ctx, opts.sectionId) + '"' : '';
-    return introHtml(ctx, study) +
+    return introHtml(ctx, study, opts.introExtra) +
       '<div class="board" data-board="' + esc(ctx, study.id) + '">' +
         '<section class="board-main"' + idAttr + '>' +
           boardHeadHtml(ctx, study, opts.summaryText) +
@@ -622,14 +623,14 @@ V.views = V.views || {};
     const compareHash = (ctx.io && typeof ctx.io.buildHash === 'function')
       ? ctx.io.buildHash({name: 'compare', id: null, params: compareParams})
       : '#results/compare?models=' + encodeURIComponent(compareModels) + '&study=rona';
-    const compareLink = '<div class="buttons board-links"><a class="solid" href="' + esc(ctx, compareHash) + '" data-focus-key="compare-rona">Compare RONA models →</a></div>';
+    const compareLink = '<a class="outline" href="' + esc(ctx, compareHash) + '" data-focus-key="compare-rona">Compare RONA models →</a>';
     const html = assembleBoard(ctx, s, {
       sectionId: 'rona',
       controls: controls,
       status: statusHtml(ctx, statusText) + (unknownMetric ? '<div class="notice notice-warn" role="status">Unknown metric in the URL; showing the default metric.</div>' : ''),
       filterBar: filterBarHtml(ctx, activeFilters),
       content: content,
-      outsideAfter: compareLink
+      introExtra: compareLink
     });
 
     return {

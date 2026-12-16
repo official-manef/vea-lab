@@ -437,12 +437,15 @@ async function fillSearch(page, value, label, options = {}) {
   const input = await findSearchInput(page, options);
   ok(input, `${label}: search input not found`);
   await input.fill(value);
-  // Directory search commits on change/submit; board search may use input.
-  await input.evaluate((el) => {
-    try { el.dispatchEvent(new Event('input', { bubbles: true })); } catch {}
-    try { el.dispatchEvent(new Event('change', { bubbles: true })); } catch {}
-  });
-  await page.waitForTimeout(260);
+  // Directory search is a real form: Enter submits it. If the field survives
+  // (a view that commits on change/blur), blur it naturally so change fires.
+  await input.press('Enter').catch(() => {});
+  await page.waitForTimeout(180);
+  const stillFocused = await input.evaluate((el) => el.isConnected && document.activeElement === el).catch(() => false);
+  if (stillFocused) {
+    await input.evaluate((el) => el.blur());
+  }
+  await page.waitForTimeout(220);
 }
 
 async function applyModelFilter(page, modelKey = 'deepseek-1214', labelRegex = /DeepSeek 1214/i) {
@@ -1284,8 +1287,8 @@ async function runSuite() {
       const route = await lastRoute(page);
       ok(route && route.name === 'compare', `compare: wrong route ${JSON.stringify(route)}`);
       const text = await viewText(page, { hidden: true });
-      includesText(text, 'DeepSeek 1214', 'compare');
-      includesText(text, 'Gemini 4 Neon High', 'compare');
+      ok(/DeepSeek(?:\s+V4\.1\s+Flash)?\s+1214/i.test(text), 'compare: DeepSeek model missing');
+      ok(/Gemini 4 Neon High/i.test(text), 'compare: Gemini model missing');
       ok(/(unit|time\s*\(s\)|\(s\)|\bseconds\b)/i.test(text), 'compare: unit (s) missing');
       ok(/(denominator|1 run per condition|per condition)/i.test(text), 'compare: denominator missing');
       ok(/(base|plain)/i.test(text) && /(result|guide)/i.test(text) && /(delta|change)/i.test(text), 'compare: base/result/delta labels missing');
@@ -1301,8 +1304,8 @@ async function runSuite() {
       await goto(page, '#results/compare?study=rona&models=deepseek-1214,gemini-4-neon-high');
       await waitForResults(page);
       const text = await viewText(page);
-      includesText(text, 'DeepSeek 1214', 'compare mobile');
-      includesText(text, 'Gemini 4 Neon High', 'compare mobile');
+      ok(/DeepSeek(?:\s+V4\.1\s+Flash)?\s+1214/i.test(text), 'compare mobile: DeepSeek model missing');
+      ok(/Gemini 4 Neon High/i.test(text), 'compare mobile: Gemini model missing');
       await assertNoOverflow(page, 'compare mobile @390');
       const cards = page.locator('#results-view .compare-card:visible');
       let cardBoxes = await cards.evaluateAll((els) => els.map((el) => {

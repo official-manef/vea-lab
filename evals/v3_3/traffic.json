@@ -1,0 +1,204 @@
+{
+  "units": [
+    "calls",
+    "bytes"
+  ],
+  "totals": {
+    "classic": [
+      80,
+      163694
+    ],
+    "single": [
+      58,
+      161457
+    ],
+    "window2400": [
+      16,
+      143591
+    ]
+  },
+  "by_recipe": {
+    "website": {
+      "classic": [
+        10,
+        23938
+      ],
+      "single": [
+        6,
+        23588
+      ],
+      "window2400": [
+        2,
+        21961
+      ]
+    },
+    "video": {
+      "classic": [
+        15,
+        27260
+      ],
+      "single": [
+        14,
+        29108
+      ],
+      "window2400": [
+        2,
+        23725
+      ]
+    },
+    "shorts": {
+      "classic": [
+        6,
+        9274
+      ],
+      "single": [
+        5,
+        9337
+      ],
+      "window2400": [
+        1,
+        7570
+      ]
+    },
+    "copy": {
+      "classic": [
+        5,
+        7989
+      ],
+      "single": [
+        4,
+        7832
+      ],
+      "window2400": [
+        1,
+        6545
+      ]
+    },
+    "review": {
+      "classic": [
+        2,
+        4309
+      ],
+      "single": [
+        1,
+        3570
+      ],
+      "window2400": [
+        1,
+        3658
+      ]
+    },
+    "redesign": {
+      "classic": [
+        9,
+        22804
+      ],
+      "single": [
+        5,
+        22260
+      ],
+      "window2400": [
+        2,
+        21105
+      ]
+    },
+    "analytics": {
+      "classic": [
+        5,
+        10446
+      ],
+      "single": [
+        4,
+        10416
+      ],
+      "window2400": [
+        1,
+        9101
+      ]
+    },
+    "lesson": {
+      "classic": [
+        5,
+        9622
+      ],
+      "single": [
+        4,
+        9518
+      ],
+      "window2400": [
+        1,
+        8228
+      ]
+    },
+    "interviews": {
+      "classic": [
+        4,
+        10660
+      ],
+      "single": [
+        2,
+        9952
+      ],
+      "window2400": [
+        1,
+        9599
+      ]
+    },
+    "support": {
+      "classic": [
+        5,
+        8736
+      ],
+      "single": [
+        4,
+        8615
+      ],
+      "window2400": [
+        1,
+        7315
+      ]
+    },
+    "proposal": {
+      "classic": [
+        5,
+        8458
+      ],
+      "single": [
+        3,
+        7852
+      ],
+      "window2400": [
+        1,
+        7043
+      ]
+    },
+    "operations": {
+      "classic": [
+        5,
+        10768
+      ],
+      "single": [
+        4,
+        10751
+      ],
+      "window2400": [
+        1,
+        9430
+      ]
+    },
+    "localize": {
+      "classic": [
+        4,
+        9430
+      ],
+      "single": [
+        2,
+        8658
+      ],
+      "window2400": [
+        1,
+        8311
+      ]
+    }
+  }
+}

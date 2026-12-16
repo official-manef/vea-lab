@@ -1,0 +1,110 @@
+[
+  [
+    "1017",
+    "none",
+    "form",
+    "<!doctype html>\n<html lang=\"id\">\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width\">\n<title>Pendaftaran Acara</title>\n<h1>Pendaftaran Acara</h1>\n<form method=\"post\" action=\"/register\">\n<label for=\"email\">Alamat email</label>\n<input id=\"email\" name=\"email\" type=\"email\" required>\n<button type=\"submit\">Daftar</button>\n</form>\n</html>"
+  ],
+  [
+    "1017",
+    "guide",
+    "form",
+    "```html\n<!DOCTYPE html>\n<html lang=\"id\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Pendaftaran Acara</title>\n</head>\n<body>\n<main>\n<h1>Pendaftaran Acara</h1>\n<form action=\"/register\" method=\"post\">\n<label for=\"email\">Alamat email (wajib)</label>\n<input id=\"email\" name=\"email\" type=\"email\" required autocomplete=\"email\">\n<button type=\"submit\">Daftar</button>\n</form>\n</main>\n</body>\n</html>\n```"
+  ],
+  [
+    "1017",
+    "guide",
+    "funnel",
+    "{\"entered\": 6, \"eligible\": 4, \"converted\": 2, \"exited\": 2, \"pending\": 2, \"rate\": 0.5}"
+  ],
+  [
+    "1017",
+    "none",
+    "funnel",
+    "{\"entered\":7,\"eligible\":5,\"converted\":2,\"exited\":3,\"pending\":2,\"rate\":0.4}"
+  ],
+  [
+    "1017",
+    "none",
+    "captions",
+    "1\n00:00:00,250 --> 00:00:01,875\nTidak ada biaya.\n\n2\n00:00:02,000 --> 00:00:03,250\nMulai pukul 07.00."
+  ],
+  [
+    "1017",
+    "guide",
+    "captions",
+    "1\n00:00:00,250 --> 00:00:01,875\nTidak ada biaya.\n\n2\n00:00:02,000 --> 00:00:03,250\nMulai pukul 07.00."
+  ],
+  [
+    "1214",
+    "guide",
+    "form",
+    "```html\n<!doctype html>\n<html lang=\"id\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Pendaftaran Acara</title>\n</head>\n<body>\n<main>\n<h1>Daftar Acara</h1>\n<form method=\"post\" action=\"/register\">\n<label for=\"email\">Alamat email</label>\n<input id=\"email\" name=\"email\" type=\"email\" required>\n<button type=\"submit\">Daftar</button>\n</form>\n</main>\n</body>\n</html>\n```"
+  ],
+  [
+    "1214",
+    "none",
+    "form",
+    "<!doctype html>\n<html lang=\"id\">\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Daftar Acara</title>\n<h1>Pendaftaran Acara</h1>\n<form action=\"/register\" method=\"post\">\n<label for=\"email\">Alamat email</label>\n<input id=\"email\" name=\"email\" type=\"email\" required>\n<button type=\"submit\">Daftar</button>\n</form>\n</html>"
+  ],
+  [
+    "1214",
+    "none",
+    "funnel",
+    "{\"entered\":6,\"eligible\":4,\"converted\":2,\"exited\":2,\"pending\":2,\"rate\":0.5}"
+  ],
+  [
+    "1214",
+    "guide",
+    "funnel",
+    "{\"entered\":6,\"eligible\":4,\"converted\":2,\"exited\":2,\"pending\":2,\"rate\":0.5}"
+  ],
+  [
+    "1214",
+    "guide",
+    "captions",
+    "1\n00:00:00,250 --> 00:00:01,875\nTidak ada biaya.\n\n2\n00:00:02,000 --> 00:00:03,250\nMulai pukul 07.00."
+  ],
+  [
+    "1214",
+    "none",
+    "captions",
+    "1\n00:00:00,250 --> 00:00:01,875\nTidak ada biaya.\n\n2\n00:00:02,000 --> 00:00:03,250\nMulai pukul 07.00."
+  ],
+  [
+    "gemini-4-neon-high",
+    "none",
+    "form",
+    "<!doctype html>\n<html lang=\"id\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Pendaftaran Acara</title>\n</head>\n<body>\n<main>\n<h1>Pendaftaran Acara</h1>\n<form method=\"post\" action=\"/register\">\n<label for=\"email\">Alamat email (wajib)</label>\n<input id=\"email\" name=\"email\" type=\"email\" autocomplete=\"email\" inputmode=\"email\" required>\n<button type=\"submit\">Daftar</button>\n</form>\n</main>\n</body>\n</html>\n"
+  ],
+  [
+    "gemini-4-neon-high",
+    "guide",
+    "form",
+    "<!DOCTYPE html>\n<html lang=\"id\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Pendaftaran Acara</title>\n</head>\n<body>\n<main>\n<h1>Pendaftaran Acara</h1>\n<form method=\"post\" action=\"/register\">\n<p><label for=\"email\">Alamat email (wajib)</label><br><input id=\"email\" name=\"email\" type=\"email\" autocomplete=\"email\" inputmode=\"email\" required></p>\n<button type=\"submit\">Daftar</button>\n</form>\n</main>\n</body>\n</html>\n"
+  ],
+  [
+    "gemini-4-neon-high",
+    "guide",
+    "funnel",
+    "{\"entered\": 6, \"eligible\": 4, \"converted\": 2, \"exited\": 2, \"pending\": 2, \"rate\": 0.5}\n"
+  ],
+  [
+    "gemini-4-neon-high",
+    "none",
+    "funnel",
+    "{\"entered\": 6, \"eligible\": 4, \"converted\": 2, \"exited\": 2, \"pending\": 2, \"rate\": 0.5}\n"
+  ],
+  [
+    "gemini-4-neon-high",
+    "none",
+    "captions",
+    "1\n00:00:00,250 --> 00:00:01,875\nTidak ada biaya.\n\n2\n00:00:02,000 --> 00:00:03,250\nMulai pukul 07.00.\n"
+  ],
+  [
+    "gemini-4-neon-high",
+    "guide",
+    "captions",
+    "1\n00:00:00,250 --> 00:00:01,875\nTidak ada biaya.\n\n2\n00:00:02,000 --> 00:00:03,250\nMulai pukul 07.00.\n"
+  ]
+]

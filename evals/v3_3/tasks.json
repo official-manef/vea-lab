@@ -1,0 +1,14 @@
+{
+  "form": {
+    "skill": "vea-code-frontend",
+    "brief": "Deliver just a compact standalone Indonesian HTML document for a mobile event signup. Native browser validation. Title the page and include a heading. Label a required email address. POST only the email field named email to /register. Include a submit button labelled Daftar. No scripts, stylesheets, explanations or external assets. Under 700 characters."
+  },
+  "funnel": {
+    "skill": "vea-data-funnel",
+    "brief": "Return only JSON with integer fields entered, eligible, converted, exited, pending and numeric rate (0 to 1). Count each person once from first entry. As of hour 50 include only mature entrants in the conversion denominator, using a full 24-hour window. A valid purchase is strictly later than entry and at most 24 hours later. Events by person and hour, E entry and P purchase: a E0 E2 P25; b P2 E4 P8 P8; c E41 P46; d E26 P50; e E11 P11; f P15; g E30. Pending includes all immature entrants."
+  },
+  "captions": {
+    "skill": "vea-video-caption",
+    "brief": "Return only valid SRT for this edit. Delete the first 1.250 seconds from the original. Shift the remaining two spoken cues, preserve text verbatim, number from 1. Original seconds: 1.500 to 3.125 says Tidak ada biaya. Then 3.250 to 4.500 says Mulai pukul 07.00. No markup or commentary."
+  }
+}

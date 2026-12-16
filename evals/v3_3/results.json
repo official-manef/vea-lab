@@ -1,0 +1,87 @@
+{
+  "version": "3.3.0",
+  "graph": "9847b355ff79a79bc92ac2f326921ebd4c4baf40b8b3942e81b09f87cdeb9ced",
+  "cases": {
+    "website": {
+      "skills": 9,
+      "stages": 6,
+      "estimated_tokens": 4262,
+      "plan_id": "216383276a65ccdef7991b07931506b938c54f1ea9c40539e3d45db4684a12ec"
+    },
+    "video": {
+      "skills": 14,
+      "stages": 14,
+      "estimated_tokens": 4539,
+      "plan_id": "18174a5367189ed9d9853dd7641e5aa06752439713a31c5513340c8bc34b1e58"
+    },
+    "shorts": {
+      "skills": 5,
+      "stages": 5,
+      "estimated_tokens": 1412,
+      "plan_id": "d99f66740399625a938b6a0914ddbbcf807c43621bf41a79b2ec5eec9e6172ef"
+    },
+    "copy": {
+      "skills": 4,
+      "stages": 4,
+      "estimated_tokens": 1206,
+      "plan_id": "9273a5b1cc3208819a18a53caf5a560327b4e3762d729bc8074b420294f58289"
+    },
+    "review": {
+      "skills": 1,
+      "stages": 1,
+      "estimated_tokens": 649,
+      "plan_id": "1db576a29a3fc205eaa6de631913d937f244638c6af675041a4002fe70213342"
+    },
+    "redesign": {
+      "skills": 8,
+      "stages": 5,
+      "estimated_tokens": 4092,
+      "plan_id": "a7c99c717503d6f61566f4333d5b8c74fcac4fc2af82f0f5ef4a6d03c7861c3b"
+    },
+    "analytics": {
+      "skills": 4,
+      "stages": 4,
+      "estimated_tokens": 1743,
+      "plan_id": "62be3d2f80d562930e777a86ddccac9cc2702e89019a9b0bb8a0d84daae0355c"
+    },
+    "lesson": {
+      "skills": 4,
+      "stages": 4,
+      "estimated_tokens": 1550,
+      "plan_id": "4b3148dc1d766314a08ad2eb37e1b08f3b3d6a0df462e30824e2fe2fc9328558"
+    },
+    "interviews": {
+      "skills": 3,
+      "stages": 2,
+      "estimated_tokens": 1854,
+      "plan_id": "88ae40733c64ca5acc104f04534443cb44e6acd2524d6224e788653156a0bc7b"
+    },
+    "support": {
+      "skills": 4,
+      "stages": 4,
+      "estimated_tokens": 1368,
+      "plan_id": "fdf145eab55a5cf0c52baf4fcaa226515ef995a73228e73f4f4cece2afe72dc6"
+    },
+    "proposal": {
+      "skills": 4,
+      "stages": 3,
+      "estimated_tokens": 1308,
+      "plan_id": "f00a26508ecc4fdded3799472e7c476d77e26ccaacc2734c8996f26746f5389d"
+    },
+    "operations": {
+      "skills": 4,
+      "stages": 4,
+      "estimated_tokens": 1815,
+      "plan_id": "21fc5c2fcabc7b6fa5109782eeae21eff57f5791f92bf3272852ca3254acc560"
+    },
+    "localize": {
+      "skills": 3,
+      "stages": 2,
+      "estimated_tokens": 1591,
+      "plan_id": "416c3d54d3d55532cdf0c6de5334eefde97d04e8cd6a73a35f87263660a3747f"
+    }
+  },
+  "replays": 130,
+  "blocked": 6,
+  "skills": 48
+}

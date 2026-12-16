@@ -1,0 +1,14 @@
+[
+  [
+    "1017",
+    "guard",
+    "form",
+    "INVALID_TOOL"
+  ],
+  [
+    "1214",
+    "guard",
+    "form",
+    "<!doctype html>\n<html lang=\"id\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Pendaftaran Acara</title>\n</head>\n<body>\n<h1>Pendaftaran Acara</h1>\n<form action=\"/register\" method=\"post\">\n<label for=\"email\">Alamat email</label>\n<input id=\"email\" name=\"email\" type=\"email\" required autocomplete=\"email\">\n<button type=\"submit\">Daftar</button>\n</form>\n</body>\n</html>"
+  ]
+]

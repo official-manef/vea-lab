@@ -18,7 +18,7 @@ with sync_playwright() as runner:
         page.goto(url)
         verify()
         print(w,'task',page.locator('#pick' if w<=800 else '.choice').first.bounding_box()['y'],flush=True)
-        assert page.locator('.step').count()==11
+        assert page.locator('.step').count()==9
         click('#id')
         assert 'pendaftaran' in page.inner_text('#brief')
         click('#next')
@@ -68,7 +68,7 @@ with sync_playwright() as runner:
             click('[data-m="%d"]'%col)
             assert page.locator('.metricrow').count()==5
         click('.faq summary')
-        assert page.locator('tbody tr').count()==13
+        assert page.locator('.faq tbody tr').count()==13
         verify()
         click('nav a[href="#setup"]')
         page.wait_for_selector('h2')

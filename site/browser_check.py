@@ -14,7 +14,6 @@ import sys
 from pathlib import Path
 
 DEFAULT_URL = "http://127.0.0.1:4173"
-FALLBACK_NODE_MODULES = "/home/rahman/.cache/baton-pr125-cta/node_modules"
 SITE_DIR = Path(__file__).resolve().parent
 ROOT_DIR = SITE_DIR.parent
 NODE_SCRIPT = SITE_DIR / "browser_check.mjs"
@@ -75,7 +74,6 @@ def _resolve_playwright() -> tuple[Path, list[str]]:
         [
             str(SITE_DIR / "node_modules"),
             str(ROOT_DIR / "node_modules"),
-            FALLBACK_NODE_MODULES,
         ]
     )
 

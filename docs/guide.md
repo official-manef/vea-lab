@@ -66,7 +66,7 @@ git clone --depth 1 https://github.com/rahmanef63/vea.git vea && python3 vea/vea
 git clone --depth 1 https://github.com/rahmanef63/vea.git vea && python vea\vea.py route --json
 ```
 
-*(Note: HTTPS clone requires no authentication once `rahmanef63/vea` is public. While private, use an authorized Git credential or SSH URL. Platform testing note: CLI and offline suites are executed directly on Linux/WSL with Python 3; Windows `msvcrt` lock and `ZoneInfo` fallback paths are verified via mocked unit tests rather than a native Windows host.)*
+*(Note: use HTTPS clone or an authorized Git credential/SSH URL when the repository is private in your environment. Platform testing note: CLI and offline suites are executed directly on Linux with Python 3; Windows `msvcrt` lock and `ZoneInfo` fallback paths are verified via mocked unit tests rather than a native Windows host.)*
 
 Run commands from the checkout root (or invoke `python3 "<path>/vea.py"` from any directory, including paths containing spaces):
 
@@ -515,13 +515,13 @@ python3 vea.py rollback --target .vea-state/installed --field memory
 | [caching-and-loading.md](caching-and-loading.md) | On-demand `load`, SHA-256 verification, bounded LRU atomic cache, corrupt cache recovery, minimal zero-skills sparse checkout |
 | [extending-vea.md](extending-vea.md) | Adding a new skill field, authoring routing metadata & likelihoods, preserving skill portability |
 | [weekly-lifecycle.md](weekly-lifecycle.md) | Upstream watch (39 sources: 34 Memory refs distinct + 5 adapted skill sources), review queue & superseding, source-to-skill routing, local reports only, disabled templates vs opt-in local timer |
-| [future-mcp.md](future-mcp.md) | Planned / not-yet-implemented roadmap for future `manef.dev` MCP tool exposure |
+| [future-mcp.md](future-mcp.md) | Planned / not-yet-implemented roadmap for optional future MCP tool exposure |
 | [CONTRACTS.md](CONTRACTS.md) | Shared interfaces, schemas, and change-classification contracts |
 | [evidence-report.md](evidence-report.md) | Multi-cycle live calibration results for `memory` (Cycles 1–3), separate offline rescore notes, and hash parity proof |
 | [review-notes.md](review-notes.md) | QA triage, review decisions, weekly dedupe audit, and upstream compare outcomes |
 | [CHANGELOG.md](../CHANGELOG.md) | Chronological project updates |
 | [ops/weekly-runbook.md](../ops/weekly-runbook.md) | Operator runbook, rollback commands, and single-host scheduler hygiene |
-| [qa/qa-report.md](../qa/qa-report.md) | Independent Worker 10 QA audit report |
+| [qa/qa-report.md](../qa/qa-report.md) | Internal automated QA self-audit report (same-project, not independent third-party review) |
 
 ### Repository Layout (Single Source of Truth)
 
@@ -541,7 +541,7 @@ python3 vea.py rollback --target .vea-state/installed --field memory
 | `tools/watch/`, `tools/review/`, `tools/eval/`, `tools/package/` | Upstream watcher, atomic review state, synthetic eval harness, and deterministic packager (`bundler.py`, `vea_skill.py`)/installer/rollback |
 | `evals/memory/`, `evals/router/` | 12 frozen synthetic memory acceptance cases + frozen synthetic router out-of-sample & blind benchmarks |
 | `docs/assets/diagrams/`, `docs/vea-guide.html` | Generated light/dark custom SVG diagrams and standalone offline HTML guide |
-| `ops/`, `qa/`, `research/` | Disabled scheduler templates, runbooks, independent QA suite, and verified source research |
+| `ops/`, `qa/`, `research/` | Disabled scheduler templates, runbooks, internal automated QA self-audit suite, and verified source research |
 
 Private runtime state, feedback records, calibrations, caches, reports, and build outputs stay under `.vea-state/` and `dist/` (both gitignored).
 

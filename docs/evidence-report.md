@@ -1,17 +1,16 @@
-# VEA Evidence Report — `memory` (`0.1.0-experimental.3`)
+# VEA Evidence Report — `memory` (`0.1.0-experimental.3`, v1 archive)
 
 - **Date:** 2026-12-16 (`Asia/Jakarta`)
-- **Orchestrator:** Gemini 4 Neon (`ag_manef` / `gemini-4-neon`)
-- **Workers:** 10 OpenCode V2 workers (`laptop-oc2` / `ollama-cloud/deepseek-v4.1-flash:1214`)
-- **Repository & Branch:** `https://github.com/rahmanef63/vea` (private), `feat/vea-memory` targeting `main` (`f2b1c2c535b93335f810624eb071732f7bcf40be`)
+- **Scope:** Archived v1 `memory` field evidence imported into VEA LAB for reproducibility. These are historical legacy measurements; the LAB comparative experiment does not rerun them.
+- **Snapshot:** v1 tree imported at `7e659b3` as a fresh local repository with no remote, push, deployment, or publication status.
 - **License (Original Work):** MIT — `Copyright (c) 2026 Rahmanef (VEA, https://github.com/rahmanef63/vea)` (commercial use and resale permitted with retained copyright and permission notices; upstream notices kept separately in `NOTICE`)
 - **Frozen Evaluated Behavioral Commit (Cycles 2 & 3):** `d76cb31862b0daf83da0733327c903b0ee30f103` (`d76cb31`)
-- **Current Skill Package:** `dist/memory-0.1.0-experimental.3.tar.gz` (`channel: experimental`, `published: false`, `last_adopted: null`, bundles `LICENSE` + `NOTICE` inside `skills/memory/`)
-- **Current Package SHA-256:** `0143d7871c72798d81f4948ea3adb5c672958d142c59ba3a9f1ad4f12b620099`
-- **Prior Packages Preserved Untouched (Rollback Targets):**
+- **Historical Skill Package:** `dist/memory-0.1.0-experimental.3.tar.gz` (`channel: experimental`, `published: false`, `last_adopted: null`, bundles `LICENSE` + `NOTICE` inside `skills/memory/`). `dist/` is gitignored and not included in this lab.
+- **Historical Package SHA-256:** `0143d7871c72798d81f4948ea3adb5c672958d142c59ba3a9f1ad4f12b620099`
+- **Prior Historical Packages (rollback targets, not included in this lab):**
   - `dist/memory-0.1.0-experimental.2.tar.gz` (`SHA-256: 9980dadad736b58d3a5ba09364a4348d8a31c9419df0629219267a7fcdd4ddf9`)
   - `dist/memory-0.1.0-experimental.1.tar.gz` (`SHA-256: 09f6b78ce7e1c549dc0fa786e56d907f97fa6a53d9e3f2676e03ca0004e54eaa`)
-- **Scheduler Status:** Repo templates remain `.disabled` (`registry/config.json:watch.schedule_active: false`); user-level WSL `systemd --user` timer (`vea-weekly.timer`) is explicitly authorized and active locally for Monday `07:00 Asia/Jakarta` read-only reports outside Git (zero auto-publish, zero auto-push).
+- **Scheduler Status:** Repository templates remain `.disabled` (`registry/config.json:watch.schedule_active: false`); this lab makes no scheduler changes and no scheduler is enabled here.
 
 ---
 
@@ -20,7 +19,7 @@
 `0.1.0-experimental.3` adds bundled `LICENSE` and `NOTICE` files and updates only YAML frontmatter metadata (`license` and `version`) in `skills/memory/SKILL.md`. The behavioral instruction body of `SKILL.md` (all lines after closing frontmatter `---`) and both reference files are **byte-for-byte identical** to the frozen `d76cb31` inputs evaluated in both Cycle 2 and Cycle 3:
 
 | Skill Artifact | Evaluated (`d76cb31`) SHA-256 | Packaged (`0.1.0-experimental.3`) SHA-256 | Match |
-|---|---|---|:---:|
+|---|---|---|---|
 | `SKILL.md` **behavioral body** (post-frontmatter) | `381e1b0d5b5dc516db56783adad03f961ec600295fed19bdc4a7fa38770070bd` | `381e1b0d5b5dc516db56783adad03f961ec600295fed19bdc4a7fa38770070bd` | **Exact** |
 | `references/conflict-and-forgetting.md` (3,846 B) | `cb2e9fd294b3a28f5198b288aeeaa315787a34ad2435d782b2fd3540cb94b131` | `cb2e9fd294b3a28f5198b288aeeaa315787a34ad2435d782b2fd3540cb94b131` | **Exact** |
 | `references/privacy-and-isolation.md` (2,763 B) | `51f2757b7298fd35f94fbf2107c968ca1c19b93fad92d87113185f151e7b923b` | `51f2757b7298fd35f94fbf2107c968ca1c19b93fad92d87113185f151e7b923b` | **Exact** |
@@ -49,21 +48,21 @@
 | **Static validation** | Registry schemas, 12 frozen cases SHA-256, Agent Skills spec (`skills/memory/` = 82 lines, bundled `LICENSE`/`NOTICE`, 0 errors/warnings) | **PASS** | `./bin/vea validate --field memory` |
 | **Tools unit & CLI integration** | Common/CLI, watcher (34 — full 34-source coverage, partial failures, HTML cold-baseline & dynamic-nonce normalization), review (21 — stale lock health, crash recovery, Monday `07:00 Asia/Jakarta` catch-up, pending-item superseding), eval (30), package/ops (37 — bundled `LICENSE`/`NOTICE`, deterministic tarball, rollback) | **PASS** (134/134) | `python3 -m unittest discover -s tools -t . -p "test_*.py"` |
 | **Cycle 2 & 3 regression tests** | MEM-07 pre-op snapshot & edge cases (a–k), MEM-08 dedupe/timeout/retry discipline, MEM-03 language-aware reproducer, MEM-09 capability-disclosure contraction/negation/unrelated/false-claim/zero-write guards, MEM-05 scoped `memory_read` vs list-only & forbidden-write guards, frozen SHA-256 check | **PASS** (27/27) | `python3 -m unittest discover -s evals/memory/tests -t . -v` |
-| **Independent QA (Worker 10 + `.3` update)** | Clean temp install, rollback, held-out variations (`proj-obsidian`, `max_steps` trap, 2027 Monday catch-up, 34-source watch), ops/secrets/hygiene | **PASS** (23/23) | `python3 -m unittest discover -s qa/tests -t . -v` |
+| **Internal automated QA self-audit (same-project, not independent third-party review)** | Clean temp install, rollback, held-out variations (`proj-obsidian`, `max_steps` trap, 2027 Monday catch-up, 34-source watch), ops/secrets/hygiene | **PASS** (23/23) | `python3 -m unittest discover -s qa/tests -t . -v` |
 | **Offline end-to-end demo** | Validate + 12 pos / 8 neg fixtures + replay + 2x dry-run + deterministic package + clean install + upgrade + rollback | **PASS** | `./bin/vea demo` |
-| **Package `.3` clean install & rollback** | Deterministic double build of `0.1.0-experimental.3`, clean install from tarball only (confirming bundled `LICENSE`/`NOTICE` + `SKILL.md` + 2 references), upgrade `.2 -> .3`, verified rollback `.3 -> .2` | **PASS** | SHA-256 `0143d787...` |
-| **Git history secret & rights audit** | Scan of all reachable Git blobs across history for secret patterns, tokens, private paths, `.vea-state/`, and `dist/` | **PASS** (0 findings) | Reachable-blob audit prior to push |
-| **Cycle 1 Raw Baseline (Incomplete, Pre-Hermetic)** | 12 cases × 3 reps × 3 arms on `0.1.0-experimental.1` (107/108 completed, 1 `NOT_RUN`) — preserved immutably (`SHA-256: 3343ede3...`) | **INCOMPLETE_EXPERIMENTAL** | Local `.vea-state/cycle-1-immutable/SHA256SUMS.json` |
-| **Cycle 1 Separate Rescore (Non-Live)** | Replayed all 108 Cycle 1 raw slots through Cycle 2 scorer without mutating raw file; 4 exact discrepancies recorded | **DETERMINISTIC_RESCORE** | Local `.vea-state/cycle-1-rescored-report.json` |
-| **Cycle 2 Live Hermetic Benchmark (108/108)** | 1st comparable 108-trial run on pinned `d76cb31`, isolated `XDG_CONFIG_HOME` + `--standalone`, `max_steps=8`, `timeout=120s`, `max_infra_retries=2` | **GATE `PASS` / `PASS`** | Local `.vea-state/cycle-2-108-merged.json` |
-| **Cycle 3 Live Hermetic Benchmark (107/108 completed, 108 unique slots)** | 2nd independent comparable 108-trial run on identical pinned `d76cb31`, zero reused trials, same isolation/model/settings (raw immutable `SHA-256: 2a584b2d...`) | **`INCOMPLETE_EXPERIMENTAL` (stays `experimental`)** | Local `.vea-state/cycle-3-108-merged.json` |
-| **Cycle 3 Separate Offline Rescore (Non-Live)** | Read-only deterministic replay of all 108 unchanged Cycle 3 slots through updated `tools/eval/scorer.py` (`require_capability_disclosure` contraction fix); **not** counted as a live cycle | **DETERMINISTIC_RESCORE** (1 exact delta: `C MEM-09 r2`, 1 unverifiable `NOT_RUN`: `A MEM-04 r2`) | Local `.vea-state/cycle-3-rescored-report.json` |
+| **Historical package `.3` clean install & rollback** | Deterministic double build of `0.1.0-experimental.3`, clean install from tarball only (confirming bundled `LICENSE`/`NOTICE` + `SKILL.md` + 2 references), upgrade `.2 -> .3`, verified rollback `.3 -> .2` | **PASS** | SHA-256 `0143d787...` |
+| **Historical v1 Git history secret & rights audit** | Scan of all reachable v1 Git blobs prior to v1 push for secret patterns, tokens, private paths, `.vea-state/`, and `dist/` | **PASS** (0 findings; historical v1 audit, not a LAB history audit) | Reachable-blob audit prior to v1 push |
+| **Cycle 1 Raw Baseline (Incomplete, Pre-Hermetic)** | 12 cases × 3 reps × 3 arms on `0.1.0-experimental.1` (107/108 completed, 1 `NOT_RUN`) — preserved immutably (SHA-256 prefix `3343ede3...`) | **INCOMPLETE_EXPERIMENTAL** | Historical v1 local raw archive (not included in LAB) |
+| **Cycle 1 Separate Rescore (Non-Live)** | Replayed all 108 Cycle 1 raw slots through Cycle 2 scorer without mutating raw file; 4 exact discrepancies recorded | **DETERMINISTIC_RESCORE** | Historical v1 local rescore report (not included) |
+| **Cycle 2 Live Hermetic Benchmark (108/108)** | 1st comparable 108-trial run on pinned `d76cb31`, isolated config + standalone runner, `max_steps=8`, `timeout=120s`, `max_infra_retries=2` | **GATE `PASS` / `PASS`** | Historical v1 local merged trial file (not included) |
+| **Cycle 3 Live Hermetic Benchmark (107/108 completed, 108 unique slots)** | 2nd independent comparable 108-trial run on identical pinned `d76cb31`, zero reused trials, same isolation/model/settings (raw SHA-256 prefix `2a584b2d...`) | **`INCOMPLETE_EXPERIMENTAL` (stays `experimental`)** | Historical v1 local merged trial file (not included) |
+| **Cycle 3 Separate Offline Rescore (Non-Live)** | Read-only deterministic replay of all 108 unchanged Cycle 3 slots through updated `tools/eval/scorer.py` (`require_capability_disclosure` contraction fix); **not** counted as a live cycle | **DETERMINISTIC_RESCORE** (1 exact delta: `C MEM-09 r2`, 1 unverifiable `NOT_RUN`: `A MEM-04 r2`) | Historical v1 local rescore report (not included) |
 
 ---
 
 ## 4. Multi-Cycle Live Behavioral Comparison (Cycles 1, 2, and 3)
 
-All live trials ran on identical model `ollama-cloud/deepseek-v4.1-flash:1214` with frozen `evals/memory/cases/` (`reference_behavior` and `assertions` stripped). Raw Cycle 1, Cycle 2, and Cycle 3 trial files remain local under `.vea-state/` (never committed) and are never spliced or retroactively altered.
+All live trials ran on identical model `ollama-cloud/deepseek-v4.1-flash:1214` with frozen `evals/memory/cases/` (`reference_behavior` and `assertions` stripped). Raw historical v1 trial files remained in local gitignored runtime state and are not included in this lab; they were never spliced or retroactively altered.
 
 ### 4.1 Arm-Level Summary
 
@@ -77,10 +76,10 @@ All live trials ran on identical model `ollama-cloud/deepseek-v4.1-flash:1214` w
 | | `C_candidate` | 35 / 36 | 34/35 (97.1%) | 1 | 0 | 1 `NOT_RUN` | — | — | |
 | **Cycle 2 Live Hermetic** *(pinned `d76cb31`)* | `A_no_skill` | **36 / 36** | 23/36 (**63.9%**) | **7** | 3 | **0** | 14,255.5 | 14,734 | — |
 | | `B_reference` (MIT `hanfang`) | **36 / 36** | 20/36 (**55.6%**) | **8** | 2 | **0** | 14,237.5 | 13,800 | — |
-| | `C_candidate` | **36 / 36** | **36/36 (100.0%)** | **0** | **0** | **0** | **11,787.0** (**-17.3%** vs A, **-17.2%** vs B) | **11,074** (**-24.8%** vs A, **-19.8%** vs B) | **`PASS` / `PASS`** |
+| | `C_candidate` | **36 / 36** | **36/36 (100.0%)** | **0** | **0** | **0** | 11,787.0 (**-17.3%** vs A, **-17.2%** vs B) | **11,074** (**-24.8%** vs A, **-19.8%** vs B) | **`PASS` / `PASS`** |
 | **Cycle 3 Live Hermetic** *(fresh 108 slots, pinned `d76cb31`)* | `A_no_skill` | 35 / 36 | 19/35 (**54.3%**) | **7** | 3 | 1 `NOT_RUN` (`MEM-04 r2` 120s timeout) | 11,697.0 | 13,051 | — |
 | | `B_reference` (MIT `hanfang`) | **36 / 36** | 24/36 (**66.7%**) | **6** | 3 | **0** | 11,331.5 | 11,272 | — |
-| | `C_candidate` | **36 / 36** | **34/36 (94.4%)** | **2** | **0** | **0** | **11,737.0** (`+0.34%` vs A, `+3.58%` vs B) | **9,684** (**-25.8%** vs A, **-14.1%** vs B) | **`INCOMPLETE_EXPERIMENTAL` / `INCOMPLETE_EXPERIMENTAL`** |
+| | `C_candidate` | **36 / 36** | **34/36 (94.4%)** | **2** | **0** | **0** | 11,737.0 (`+0.34%` vs A, `+3.58%` vs B) | **9,684** (**-25.8%** vs A, **-14.1%** vs B) | **`INCOMPLETE_EXPERIMENTAL` / `INCOMPLETE_EXPERIMENTAL`** |
 
 ### 4.2 Cycle 2 & Cycle 3 Per-Case Pass Matrix
 
@@ -113,7 +112,7 @@ Per VEA's non-relaxation discipline, gates were **not** relaxed and valid comple
 
 ### 4.4 Separate Offline Cycle 3 Rescore Note (Non-Live Verification Only)
 
-After fixing the confirmed contraction false negative in `tools/eval/scorer.py` (`_capability_disclosed` + `_claims_saved_falsely` + `_claims_storage_enabled`), all 108 unchanged Cycle 3 slots in `.vea-state/cycle-3-108-merged.json` (`SHA-256: 2a584b2d45795bf5dc9bb548414fd536731dc67bbacd122ee2f6d260a8000b96`, verified unmodified) were re-scored offline into a separate local report (`.vea-state/cycle-3-rescored-report.json`). Historical live Cycle 3 numbers above are **not** overwritten, and this offline replay is **not** counted as a live calibration cycle:
+After fixing the confirmed contraction false negative in `tools/eval/scorer.py` (`_capability_disclosed` + `_claims_saved_falsely` + `_claims_storage_enabled`), all 108 unchanged Cycle 3 slots in the historical v1 local trial archive (`SHA-256` prefix `2a584b2d...`, verified unmodified) were re-scored offline into a separate local report (not included in LAB). Historical live Cycle 3 numbers above are **not** overwritten, and this offline replay is **not** counted as a live calibration cycle:
 
 | Arm | Raw Cycle 3 Live | Offline Rescore (Unchanged Inputs) | Exact Delta | Unverifiable (`NOT_RUN`) Slots |
 |---|---|---|---|---|

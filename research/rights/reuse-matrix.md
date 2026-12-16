@@ -1,15 +1,15 @@
-# VEA Memory Rights & Reuse Matrix (W03)
+# VEA Memory Rights & Reuse Matrix
 
 **Reviewed:** 2026-12-16
-**Scope:** All 34 research sources — 17 skill repos from `research/skills/shortlist.json` (W01) + 17 complementary methods from `research/methods/methods.json` (W02).
+**Scope:** All 34 research sources — 17 skill repos from `research/skills/shortlist.json` + 17 complementary methods from `research/methods/methods.json`.
 **Machine-readable matrix:** `research/rights/reuse-matrix.json`
-**Project license note:** VEA's own license is **pending Rahman's explicit approval** before any public distribution (per `LICENSE-NOTICE.md`). Nothing in this matrix chooses, implies, or grants a public license for VEA. Sources marked `blocked_*` are never copied or adapted; they stay link-only records with a block reason.
+**Project license note:** VEA's own license is active MIT (`LICENSE`, `LICENSE-NOTICE.md`). Nothing in this matrix chooses, implies, or grants a license for upstream works. Sources marked `blocked_*` are never copied or adapted; they stay link-only records with a block reason.
 
 ## Verification method
 
 - Checked every source at its pinned revision / dated locator via unauthenticated public HTTPS (`raw.githubusercontent.com` LICENSE files, codeload archive listings for repo trees, arXiv abs pages, and canonical project pages). No upstream scripts were executed and no upstream dependencies were installed.
 - Confirmed root LICENSE files / license text for all `permitted_adapt` repos except `VAMFI/claude-user-memory`, where root LICENSE is absent but the pinned revision contains the archived MIT LICENSE (`archive/2026-09-26-install-md-migration/legacy/LICENSE`) and `INSTALL.md` reproduces the full MIT text with a standalone-distribution notice.
-- Re-verified flagged/ambiguous cases from W01 and W02: declaration-only README/package.json licenses, missing LICENSE, UNKNOWN license, CC BY-SA / CC BY-NC-SA, All Rights Reserved, and unspecified license pages. No GitHub fork banners were found for any of the 17 skill repos.
+- Re-verified flagged/ambiguous cases from the research passes: declaration-only README/package.json licenses, missing LICENSE, UNKNOWN license, CC BY-SA / CC BY-NC-SA, All Rights Reserved, and unspecified license pages. No GitHub fork banners were found for any of the 17 skill repos.
 
 ## Counts
 
@@ -26,7 +26,7 @@
 | Kind | `method_library` | 4 |
 | **Total** | | **34** |
 
-## Skill repositories (W01, 17)
+## Skill repositories (17)
 
 | Source ID | Family | Revision | License | Verified | Rights status | Attribution |
 |---|---|---|---|---|---|---|
@@ -48,7 +48,7 @@
 | `pro-workflow-rohitg00` | rohitg00 | `489c5ed` | UNKNOWN (package.json MIT) | no | `blocked_unclear_rights` | — |
 | `claude-user-memory-vamfi` | vamfi | `2564066` | MIT | yes (archived LICENSE + INSTALL.md) | `permitted_adapt` | Copyright (c) 2025 Claude Code Specialized Agents |
 
-## Complementary methods (W02, 17)
+## Complementary methods (17)
 
 | Source ID | Kind | Family | Revision | License | Verified | Rights status |
 |---|---|---|---|---|---|---|
@@ -86,7 +86,7 @@
 | Origin family | Entries | Resolution |
 |---|---|---|
 | `memgpt-letta` | `memgpt-operating-system` (CC BY 4.0, adapt), `letta-memory-library` (Apache-2.0, adapt) | Count independence once. Initial set uses the paper; keep Letta library for later technique-level comparison. Pinned commit `56ba9c2` is archive branch tip because main now points to `letta-ai/letta-code`. |
-| `mem0` | `mem0-scalable-long-term-memory` (arXiv default, reference-only), `mem0-library` (Apache-2.0, adapt) | Count once. Initial set uses `mem0-library`; paper remains reference-only ideas. Library repo also contains `skills/` dirs excluded from W02 scope. |
+| `mem0` | `mem0-scalable-long-term-memory` (arXiv default, reference-only), `mem0-library` (Apache-2.0, adapt) | Count once. Initial set uses `mem0-library`; paper remains reference-only ideas. Library repo also contains `skills/` dirs excluded from research scope. |
 | `zep-graphiti` | `zep-temporal-knowledge-graph` (CC BY-NC-SA 4.0, blocked), `graphiti-library` (Apache-2.0, adapt) | Count once. Paper is blocked; use only `graphiti-library` under Apache-2.0. Do not copy prose from the restricted paper. |
 | `langchain-langmem` | `langmem-core-concepts-docs` (MIT, adapt), `langmem-library` (MIT, adapt) | Count once. Initial set uses `langmem-library`; docs are from the same repo and serve as supporting reference. |
 | `anthropic` | `anthropic-effective-context-engineering` (All rights reserved), `anthropic-memory-tool-spec` (All rights reserved) | Count once. Initial set uses `anthropic-memory-tool-spec`; both are reference-only citation targets. |
@@ -112,7 +112,7 @@ Other provenance findings (no GitHub forks found):
 - **Unlicense** (`claude-code-memory-bank-hudrazine`): no attribution required; keep provenance link voluntarily.
 - **Reference-only sources** (8): cite author/title/URL/version with attribution for ideas/principles only; never copy or adapt text, figures, code, or prompt snippets. This covers the six arXiv-default papers plus both All-rights-reserved Anthropic pages.
 
-## Recommended initial subset for Neon's freeze
+## Recommended initial subset for freeze
 
 Selected **7 independent `permitted_adapt` skill repos** (clean root LICENSE, distinct families) + **7 methods** (distinct families, no overlap with each other or the skill repos), covering **all 12 frozen memory cases** (`MEM-01` through `MEM-12`).
 
@@ -136,10 +136,10 @@ Selected **7 independent `permitted_adapt` skill repos** (clean root LICENSE, di
 
 **Held out from initial set:** `claude-user-memory-vamfi` (missing root LICENSE, normalize or approve first), `claude-code-memory-bank-hudrazine` (Cline lineage check pending), `mex-memory-mex` (CLI tooling scope limitation), `obsidian-wiki-ar9av`, `skill-everything-sordi-ai`, `claude-memory-template-lukasz-fedor` (secondary candidates), and duplicate-family members `langmem-core-concepts-docs`, `letta-memory-library`. The two blocked families (`jaredrhod`, `owasp`) and blocked/duplicate-family items (`alexknowshtml`, `pskoett`, `rohitg00`, `zep-temporal-knowledge-graph`) are excluded entirely from adaptation.
 
-## Neon freeze checklist
+## Freeze checklist
 
 - [ ] Accept counts/statuses from `research/rights/reuse-matrix.json` (34 entries, 20 adapt / 8 reference-only / 4 blocked unclear / 2 blocked restrictive).
-- [ ] Confirm VEA project license remains **pending Rahman's approval** before public distribution.
+- [ ] Confirm project license status matches `LICENSE` (MIT) before any distribution.
 - [ ] Freeze initial subset above (7 skill repos + 7 methods) without introducing duplicate families.
 - [ ] Preserve attribution/NOTICE requirements when creating any adopted technique lock in `registry/locks/memory.lock.json`.
 - [ ] Keep blocked sources link-only with block reason; never copy/adapt their text or code.

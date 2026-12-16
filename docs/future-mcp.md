@@ -1,4 +1,4 @@
-# Future MCP Integration Roadmap (`manef.dev`) — Planned / Not Implemented
+# Future MCP Integration Roadmap — Planned / Not Implemented
 
 [Back to README](../README.md) · [CLI Walkthrough](router-walkthrough.md) · [Probability Math](probability-math.md) · [Caching & Loading](caching-and-loading.md) · [Extending VEA](extending-vea.md) · [Weekly Lifecycle](weekly-lifecycle.md)
 
@@ -9,11 +9,11 @@
 ## 1. Why CLI-First Now, Optional MCP Later
 
 - Keeping VEA as a pure-stdlib deterministic CLI guarantees zero runtime dependencies, instant auditability, offline reproducibility, and portability across every terminal, IDE, CI job, and agent harness.
-- Because `./bin/vea route --json` and `./bin/vea load --skill <id>` already speak strict versioned JSON (`schema_version: "1.0.0"`) with explicit safety fields (`permissions_granted: false`, `skills_executed: false`, `conversation_persisted: false`), a future read-only MCP adapter (planned under `manef.dev`) can wrap them cleanly without changing VEA's core math, catalog, or security invariants.
+- Because `./bin/vea route --json` and `./bin/vea load --skill <id>` already speak strict versioned JSON (`schema_version: "1.0.0"`) with explicit safety fields (`permissions_granted: false`, `skills_executed: false`, `conversation_persisted: false`), a future read-only MCP adapter (planned, not implemented) can wrap them cleanly without changing VEA's core math, catalog, or security invariants.
 
 ---
 
-## 2. Planned Tool Mapping (Future `manef.dev` Gateway)
+## 2. Planned Tool Mapping (Future Local Gateway)
 
 | Planned MCP Tool *(Not Implemented)* | Underlying VEA CLI Contract *(Implemented Today)* | Safety Invariants Preserved |
 |---|---|---|

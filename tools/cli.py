@@ -578,7 +578,7 @@ def build_parser() -> argparse.ArgumentParser:
     pr.add_argument("--reason", default="")
     pr.add_argument("--evidence", default="")
     pr.add_argument("--next-review-date", default=None)
-    pr.add_argument("--reviewer", default="neon")
+    pr.add_argument("--reviewer", default="local-reviewer")
 
     pwk = sub.add_parser("weekly", help="Run single-run-locked weekly watch + review + report pipeline")
     pwk.add_argument("--field", default="memory")

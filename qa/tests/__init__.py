@@ -1,1 +1,1 @@
-"""Independent QA audit test package for VEA (Worker 10, qa/ only)."""
+"""Internal automated QA self-audit test package for VEA (same-project, qa/ only; not independent third-party review)."""

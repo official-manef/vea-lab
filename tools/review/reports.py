@@ -1,4 +1,4 @@
-"""Weekly Markdown/JSON reports and Neon review prompt generation (stdlib only)."""
+"""Weekly Markdown/JSON reports and review prompt generation (stdlib only)."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -189,11 +189,11 @@ def render_review_prompt(report: dict[str, Any]) -> str:
     pending = report.get("pending_items", [])
     overdue = report.get("overdue_deferred_items", [])
     failed = report.get("failed_sources", [])
-    lines: list[str] = [f"# Neon Weekly Review Prompt — {run_date}", ""]
+    lines: list[str] = [f"# VEA Weekly Review Prompt — {run_date}", ""]
     lines.extend(_synthetic_banner(bool(report.get("synthetic_demo"))))
     lines.extend(
         [
-            f"You are Gemini Neon running the weekly VEA review for field `{version.get('field')}` "
+            f"You are the VEA weekly review assistant reviewing field `{version.get('field')}` "
             f"(version `{version.get('current_version')}`, channel `{version.get('channel')}`, "
             f"published `{str(bool(version.get('published'))).lower()}`, "
             f"last_adopted `{version.get('last_adopted')}`).",

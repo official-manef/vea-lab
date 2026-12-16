@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "research_package": "WAVE-A-02-METHODS-RESEARCH",
-  "worker_id": "W02",
+  "research_package": "complementary-memory-methods-research",
+  "worker_id": "research",
   "updated_at": "2026-12-16T00:00:00Z",
   "scope_note": "Complementary memory methods from papers, technical articles, specifications, and open-source memory libraries. Explicitly excludes skill repositories (kind=skill_repo). All URLs, arXiv versions, commit SHAs, titles, and license files were fetched during this run.",
   "target_domains": [
@@ -13,13 +13,17 @@
   "sources": [
     {
       "id": "memgpt-operating-system",
-      "fields": ["memory"],
+      "fields": [
+        "memory"
+      ],
       "canonical_url": "https://arxiv.org/abs/2310.08560",
       "kind": "method_paper",
       "author": "Charles Packer, Sarah Wooders, Kevin Lin, Vivian Fang, Shishir G. Patil, Ion Stoica, Joseph E. Gonzalez",
       "origin_family": "memgpt-letta",
       "monitored_ref": "arXiv:2310.08560",
-      "monitored_paths": ["https://arxiv.org/abs/2310.08560"],
+      "monitored_paths": [
+        "https://arxiv.org/abs/2310.08560"
+      ],
       "revision": "arXiv:2310.08560v2",
       "access_date": "2026-12-16",
       "license": "CC BY 4.0",
@@ -56,13 +60,17 @@
     },
     {
       "id": "generative-agents-retrieval",
-      "fields": ["memory"],
+      "fields": [
+        "memory"
+      ],
       "canonical_url": "https://arxiv.org/abs/2304.03442",
       "kind": "method_paper",
       "author": "Joon Sung Park, Joseph C. O'Brien, Carrie J. Cai, Meredith Ringel Morris, Percy Liang, Michael S. Bernstein",
       "origin_family": "stanford-generative-agents",
       "monitored_ref": "arXiv:2304.03442",
-      "monitored_paths": ["https://arxiv.org/abs/2304.03442"],
+      "monitored_paths": [
+        "https://arxiv.org/abs/2304.03442"
+      ],
       "revision": "arXiv:2304.03442v2",
       "access_date": "2026-12-16",
       "license": "arXiv.org perpetual non-exclusive license",
@@ -91,13 +99,17 @@
     },
     {
       "id": "a-mem-agentic-memory",
-      "fields": ["memory"],
+      "fields": [
+        "memory"
+      ],
       "canonical_url": "https://arxiv.org/abs/2502.12110",
       "kind": "method_paper",
       "author": "Wujiang Xu, Zujie Liang, Kai Mei, Hang Gao, Juntao Tan, Yongfeng Zhang",
       "origin_family": "a-mem",
       "monitored_ref": "arXiv:2502.12110",
-      "monitored_paths": ["https://arxiv.org/abs/2502.12110"],
+      "monitored_paths": [
+        "https://arxiv.org/abs/2502.12110"
+      ],
       "revision": "arXiv:2502.12110v11",
       "access_date": "2026-12-16",
       "license": "arXiv.org perpetual non-exclusive license",
@@ -126,13 +138,17 @@
     },
     {
       "id": "mem0-scalable-long-term-memory",
-      "fields": ["memory"],
+      "fields": [
+        "memory"
+      ],
       "canonical_url": "https://arxiv.org/abs/2504.19413",
       "kind": "method_paper",
       "author": "Prateek Chhikara, Dev Khant, Saket Aryan, Taranjeet Singh, Deshraj Yadav",
       "origin_family": "mem0",
       "monitored_ref": "arXiv:2504.19413",
-      "monitored_paths": ["https://arxiv.org/abs/2504.19413"],
+      "monitored_paths": [
+        "https://arxiv.org/abs/2504.19413"
+      ],
       "revision": "arXiv:2504.19413v1",
       "access_date": "2026-12-16",
       "license": "arXiv.org perpetual non-exclusive license",
@@ -161,13 +177,17 @@
     },
     {
       "id": "zep-temporal-knowledge-graph",
-      "fields": ["memory"],
+      "fields": [
+        "memory"
+      ],
       "canonical_url": "https://arxiv.org/abs/2501.13956",
       "kind": "method_paper",
       "author": "Preston Rasmussen, Pavlo Paliychuk, Travis Beauvais, Jack Ryan, Daniel Chalef",
       "origin_family": "zep-graphiti",
       "monitored_ref": "arXiv:2501.13956",
-      "monitored_paths": ["https://arxiv.org/abs/2501.13956"],
+      "monitored_paths": [
+        "https://arxiv.org/abs/2501.13956"
+      ],
       "revision": "arXiv:2501.13956v1",
       "access_date": "2026-12-16",
       "license": "CC BY-NC-SA 4.0",
@@ -196,13 +216,17 @@
     },
     {
       "id": "longmemeval-benchmark",
-      "fields": ["memory"],
+      "fields": [
+        "memory"
+      ],
       "canonical_url": "https://arxiv.org/abs/2410.10813",
       "kind": "method_paper",
       "author": "Di Wu, Hongwei Wang, Wenhao Yu, Yuwei Zhang, Kai-Wei Chang, Dong Yu",
       "origin_family": "longmemeval",
       "monitored_ref": "arXiv:2410.10813",
-      "monitored_paths": ["https://arxiv.org/abs/2410.10813"],
+      "monitored_paths": [
+        "https://arxiv.org/abs/2410.10813"
+      ],
       "revision": "arXiv:2410.10813v2",
       "access_date": "2026-12-16",
       "license": "CC BY 4.0",
@@ -231,13 +255,17 @@
     },
     {
       "id": "memorybank-ebbinghaus-forgetting",
-      "fields": ["memory"],
+      "fields": [
+        "memory"
+      ],
       "canonical_url": "https://arxiv.org/abs/2305.10250",
       "kind": "method_paper",
       "author": "Wanjun Zhong, Lianghong Guo, Qiqi Gao, He Ye, Yanlin Wang",
       "origin_family": "memorybank",
       "monitored_ref": "arXiv:2305.10250",
-      "monitored_paths": ["https://arxiv.org/abs/2305.10250"],
+      "monitored_paths": [
+        "https://arxiv.org/abs/2305.10250"
+      ],
       "revision": "arXiv:2305.10250v3",
       "access_date": "2026-12-16",
       "license": "arXiv.org perpetual non-exclusive license",
@@ -258,13 +286,17 @@
     },
     {
       "id": "indirect-prompt-injection",
-      "fields": ["memory"],
+      "fields": [
+        "memory"
+      ],
       "canonical_url": "https://arxiv.org/abs/2302.12173",
       "kind": "method_paper",
       "author": "Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten Holz, Mario Fritz",
       "origin_family": "prompt-injection-academic",
       "monitored_ref": "arXiv:2302.12173",
-      "monitored_paths": ["https://arxiv.org/abs/2302.12173"],
+      "monitored_paths": [
+        "https://arxiv.org/abs/2302.12173"
+      ],
       "revision": "arXiv:2302.12173v2",
       "access_date": "2026-12-16",
       "license": "arXiv.org perpetual non-exclusive license",
@@ -285,13 +317,17 @@
     },
     {
       "id": "agentpoison-memory-poisoning",
-      "fields": ["memory"],
+      "fields": [
+        "memory"
+      ],
       "canonical_url": "https://arxiv.org/abs/2407.12784",
       "kind": "method_paper",
       "author": "Zhaorun Chen, Zhen Xiang, Chaowei Xiao, Dawn Song, Bo Li",
       "origin_family": "agentpoison",
       "monitored_ref": "arXiv:2407.12784",
-      "monitored_paths": ["https://arxiv.org/abs/2407.12784"],
+      "monitored_paths": [
+        "https://arxiv.org/abs/2407.12784"
+      ],
       "revision": "arXiv:2407.12784v1",
       "access_date": "2026-12-16",
       "license": "arXiv.org perpetual non-exclusive license",
@@ -312,13 +348,17 @@
     },
     {
       "id": "anthropic-effective-context-engineering",
-      "fields": ["memory"],
+      "fields": [
+        "memory"
+      ],
       "canonical_url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
       "kind": "method_article",
       "author": "Anthropic",
       "origin_family": "anthropic",
       "monitored_ref": "live",
-      "monitored_paths": ["https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"],
+      "monitored_paths": [
+        "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+      ],
       "revision": "2025-09-29",
       "access_date": "2026-12-16",
       "license": "All rights reserved (Anthropic PBC copyright)",
@@ -347,13 +387,17 @@
     },
     {
       "id": "anthropic-memory-tool-spec",
-      "fields": ["memory"],
+      "fields": [
+        "memory"
+      ],
       "canonical_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool",
       "kind": "spec",
       "author": "Anthropic (Claude Platform Docs)",
       "origin_family": "anthropic",
       "monitored_ref": "live",
-      "monitored_paths": ["https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool"],
+      "monitored_paths": [
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool"
+      ],
       "revision": "2026-12-16",
       "access_date": "2026-12-16",
       "license": "All rights reserved (Anthropic PBC documentation)",
@@ -390,13 +434,17 @@
     },
     {
       "id": "owasp-llm01-prompt-injection",
-      "fields": ["memory"],
+      "fields": [
+        "memory"
+      ],
       "canonical_url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
       "kind": "method_article",
       "author": "OWASP Gen AI Security Project",
       "origin_family": "owasp",
       "monitored_ref": "live",
-      "monitored_paths": ["https://genai.owasp.org/llmrisk/llm01-prompt-injection/"],
+      "monitored_paths": [
+        "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+      ],
       "revision": "LLM01:2025",
       "access_date": "2026-12-16",
       "license": "Unspecified on page (no explicit license found); default all rights reserved",
@@ -425,13 +473,17 @@
     },
     {
       "id": "langmem-core-concepts-docs",
-      "fields": ["memory"],
+      "fields": [
+        "memory"
+      ],
       "canonical_url": "https://langchain-ai.github.io/langmem/concepts/conceptual_guide/",
       "kind": "method_article",
       "author": "LangChain",
       "origin_family": "langchain-langmem",
       "monitored_ref": "live",
-      "monitored_paths": ["https://langchain-ai.github.io/langmem/concepts/conceptual_guide/"],
+      "monitored_paths": [
+        "https://langchain-ai.github.io/langmem/concepts/conceptual_guide/"
+      ],
       "revision": "2026-12-16",
       "access_date": "2026-12-16",
       "license": "MIT",
@@ -476,7 +528,9 @@
     },
     {
       "id": "langmem-library",
-      "fields": ["memory"],
+      "fields": [
+        "memory"
+      ],
       "canonical_url": "https://github.com/langchain-ai/langmem",
       "kind": "method_library",
       "author": "LangChain",
@@ -517,7 +571,9 @@
     },
     {
       "id": "mem0-library",
-      "fields": ["memory"],
+      "fields": [
+        "memory"
+      ],
       "canonical_url": "https://github.com/mem0ai/mem0",
       "kind": "method_library",
       "author": "Mem0",
@@ -565,7 +621,9 @@
     },
     {
       "id": "graphiti-library",
-      "fields": ["memory"],
+      "fields": [
+        "memory"
+      ],
       "canonical_url": "https://github.com/getzep/graphiti",
       "kind": "method_library",
       "author": "Zep Software",
@@ -624,7 +682,9 @@
     },
     {
       "id": "letta-memory-library",
-      "fields": ["memory"],
+      "fields": [
+        "memory"
+      ],
       "canonical_url": "https://github.com/letta-ai/letta",
       "kind": "method_library",
       "author": "Letta",

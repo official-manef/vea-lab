@@ -2,9 +2,9 @@
   "schema_version": "1.0.0",
   "project": {
     "name": "vea",
-    "planned_repository": "rahmanef63/vea",
+    "planned_repository": "local-only vea-lab snapshot (no remote)",
     "repository_url": "https://github.com/rahmanef63/vea",
-    "identity_status": "verified_github_rahmanef63",
+    "identity_status": "source_public_v1_repository",
     "license_status": "MIT",
     "version": "0.1.0-experimental.5"
   },
@@ -67,7 +67,11 @@
     "schedule_active": false,
     "catch_up_limit": 1,
     "max_retries": 3,
-    "retry_backoff_seconds": [1, 2, 4],
+    "retry_backoff_seconds": [
+      1,
+      2,
+      4
+    ],
     "request_timeout_seconds": 15,
     "lock_stale_seconds": 3600,
     "default_state_dir": ".vea-state"

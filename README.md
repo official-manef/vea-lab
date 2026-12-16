@@ -1,37 +1,56 @@
-# VEA · Verify. Evolve. Adapt.
+# VEA LAB — v2 experiment workspace
 
-VEA helps agents choose which skills to load. It reads a small catalog first, asks about the task, then recommends zero, one or several skills.
+Local-only lab sibling of the public v1 VEA tree. It was created from `git archive` of v1 `main` (`7e659b3`) as a fresh local repository with **no inherited history, no `.vea-state`, no remote, no push, no deployments, and no scheduler changes**.
 
-[Download vea.skill](https://github.com/rahmanef63/vea/raw/refs/heads/main/vea.skill) · [Guide](docs/guide.md) · [Resources](docs/resources.md) · [Changelog](CHANGELOG.md)
+The lab keeps v1 research, ops, tools, legacy router/calibration, benchmarks, the 39-source weekly watcher, and attribution for reproducibility. Public documentation is sanitized: no personal host details, private paths, operator/worker instance identifiers, stale repository-visibility claims, or misleading "independent QA" assertions. The QA suite in `qa/` is an internal same-project self-audit, not an independent third-party review.
 
-## Quick install
+## What is here
 
-**For agents** — Import [vea.skill](vea.skill) in a compatible client, or unzip it into your agent’s skills directory. The bundle includes [instructions](agents/vea/SKILL.md) and a Python runner. No Git checkout required.
+- v1 skills, router, loader, feedback/calibration, watcher, review, eval, packaging, and sanitized docs: [Guide](docs/guide.md) · [Resources](docs/resources.md) · [Changelog](CHANGELOG.md)
+- Synthetic v2 comparative experiment: [evals/comparative/](evals/comparative/) — frozen 10-task suite (8 skills + multi + irrelevant); live arms A–D use only the approved DeepSeek 1214 runtime; arm E awaits the parent V2 CLI.
+- [`vea.skill`](vea.skill) is retained only because legacy packaging tests require it; the lab does not publish or rebuild public binaries.
+- `skills/`, `registry/`, `evals/`, `tools/`, `research/`, `ops/` remain available offline for legacy tests and reproducibility.
 
-**For the terminal** — With Git and Python 3.10+, run one line to clone VEA and start the interactive guide. No extra packages required.
+## Simple usage
 
-Linux, macOS or WSL
+Python 3.10+ standard library only; run from the repository root.
 
-```sh
-git clone --depth 1 https://github.com/rahmanef63/vea.git vea && python3 vea/vea.py route --interactive
+```bash
+# Validate registry, frozen cases, and skills
+python3 vea.py validate --field memory
+
+# Legacy router and verified on-demand skill load
+python3 vea.py route --json --stop --answer needs_code_review=yes --answer needs_writing_polish=no
+python3 vea.py load --skill code-review
+
+# Offline end-to-end demo
+python3 vea.py demo
 ```
 
-Windows PowerShell
+## Comparative experiment (synthetic, frozen)
 
-```powershell
-git clone --depth 1 https://github.com/rahmanef63/vea.git vea; if ($LASTEXITCODE -eq 0) { py -3 vea\vea.py route --interactive }
+```bash
+# Verify freeze + rubric self-test (no model calls)
+python3 evals/comparative/run_comparative.py --mode deterministic
+
+# Show planned calls (A–D = 60 calls; E = 10 calls pending V2 CLI)
+python3 evals/comparative/run_comparative.py --mode plan
+
+# Live A–D run (frozen DeepSeek 1214 only, isolated runner, no retries, cap 70)
+python3 evals/comparative/run_comparative.py --mode live --arms A,B,C,D --max-calls 70 --concurrency 3
 ```
 
-Use `--json` instead of `--interactive` for agents. To download only selected skills, follow the [sparse checkout guide](docs/caching-and-loading.md#4-minimal-two-step-sparse-checkout).
+See [evals/comparative/results/README.md](evals/comparative/results/README.md) for arm definitions, frozen hashes, and honest limitations.
 
-## Try it
+## Tests
 
-Ask your agent to **review a code change, diagnose a failing test, or tighten output without using private memory**. VEA can recommend among [code-review](skills/code-review/SKILL.md), [clear-writing](skills/clear-writing/SKILL.md), [debugging](skills/debugging/SKILL.md), [requirements](skills/requirements/SKILL.md), [codebase-map](skills/codebase-map/SKILL.md), [concise-output](skills/concise-output/SKILL.md), and [ui-audit](skills/ui-audit/SKILL.md). [Memory](skills/memory/SKILL.md) needs your explicit permission. All eight skills are experimental.
+```bash
+python3 -m unittest discover -s tools -t . -p "test_*.py"
+python3 -m unittest discover -s evals/memory/tests -t .
+python3 -m unittest discover -s qa/tests -t .
+python3 tools/docs/render_docs.py --check
+```
 
-Optional on-demand model guidance: `load --skill <id> --model <profile-key>` (a local lookup key only; unknown keys use the fallback checklist). [Model guidance](docs/model-guidance.md) · [Five-skill audit](docs/upstream-five-audit.md).
+## Boundaries
 
-## Latest update · 16 Dec 2026
-
-Added five adapted experimental skills (original prose, audits, notices, benchmarks), model-guidance support, and weekly monitoring for 39 sources (34 Memory refs + 5 adapted). Read the [offline HTML guide](docs/vea-guide.html), [resources](docs/resources.md), or [full changelog](CHANGELOG.md).
-
-[MIT license](LICENSE) · [Attribution](NOTICE)
+No secrets, live logs, private data, personal host details, external publication, deployment, or PR creation are included. All evaluation data is synthetic.

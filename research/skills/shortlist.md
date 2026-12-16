@@ -1,6 +1,6 @@
 # Agent-Memory Skills & Instruction Repo Shortlist
 
-Field: `memory` | Access date: `2026-12-16` | Worker: W01 (WAVE-A-01-SKILLS-RESEARCH)
+Field: `memory` | Access date: `2026-12-16` | Research pass: skills shortlist
 
 All repositories below were found via unauthenticated GitHub HTTPS API searches, then inspected through raw file fetches pinned to the exact 40-character commit SHA shown. No upstream scripts were executed and no upstream dependencies were installed.
 

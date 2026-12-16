@@ -259,7 +259,7 @@ def render_diagram_06(t: dict[str, str]) -> str:
     s += _arrow(473, 114, 513, 114, t)
     s += _arrow(718, 114, 758, 114, t)
 
-    s += _box(28, 198, 904, 88, "Monitored Upstream Weekly Lifecycle (Memory + Adapted Skills)", ["39 monitored sources (34 Memory refs + 5 adapted skills) -> tools/watch -> tools/review (dedupe + supersede)", "Local weekly reports only (~/.local/state/vea/reports/) -> human review -> separated evals -> package & rollback", "8 local skills: memory governed byte-identical; 2 previews; 5 adapted experimental with source routing"], t, "card")
+    s += _box(28, 198, 904, 88, "Monitored Upstream Weekly Lifecycle (Memory + Adapted Skills)", ["39 monitored sources (34 Memory refs + 5 adapted skills) -> tools/watch -> tools/review (dedupe + supersede)", "Local weekly reports only (external state dir) -> human review -> separated evals -> package & rollback", "8 local skills: memory governed byte-identical; 2 previews; 5 adapted experimental with source routing"], t, "card")
     s.append("</svg>")
     return "\n".join(s) + "\n"
 

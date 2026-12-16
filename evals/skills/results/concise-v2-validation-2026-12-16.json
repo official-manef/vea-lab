@@ -824,7 +824,7 @@
   },
   "limitations": [
     "Small bounded synthetic advisory-only suite; one derivation case (3 reps) and two validation cases (2 reps per arm); not proof of general model quality.",
-    "Only the approved existing DeepSeek 1214 runtime was used; no Neon calls in v2.",
+    "Only the approved existing DeepSeek 1214 runtime was used; no Gemini calls in v2.",
     "Model outputs are advisory plans only; no removal command was executed."
   ],
   "rescored_after_false_negative_review": true,

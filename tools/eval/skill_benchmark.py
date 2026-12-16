@@ -3,7 +3,7 @@
 Layers are strictly separated and reported honestly:
 - deterministic_fixture: pure offline scorer self-test on synthetic responses (never a model run)
 - live_cli_model: actual non-agent single-turn inference through approved existing CLI runtimes
-  (`opencode` with Ollama Cloud DeepSeek 1214 and `agy` with exact Gemini 4 Neon), in fresh
+  (`opencode` with Ollama Cloud DeepSeek 1214 and `agy` with exact `gemini-4-neon` model), in fresh
   synthetic scratch directories. No model is selected/switched by VEA, no worker delegation,
   no new providers, no retries for valid failures, and no credentials are logged.
 

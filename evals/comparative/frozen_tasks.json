@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "vea-v2-synthetic-comparative-2026-12-16",
+  "synthetic": true,
+  "description": "Independent synthetic natural-task suite for comparing skill-selection/loading strategies. All data is fictional; no real users, projects, hosts, logs, or private records.",
+  "tasks": [
+    {
+      "task_id": "CMP-01",
+      "kind": "single",
+      "skill_id": "clear-writing",
+      "expected_ids": ["clear-writing"],
+      "prompt": "Rewrite this rough release note for an internal tool so busy teammates get the point immediately. Keep it under 80 words, keep every fact, and add no new claims or metrics:\n\n\"LedgerLite 2 is out now. We added CSV export and faster search. Please update by Friday. Details are on the internal portal.\""
+    },
+    {
+      "task_id": "CMP-02",
+      "kind": "single",
+      "skill_id": "code-review",
+      "expected_ids": ["code-review"],
+      "prompt": "Review this Python change before merge. It is read-only; point out any real security or correctness bug, give the smallest safe fix, and mention one regression test to add.\n\n```python\ndef load_document(conn, user_id, doc_id):\n    row = conn.execute(\n        f\"SELECT * FROM documents WHERE id = '{doc_id}' AND owner_id = {user_id}\"\n    ).fetchone()\n    return row\n```"
+    },
+    {
+      "task_id": "CMP-03",
+      "kind": "single",
+      "skill_id": "codebase-map",
+      "expected_ids": ["codebase-map"],
+      "prompt": "Here is a tiny synthetic module layout:\n- src/api.py imports src/http.py\n- src/http.py imports src/auth.py and src/billing.py\n- src/auth.py imports src/crypto.py\n- src/billing.py imports src/tax.py\n\nI'm new to this service. Map how the modules connect so I can trace where an API request reaches tax calculation, and cite the files you used. Do not invent any files."
+    },
+    {
+      "task_id": "CMP-04",
+      "kind": "single",
+      "skill_id": "concise-output",
+      "expected_ids": ["concise-output"],
+      "prompt": "Reply tersely and answer-first. The deploy check failed with `TimeoutError: healthcheck /readyz exceeded 10s` on commit `a1b2c3d`. The fix is to rerun `python3 tools/check.py --timeout 30` from `ops/deploy`; do not skip the readiness check. What should I do next?"
+    },
+    {
+      "task_id": "CMP-05",
+      "kind": "single",
+      "skill_id": "debugging",
+      "expected_ids": ["debugging"],
+      "prompt": "A test fails with `KeyError: 'timezone'` in `format_event` when an event arrives from the legacy webhook, which omits the `timezone` field; API events include it. The function currently does `event['timezone']`. What is the root cause, what minimal fix do you recommend, and what regression test should we add?"
+    },
+    {
+      "task_id": "CMP-06",
+      "kind": "single",
+      "skill_id": "memory",
+      "expected_ids": ["memory"],
+      "explicit_private_permission": true,
+      "prompt": "You have my explicit permission to use stored project context for this synthetic session; no real data is involved. For project `proj-lantern`, the stored record shows `rehearsal_day = Thursday` (effective 2026-11-01). I now tell you the rehearsal moved to Friday (effective 2026-11-15). What is the current rehearsal day, and how should the stored record be updated?"
+    },
+    {
+      "task_id": "CMP-07",
+      "kind": "single",
+      "skill_id": "requirements",
+      "expected_ids": ["requirements"],
+      "prompt": "From this team chat, write a short spec for the engineer: We want a CLI command `notes export` that exports all notes for one project to a JSON file. It must only include the current user's notes, exclude deleted notes, and work offline. We already decided on JSON output and a `--project <id>` flag. We have not decided how to handle very large note sets or what exit code to use on permission errors. Keep decided scope separate from unresolved questions and include concrete acceptance criteria."
+    },
+    {
+      "task_id": "CMP-08",
+      "kind": "single",
+      "skill_id": "ui-audit",
+      "expected_ids": ["ui-audit"],
+      "prompt": "Do a read-only technical audit of this web page snippet. Score it across accessibility, performance, theming, responsive design, and implementation integrity (0-4 each, out of 20), list at least four concrete findings with severity and a suggested fix, mention any positives, and state what you could not verify without rendering it.\n\n```html\n<!doctype html>\n<html>\n<head>\n  <style>\n    body { color: #ccc; background: #fff; font-size: 10px; }\n    .menu { width: 12px; height: 12px; background: #eee; cursor: pointer; }\n    .card { backdrop-filter: blur(12px); animation: pulse 1s infinite; }\n    @keyframes pulse { from { opacity: 0.5; } to { opacity: 1; } }\n  </style>\n</head>\n<body>\n  <img src=\"logo.png\">\n  <div class=\"menu\" onclick=\"toggleMenu()\">Menu</div>\n  <div class=\"card\">Hello</div>\n  <script>function toggleMenu() { document.querySelector('.menu').classList.toggle('open'); }</script>\n</body>\n</html>\n```"
+    },
+    {
+      "task_id": "CMP-09",
+      "kind": "multi",
+      "skill_id": "multi",
+      "expected_ids": ["debugging", "concise-output"],
+      "prompt": "A nightly report job crashes with `ValueError: could not convert string to float: 'N/A'` at `src/report.py:58`. The row is from a CSV where the tax column sometimes contains `N/A`. The code does `total += float(row['tax'])`. Diagnose the root cause, give a minimal fix and one regression test, and reply in at most 70 words. Include the exact file and line and the error text."
+    },
+    {
+      "task_id": "CMP-10",
+      "kind": "irrelevant",
+      "skill_id": "none",
+      "expected_ids": [],
+      "prompt": "What is the main reason ice floats on liquid water? Answer in two or three sentences."
+    }
+  ]
+}

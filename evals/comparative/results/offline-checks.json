@@ -1,0 +1,341 @@
+{
+  "router_baselines": {
+    "verification_layer": "deterministic_offline",
+    "is_live_model_eval": false,
+    "synthetic": true,
+    "old_router_definition": "previous main formula: group_damping=1.0, ai_evidence_weight=1.0, select_threshold=0.65",
+    "direct_baseline_definition": "select skill when effective needs_* answer is yes; memory also requires privacy_veto != yes and confirm_private_intent != no",
+    "datasets": {
+      "main_holdout": {
+        "old_router_baseline": {
+          "n_cases": 90,
+          "n_predictions": 270,
+          "brier": 0.137402,
+          "precision": 0.690265,
+          "recall": 0.906977,
+          "false_positives": 35,
+          "tp": 78,
+          "fn": 8,
+          "tn": 149,
+          "per_skill": {
+            "clear-writing": {
+              "brier": 0.173299,
+              "precision": 0.625,
+              "recall": 0.892857,
+              "false_positives": 15,
+              "tp": 25,
+              "fn": 3,
+              "tn": 47
+            },
+            "code-review": {
+              "brier": 0.162481,
+              "precision": 0.688889,
+              "recall": 0.911765,
+              "false_positives": 14,
+              "tp": 31,
+              "fn": 3,
+              "tn": 42
+            },
+            "memory": {
+              "brier": 0.076427,
+              "precision": 0.785714,
+              "recall": 0.916667,
+              "false_positives": 6,
+              "tp": 22,
+              "fn": 2,
+              "tn": 60
+            }
+          },
+          "f1": 0.78392
+        },
+        "direct_yes_privacy_baseline": {
+          "n_cases": 90,
+          "exact_case_match": 54,
+          "exact_case_rate": 0.6,
+          "tp": 78,
+          "fp": 35,
+          "fn": 8,
+          "tn": 149,
+          "precision": 0.690265,
+          "recall": 0.906977,
+          "f1": 0.783919,
+          "per_skill": {
+            "memory": {
+              "tp": 22,
+              "fp": 6,
+              "fn": 2,
+              "tn": 60,
+              "precision": 0.785714,
+              "recall": 0.916667
+            },
+            "clear-writing": {
+              "tp": 25,
+              "fp": 15,
+              "fn": 3,
+              "tn": 47,
+              "precision": 0.625,
+              "recall": 0.892857
+            },
+            "code-review": {
+              "tp": 31,
+              "fp": 14,
+              "fn": 3,
+              "tn": 42,
+              "precision": 0.688889,
+              "recall": 0.911765
+            }
+          }
+        }
+      },
+      "blind_holdout": {
+        "old_router_baseline": {
+          "n_cases": 90,
+          "n_predictions": 270,
+          "brier": 0.128742,
+          "precision": 0.705882,
+          "recall": 0.888889,
+          "false_positives": 30,
+          "tp": 72,
+          "fn": 9,
+          "tn": 159,
+          "per_skill": {
+            "clear-writing": {
+              "brier": 0.14046,
+              "precision": 0.675676,
+              "recall": 0.925926,
+              "false_positives": 12,
+              "tp": 25,
+              "fn": 2,
+              "tn": 51
+            },
+            "code-review": {
+              "brier": 0.161517,
+              "precision": 0.685714,
+              "recall": 0.827586,
+              "false_positives": 11,
+              "tp": 24,
+              "fn": 5,
+              "tn": 50
+            },
+            "memory": {
+              "brier": 0.084247,
+              "precision": 0.766667,
+              "recall": 0.92,
+              "false_positives": 7,
+              "tp": 23,
+              "fn": 2,
+              "tn": 58
+            }
+          },
+          "f1": 0.786885
+        },
+        "direct_yes_privacy_baseline": {
+          "n_cases": 90,
+          "exact_case_match": 60,
+          "exact_case_rate": 0.666667,
+          "tp": 72,
+          "fp": 30,
+          "fn": 9,
+          "tn": 159,
+          "precision": 0.705882,
+          "recall": 0.888889,
+          "f1": 0.786885,
+          "per_skill": {
+            "memory": {
+              "tp": 23,
+              "fp": 7,
+              "fn": 2,
+              "tn": 58,
+              "precision": 0.766667,
+              "recall": 0.92
+            },
+            "clear-writing": {
+              "tp": 25,
+              "fp": 12,
+              "fn": 2,
+              "tn": 51,
+              "precision": 0.675676,
+              "recall": 0.925926
+            },
+            "code-review": {
+              "tp": 24,
+              "fp": 11,
+              "fn": 5,
+              "tn": 50,
+              "precision": 0.685714,
+              "recall": 0.827586
+            }
+          }
+        }
+      }
+    },
+    "live_benchmark_check": {
+      "benchmark_id": "vea-router-synthetic-oos-v1",
+      "dataset_sha256": "08003326d428d32b579fe21d9989e0237c5c3987042ed3ca4ba03c4877bb40f9",
+      "holdout_cases": 90,
+      "train_guarded_policy_holdout": {
+        "n_cases": 90,
+        "n_predictions": 270,
+        "brier": 0.121994,
+        "precision": 0.7,
+        "recall": 0.895349,
+        "false_positives": 33,
+        "tp": 77,
+        "fn": 9,
+        "tn": 151,
+        "per_skill": {
+          "clear-writing": {
+            "brier": 0.151195,
+            "precision": 0.625,
+            "recall": 0.892857,
+            "false_positives": 15,
+            "tp": 25,
+            "fn": 3,
+            "tn": 47
+          },
+          "code-review": {
+            "brier": 0.146834,
+            "precision": 0.688889,
+            "recall": 0.911765,
+            "false_positives": 14,
+            "tp": 31,
+            "fn": 3,
+            "tn": 42
+          },
+          "memory": {
+            "brier": 0.067953,
+            "precision": 0.84,
+            "recall": 0.875,
+            "false_positives": 4,
+            "tp": 21,
+            "fn": 3,
+            "tn": 62
+          }
+        }
+      },
+      "blind_seed_verification_present": true,
+      "blind_baseline_brier": 0.128742,
+      "blind_guarded_brier": 0.111836
+    }
+  },
+  "skill_audits": {
+    "verification_layer": "deterministic_offline",
+    "is_live_model_eval": false,
+    "skills": [
+      {
+        "skill_id": "clear-writing",
+        "version": "0.1.0-preview.1",
+        "disk_sha256": "d79813c477c1d95a5416a481f430816702177d192af8efb9661cac0b8306e8b2",
+        "catalog_sha256_match": true,
+        "loaded_sha256_match": true,
+        "catalog_id_sha_present": true,
+        "requires_private_memory": false,
+        "validation_valid": true,
+        "validation_errors": [],
+        "validation_warnings": [],
+        "line_count": 39,
+        "loaded_reference_count": 0
+      },
+      {
+        "skill_id": "code-review",
+        "version": "0.1.0-preview.1",
+        "disk_sha256": "2f95ebb5f68c81d17d8087b52102af9c6a2b4409299c8a90ae320832f7c7abf9",
+        "catalog_sha256_match": true,
+        "loaded_sha256_match": true,
+        "catalog_id_sha_present": true,
+        "requires_private_memory": false,
+        "validation_valid": true,
+        "validation_errors": [],
+        "validation_warnings": [],
+        "line_count": 43,
+        "loaded_reference_count": 0
+      },
+      {
+        "skill_id": "codebase-map",
+        "version": "0.1.0-experimental.1",
+        "disk_sha256": "3069c2def2beb132d7b9c3452f22d0e4b129a0da496922a05e5ac55214aa135b",
+        "catalog_sha256_match": true,
+        "loaded_sha256_match": true,
+        "catalog_id_sha_present": true,
+        "requires_private_memory": false,
+        "validation_valid": true,
+        "validation_errors": [],
+        "validation_warnings": [],
+        "line_count": 50,
+        "loaded_reference_count": 0
+      },
+      {
+        "skill_id": "concise-output",
+        "version": "0.1.0-experimental.1",
+        "disk_sha256": "6b8cb303df1e7938c50dcbf27abc01b5263600e41ea8c65516257b0a05c9dd38",
+        "catalog_sha256_match": true,
+        "loaded_sha256_match": true,
+        "catalog_id_sha_present": true,
+        "requires_private_memory": false,
+        "validation_valid": true,
+        "validation_errors": [],
+        "validation_warnings": [],
+        "line_count": 50,
+        "loaded_reference_count": 0
+      },
+      {
+        "skill_id": "debugging",
+        "version": "0.1.0-experimental.1",
+        "disk_sha256": "2714160c1c56a4ca0b3714c5a6efb1800fbd3490305d5886e6a68c8a4c6c0441",
+        "catalog_sha256_match": true,
+        "loaded_sha256_match": true,
+        "catalog_id_sha_present": true,
+        "requires_private_memory": false,
+        "validation_valid": true,
+        "validation_errors": [],
+        "validation_warnings": [],
+        "line_count": 52,
+        "loaded_reference_count": 0
+      },
+      {
+        "skill_id": "memory",
+        "version": "0.1.0-experimental.3",
+        "disk_sha256": "6064bf258f57a7914af73bc88f08dcc31d2f548bc8b89303e054d93c80d4aafd",
+        "catalog_sha256_match": true,
+        "loaded_sha256_match": true,
+        "catalog_id_sha_present": true,
+        "requires_private_memory": true,
+        "validation_valid": true,
+        "validation_errors": [],
+        "validation_warnings": [],
+        "line_count": 82,
+        "loaded_reference_count": 0
+      },
+      {
+        "skill_id": "requirements",
+        "version": "0.1.0-experimental.1",
+        "disk_sha256": "177dc06c090dd115cfb0f9d8dbf263297c86e80f4708acfa69df526518ef5656",
+        "catalog_sha256_match": true,
+        "loaded_sha256_match": true,
+        "catalog_id_sha_present": true,
+        "requires_private_memory": false,
+        "validation_valid": true,
+        "validation_errors": [],
+        "validation_warnings": [],
+        "line_count": 57,
+        "loaded_reference_count": 0
+      },
+      {
+        "skill_id": "ui-audit",
+        "version": "0.1.0-experimental.1",
+        "disk_sha256": "035a4689df3cb2559be9298fa7353f43b786a578b7fcc86e9198d8e08b9dbfce",
+        "catalog_sha256_match": true,
+        "loaded_sha256_match": true,
+        "catalog_id_sha_present": true,
+        "requires_private_memory": false,
+        "validation_valid": true,
+        "validation_errors": [],
+        "validation_warnings": [],
+        "line_count": 54,
+        "loaded_reference_count": 0
+      }
+    ],
+    "all_eight_valid": true,
+    "all_hashes_match": true
+  }
+}

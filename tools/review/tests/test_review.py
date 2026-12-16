@@ -97,7 +97,7 @@ class ReviewStateTests(unittest.TestCase):
             reason="Wait for upstream license clarification",
             evidence="rights note",
             next_review_date="2026-12-20",
-            reviewer="neon",
+            reviewer="local-reviewer",
         )
 
         engine = ReviewEngine(self.state_dir)
@@ -146,7 +146,7 @@ class ReviewStateTests(unittest.TestCase):
                     decision,
                     reason=f"{decision} reason",
                     evidence="fixture evidence",
-                    reviewer="neon",
+                    reviewer="local-reviewer",
                     **kwargs,
                 )
                 self.assertTrue(result["recorded"])
@@ -508,7 +508,7 @@ class ReviewStateTests(unittest.TestCase):
             "decision": "ADOPT",
             "reason": "Useful technique",
             "evidence": "synthetic fixture evidence",
-            "reviewer": "neon",
+            "reviewer": "local-reviewer",
         }
 
         # Replay 1 with a fresh engine/state directory.
@@ -560,7 +560,7 @@ class ReviewStateTests(unittest.TestCase):
             reason="late review",
             evidence="fixture",
             next_review_date="2026-12-20",
-            reviewer="neon",
+            reviewer="local-reviewer",
         )
         record_decision(
             self.state_dir,
@@ -569,7 +569,7 @@ class ReviewStateTests(unittest.TestCase):
             reason="early review",
             evidence="fixture",
             next_review_date="2026-12-14",
-            reviewer="neon",
+            reviewer="local-reviewer",
         )
 
         engine = ReviewEngine(self.state_dir)
@@ -726,7 +726,7 @@ class ReviewStateTests(unittest.TestCase):
             "decision": "ADOPT",
             "reason": "Useful technique",
             "evidence": "fixture evidence",
-            "reviewer": "neon",
+            "reviewer": "local-reviewer",
         }
         report3 = engine.run_weekly(
             results,
@@ -763,7 +763,7 @@ class ReviewStateTests(unittest.TestCase):
             "REJECT",
             reason="Rejected regression: reintroduces stale overwrite behavior",
             evidence="eval MEM-01 regressed",
-            reviewer="neon",
+            reviewer="local-reviewer",
         )
         self.assertTrue(result["recorded"])
         summary = ingest_watch_results(self.state_dir, results)
@@ -790,7 +790,7 @@ class ReviewStateTests(unittest.TestCase):
                     "decision": "ADOPT",
                     "reason": "should not be applied",
                     "evidence": "none",
-                    "reviewer": "neon",
+                    "reviewer": "local-reviewer",
                 }
             ],
         )
@@ -825,7 +825,7 @@ class ReviewStateTests(unittest.TestCase):
             "ADOPT",
             reason="adopt",
             evidence="evidence",
-            reviewer="neon",
+            reviewer="local-reviewer",
         )
         state = load_state(self.state_dir)
         entry = state["adopted_releases"]["example-source::memory"]
@@ -852,7 +852,7 @@ class ReviewStateTests(unittest.TestCase):
         report = ReviewEngine(self.state_dir).run_weekly([], run_date="2026-12-16")
         self.assertEqual(report["version_state"]["last_adopted"], "2026-12-16T08:00:00Z")
 
-    def test_weekly_reports_and_neon_prompt_files(self) -> None:
+    def test_weekly_reports_and_review_prompt_files(self) -> None:
         engine = ReviewEngine(self.state_dir, synthetic_demo=True)
         report = engine.run_weekly(
             [watch(observed_revision="rev-1", techniques=["tech-a"])],
@@ -925,7 +925,7 @@ class ReviewStateTests(unittest.TestCase):
             reason="later",
             evidence="fixture",
             next_review_date="2026-12-20",
-            reviewer="neon",
+            reviewer="local-reviewer",
         )
         state = load_state(self.state_dir)
         self.assertEqual(collect_overdue_deferred(state, "2026-12-19"), [])

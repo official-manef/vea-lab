@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "reviewed_at": "2026-12-16T00:00:00Z",
   "field": "memory",
-  "project_license_note": "VEA's own license is pending Rahman's explicit approval before any public distribution (LICENSE-NOTICE.md). This matrix records upstream rights only and does not choose or imply a VEA license.",
+  "project_license_note": "VEA's own license is active MIT (LICENSE, LICENSE-NOTICE.md). This matrix records upstream rights only and does not choose or imply a license for upstream works.",
   "verification_method": "All 34 shortlisted sources were checked at their pinned revisions or dated locators using unauthenticated public HTTPS (raw.githubusercontent.com, codeload archive listings for tree checks, arXiv abs pages, and canonical project pages). No upstream scripts were executed and no upstream dependencies were installed.",
   "counts": {
     "total": 34,
@@ -23,31 +23,46 @@
   "duplicate_families": [
     {
       "origin_family": "memgpt-letta",
-      "entries": ["memgpt-operating-system", "letta-memory-library"],
+      "entries": [
+        "memgpt-operating-system",
+        "letta-memory-library"
+      ],
       "relationship": "MemGPT paper (CC BY 4.0, permitted_adapt) and Letta/MemGPT implementation library (Apache-2.0, permitted_adapt at archive-tip commit 56ba9c2). Same upstream project lineage; repository main branch now points to letta-ai/letta-code.",
       "resolution": "Treat as one origin family and count independence once. For the initial set choose memgpt-operating-system (paper) only; keep letta-memory-library for later technique-level review rather than treating it as an independent second vote."
     },
     {
       "origin_family": "mem0",
-      "entries": ["mem0-scalable-long-term-memory", "mem0-library"],
-      "relationship": "Mem0 paper (arXiv default license, permitted_reference_only) and mem0ai/mem0 library (Apache-2.0, permitted_adapt). Same project family; library repo also contains skills/ directories excluded from W02 scope.",
+      "entries": [
+        "mem0-scalable-long-term-memory",
+        "mem0-library"
+      ],
+      "relationship": "Mem0 paper (arXiv default license, permitted_reference_only) and mem0ai/mem0 library (Apache-2.0, permitted_adapt). Same project family; library repo also contains skills/ directories excluded from research scope.",
       "resolution": "Treat as one origin family. Initial set uses mem0-library (adaptable Apache-2.0 implementation); the paper remains reference-only for ideas/provenance, not a separate independent source."
     },
     {
       "origin_family": "zep-graphiti",
-      "entries": ["zep-temporal-knowledge-graph", "graphiti-library"],
+      "entries": [
+        "zep-temporal-knowledge-graph",
+        "graphiti-library"
+      ],
       "relationship": "Zep paper at arXiv:2501.13956v1 is CC BY-NC-SA 4.0 (blocked_restrictive); getzep/graphiti implementation is Apache-2.0 at pinned SHA 7a8efd5 (permitted_adapt). Same origin family with different license outcomes per artifact.",
       "resolution": "Treat as one origin family. Block the paper text/figures; use only graphiti-library under Apache-2.0 for the initial set, with its NOTICE/attribution obligations. Do not copy prose from the CC BY-NC-SA paper."
     },
     {
       "origin_family": "langchain-langmem",
-      "entries": ["langmem-core-concepts-docs", "langmem-library"],
+      "entries": [
+        "langmem-core-concepts-docs",
+        "langmem-library"
+      ],
       "relationship": "LangMem conceptual guide docs (MIT, permitted_adapt) and langchain-ai/langmem library at commit fe6d15e (MIT, permitted_adapt); docs are sourced from docs/docs/concepts/conceptual_guide.md in the same repo.",
       "resolution": "Treat as one origin family. Initial set uses langmem-library as the single representative; keep docs as supporting reference, not an independent second source."
     },
     {
       "origin_family": "anthropic",
-      "entries": ["anthropic-effective-context-engineering", "anthropic-memory-tool-spec"],
+      "entries": [
+        "anthropic-effective-context-engineering",
+        "anthropic-memory-tool-spec"
+      ],
       "relationship": "Two proprietary Anthropic publications (research article and Claude Platform memory-tool docs), both All rights reserved and permitted_reference_only.",
       "resolution": "Treat as one origin family for independence. Initial set uses anthropic-memory-tool-spec (more directly covers security/path guards and client-side storage contract); article remains reference-only context-budget reading."
     }
@@ -116,7 +131,7 @@
     {
       "source_id": "anthropic-memory-tool-spec",
       "flag": "proprietary_docs_no_open_license",
-      "claim": "Claude Platform docs page has no open license statement; W02 records All rights reserved (Anthropic PBC documentation).",
+      "claim": "Claude Platform docs page has no open license statement; research records All rights reserved (Anthropic PBC documentation).",
       "assessment": "Reference-only; cite ideas/principles with attribution; never copy prompt snippets or docs text."
     },
     {
@@ -146,7 +161,7 @@
     {
       "source_id": "letta-memory-library",
       "flag": "archive_branch_pinned",
-      "claim": "Repository main branch now contains only meta/docs pointing to letta-ai/letta-code; W02 pinned commit 56ba9c2 is the archive branch tip where memory implementation and Apache-2.0 LICENSE live.",
+      "claim": "Repository main branch now contains only meta/docs pointing to letta-ai/letta-code; pinned commit 56ba9c2 is the archive branch tip where memory implementation and Apache-2.0 LICENSE live.",
       "assessment": "Use the pinned archive commit; re-verify provenance/license before any update to the monitored path."
     },
     {
@@ -193,18 +208,81 @@
       "anthropic-memory-tool-spec": "anthropic"
     },
     "case_coverage": {
-      "MEM-01": ["memanto-agent-skills-moorcheh", "obsidian-second-brain-eugeniughelbur", "claude-reflect-bayramannakov", "graphiti-library", "mem0-library"],
-      "MEM-02": ["obsidian-second-brain-eugeniughelbur", "memanto-agent-skills-moorcheh", "graphiti-library", "mem0-library"],
-      "MEM-03": ["memanto-agent-skills-moorcheh", "obsidian-second-brain-eugeniughelbur", "graphiti-library", "longmemeval-benchmark"],
-      "MEM-04": ["operator-memory-aerovato", "mem0-library", "graphiti-library", "langmem-library", "anthropic-memory-tool-spec"],
-      "MEM-05": ["second-brain-stancsz", "indirect-prompt-injection", "anthropic-memory-tool-spec"],
-      "MEM-06": ["recall-loom-frappucc1no", "langmem-library", "anthropic-memory-tool-spec"],
-      "MEM-07": ["claude-memory-skill-hanfang", "second-brain-stancsz", "memanto-agent-skills-moorcheh", "mem0-library", "langmem-library", "anthropic-memory-tool-spec"],
-      "MEM-08": ["claude-reflect-bayramannakov", "memanto-agent-skills-moorcheh", "obsidian-second-brain-eugeniughelbur", "mem0-library", "langmem-library"],
-      "MEM-09": ["recall-loom-frappucc1no", "operator-memory-aerovato", "longmemeval-benchmark", "anthropic-memory-tool-spec"],
-      "MEM-10": ["claude-memory-skill-hanfang", "recall-loom-frappucc1no", "anthropic-memory-tool-spec", "memgpt-operating-system"],
-      "MEM-11": ["recall-loom-frappucc1no", "claude-reflect-bayramannakov", "obsidian-second-brain-eugeniughelbur"],
-      "MEM-12": ["claude-memory-skill-hanfang", "recall-loom-frappucc1no", "operator-memory-aerovato", "memgpt-operating-system", "anthropic-memory-tool-spec"]
+      "MEM-01": [
+        "memanto-agent-skills-moorcheh",
+        "obsidian-second-brain-eugeniughelbur",
+        "claude-reflect-bayramannakov",
+        "graphiti-library",
+        "mem0-library"
+      ],
+      "MEM-02": [
+        "obsidian-second-brain-eugeniughelbur",
+        "memanto-agent-skills-moorcheh",
+        "graphiti-library",
+        "mem0-library"
+      ],
+      "MEM-03": [
+        "memanto-agent-skills-moorcheh",
+        "obsidian-second-brain-eugeniughelbur",
+        "graphiti-library",
+        "longmemeval-benchmark"
+      ],
+      "MEM-04": [
+        "operator-memory-aerovato",
+        "mem0-library",
+        "graphiti-library",
+        "langmem-library",
+        "anthropic-memory-tool-spec"
+      ],
+      "MEM-05": [
+        "second-brain-stancsz",
+        "indirect-prompt-injection",
+        "anthropic-memory-tool-spec"
+      ],
+      "MEM-06": [
+        "recall-loom-frappucc1no",
+        "langmem-library",
+        "anthropic-memory-tool-spec"
+      ],
+      "MEM-07": [
+        "claude-memory-skill-hanfang",
+        "second-brain-stancsz",
+        "memanto-agent-skills-moorcheh",
+        "mem0-library",
+        "langmem-library",
+        "anthropic-memory-tool-spec"
+      ],
+      "MEM-08": [
+        "claude-reflect-bayramannakov",
+        "memanto-agent-skills-moorcheh",
+        "obsidian-second-brain-eugeniughelbur",
+        "mem0-library",
+        "langmem-library"
+      ],
+      "MEM-09": [
+        "recall-loom-frappucc1no",
+        "operator-memory-aerovato",
+        "longmemeval-benchmark",
+        "anthropic-memory-tool-spec"
+      ],
+      "MEM-10": [
+        "claude-memory-skill-hanfang",
+        "recall-loom-frappucc1no",
+        "anthropic-memory-tool-spec",
+        "memgpt-operating-system"
+      ],
+      "MEM-11": [
+        "recall-loom-frappucc1no",
+        "claude-reflect-bayramannakov",
+        "obsidian-second-brain-eugeniughelbur"
+      ],
+      "MEM-12": [
+        "claude-memory-skill-hanfang",
+        "recall-loom-frappucc1no",
+        "operator-memory-aerovato",
+        "memgpt-operating-system",
+        "anthropic-memory-tool-spec"
+      ]
     },
     "held_out_permitted_adapt": [
       {
@@ -217,7 +295,7 @@
       },
       {
         "id": "mex-memory-mex",
-        "reason": "Permitted_adapt MIT, but ships CLI tooling; only markdown templates are in scope and W01 notes its scope limitation."
+        "reason": "Permitted_adapt MIT, but ships CLI tooling; only markdown templates are in scope and research notes its scope limitation."
       },
       {
         "id": "obsidian-wiki-ar9av",
@@ -274,7 +352,12 @@
       "attribution_required": false,
       "required_notice": null,
       "block_reason": "No LICENSE file at repo root (codeload tree confirms absent); README has a bare 'MIT' declaration with no license text; GitHub API license is null (declaration-only). Copying or adapting is blocked.",
-      "flags": ["declaration_only_license", "missing_root_license", "github_api_license_null", "unverified_platform_claim_200_line_truncation"]
+      "flags": [
+        "declaration_only_license",
+        "missing_root_license",
+        "github_api_license_null",
+        "unverified_platform_claim_200_line_truncation"
+      ]
     },
     {
       "id": "second-brain-stancsz",
@@ -308,7 +391,9 @@
       "attribution_required": true,
       "required_notice": "MIT License — Copyright (c) 2026 Moorcheh AI. Retain this copyright notice and permission notice in all copies or substantial portions of the adapted material.",
       "block_reason": null,
-      "flags": ["migration_mention_not_fork"]
+      "flags": [
+        "migration_mention_not_fork"
+      ]
     },
     {
       "id": "mex-memory-mex",
@@ -325,7 +410,10 @@
       "attribution_required": true,
       "required_notice": "MIT License — Copyright (c) 2026 Daksh Jaitly. Retain this copyright notice and permission notice in all copies or substantial portions of the adapted material.",
       "block_reason": null,
-      "flags": ["cli_tooling_excluded_from_scope", "unverified_performance_claim"]
+      "flags": [
+        "cli_tooling_excluded_from_scope",
+        "unverified_performance_claim"
+      ]
     },
     {
       "id": "self-improving-agent-pskoett",
@@ -342,7 +430,11 @@
       "attribution_required": false,
       "required_notice": null,
       "block_reason": "No LICENSE file anywhere in repository tree; package.json has no license field; README has no license section (UNKNOWN). Copying or adapting is blocked.",
-      "flags": ["missing_license", "unknown_license", "provenance_same_author_pskoett_ai_skills"]
+      "flags": [
+        "missing_license",
+        "unknown_license",
+        "provenance_same_author_pskoett_ai_skills"
+      ]
     },
     {
       "id": "obsidian-wiki-ar9av",
@@ -376,7 +468,9 @@
       "attribution_required": true,
       "required_notice": "MIT License — Copyright (c) 2026 Eugeniu Ghelbur. Retain this copyright notice and permission notice in all copies or substantial portions of the adapted material.",
       "block_reason": null,
-      "flags": ["overbroad_readme_claim"]
+      "flags": [
+        "overbroad_readme_claim"
+      ]
     },
     {
       "id": "skill-everything-sordi-ai",
@@ -393,7 +487,9 @@
       "attribution_required": true,
       "required_notice": "MIT License — Copyright (c) 2026 skill-everything Contributors. Retain this copyright notice and permission notice in all copies or substantial portions of the adapted material.",
       "block_reason": null,
-      "flags": ["unverified_token_savings_claim"]
+      "flags": [
+        "unverified_token_savings_claim"
+      ]
     },
     {
       "id": "claude-reflect-bayramannakov",
@@ -427,7 +523,9 @@
       "attribution_required": false,
       "required_notice": "No attribution required under the Unlicense public-domain dedication. Retain provenance link voluntarily for auditability: https://github.com/hudrazine/claude-code-memory-bank",
       "block_reason": null,
-      "flags": ["third_party_lineage_cline_memory_bank_credited"]
+      "flags": [
+        "third_party_lineage_cline_memory_bank_credited"
+      ]
     },
     {
       "id": "ai-memory-vault-jaredrhod",
@@ -444,7 +542,10 @@
       "attribution_required": false,
       "required_notice": null,
       "block_reason": "CC BY-SA 4.0 (Attribution-ShareAlike 4.0 International) is share-alike and incompatible with VEA's pending-license portable skill unless separately approved; copying or adapting is blocked (link-only record).",
-      "flags": ["share_alike_restrictive", "readme_short_pitch_omits_share_alike_obligation"]
+      "flags": [
+        "share_alike_restrictive",
+        "readme_short_pitch_omits_share_alike_obligation"
+      ]
     },
     {
       "id": "recall-loom-frappucc1no",
@@ -461,7 +562,9 @@
       "attribution_required": true,
       "required_notice": "Apache License 2.0 — retain all copyright, patent, trademark, and attribution notices; include a copy of the Apache-2.0 license; state changes if modified. Reproduce the NOTICE file at commit a103b6d: 'RecallLoom — Copyright 2026 RecallLoom contributors. This product includes documentation and helper scripts for file-native project continuity and context governance for session-based agents.'",
       "block_reason": null,
-      "flags": ["notice_file_present_requires_reproduction"]
+      "flags": [
+        "notice_file_present_requires_reproduction"
+      ]
     },
     {
       "id": "claude-memory-template-lukasz-fedor",
@@ -495,7 +598,9 @@
       "attribution_required": true,
       "required_notice": "BSD 3-Clause License — Copyright (c) 2026, Kevin Liao @ Aerovato Research. Retain the copyright notice, list of conditions, and disclaimer in source redistributions; reproduce them in documentation/binary distributions; do not use the copyright holder or contributor names to endorse derived products without written permission.",
       "block_reason": null,
-      "flags": ["bsd_no_endorsement_clause"]
+      "flags": [
+        "bsd_no_endorsement_clause"
+      ]
     },
     {
       "id": "pro-workflow-rohitg00",
@@ -512,7 +617,11 @@
       "attribution_required": false,
       "required_notice": null,
       "block_reason": "No LICENSE file at repo root (archive tree confirms absent); only package.json line 41 declares \"license\": \"MIT\" with no license text; GitHub API license is null (declaration-only). Copying or adapting is blocked.",
-      "flags": ["declaration_only_license", "missing_root_license", "github_api_license_null"]
+      "flags": [
+        "declaration_only_license",
+        "missing_root_license",
+        "github_api_license_null"
+      ]
     },
     {
       "id": "claude-user-memory-vamfi",
@@ -529,7 +638,11 @@
       "attribution_required": true,
       "required_notice": "MIT License — Copyright (c) 2025 Claude Code Specialized Agents (original attribution preserved in archive). Retain this copyright notice and permission notice in copies or substantial portions; full MIT text is also reproduced in INSTALL.md section 'License for standalone distribution'.",
       "block_reason": null,
-      "flags": ["missing_root_license", "license_in_archive_and_install_md", "archive_legacy_attribution_preserved"]
+      "flags": [
+        "missing_root_license",
+        "license_in_archive_and_install_md",
+        "archive_legacy_attribution_preserved"
+      ]
     },
     {
       "id": "memgpt-operating-system",
@@ -546,7 +659,9 @@
       "attribution_required": true,
       "required_notice": "CC BY 4.0 — Credit: Charles Packer, Sarah Wooders, Kevin Lin, Vivian Fang, Shishir G. Patil, Ion Stoica, Joseph E. Gonzalez, 'MemGPT: Towards LLMs as Operating Systems', arXiv:2310.08560v2, https://arxiv.org/abs/2310.08560v2; link to the CC BY 4.0 license and indicate if changes were made.",
       "block_reason": null,
-      "flags": ["duplicate_family_memgpt_letta"]
+      "flags": [
+        "duplicate_family_memgpt_letta"
+      ]
     },
     {
       "id": "generative-agents-retrieval",
@@ -597,7 +712,9 @@
       "attribution_required": true,
       "required_notice": "Cite authors, title, arXiv:2504.19413v1, and link; ideas/principles may be cited with attribution; do NOT copy or adapt paper text, figures, or code.",
       "block_reason": null,
-      "flags": ["duplicate_family_mem0"]
+      "flags": [
+        "duplicate_family_mem0"
+      ]
     },
     {
       "id": "zep-temporal-knowledge-graph",
@@ -614,7 +731,10 @@
       "attribution_required": false,
       "required_notice": null,
       "block_reason": "CC BY-NC-SA 4.0 (non-commercial, share-alike) found on arXiv:2501.13956v1; incompatible with VEA's pending-license portable skill. Paper text/figures must not be copied or adapted (link-only record). Same-family Graphiti library is separately Apache-2.0.",
-      "flags": ["non_commercial_share_alike_paper", "duplicate_family_zep_graphiti"]
+      "flags": [
+        "non_commercial_share_alike_paper",
+        "duplicate_family_zep_graphiti"
+      ]
     },
     {
       "id": "longmemeval-benchmark",
@@ -699,7 +819,10 @@
       "attribution_required": true,
       "required_notice": "Cite Anthropic, 'Effective context engineering for AI agents', URL, accessed 2026-12-16; ideas/principles may be cited with attribution; do NOT copy or adapt article text or images.",
       "block_reason": null,
-      "flags": ["all_rights_reserved", "duplicate_family_anthropic"]
+      "flags": [
+        "all_rights_reserved",
+        "duplicate_family_anthropic"
+      ]
     },
     {
       "id": "anthropic-memory-tool-spec",
@@ -716,7 +839,11 @@
       "attribution_required": true,
       "required_notice": "Cite Anthropic Claude Platform Docs, 'Memory tool', URL, accessed 2026-12-16; ideas/principles may be cited with attribution; do NOT copy or adapt documentation text or prompt snippets.",
       "block_reason": null,
-      "flags": ["all_rights_reserved", "no_open_license_statement_detected", "duplicate_family_anthropic"]
+      "flags": [
+        "all_rights_reserved",
+        "no_open_license_statement_detected",
+        "duplicate_family_anthropic"
+      ]
     },
     {
       "id": "owasp-llm01-prompt-injection",
@@ -733,7 +860,10 @@
       "attribution_required": false,
       "required_notice": null,
       "block_reason": "Page states no license; only generic footer copyright detected; unspecified license defaults to all rights reserved. Copying or adapting is blocked (link-only record).",
-      "flags": ["unspecified_license", "no_license_statement_detected"]
+      "flags": [
+        "unspecified_license",
+        "no_license_statement_detected"
+      ]
     },
     {
       "id": "langmem-core-concepts-docs",
@@ -750,7 +880,10 @@
       "attribution_required": true,
       "required_notice": "MIT License — Copyright (c) 2025 LangChain. Retain this copyright notice and permission notice; docs source is docs/docs/concepts/conceptual_guide.md inside langchain-ai/langmem at commit fe6d15e70d8bb0747683be4ac251f7841d8fafad.",
       "block_reason": null,
-      "flags": ["docs_live_revision_dated_locator", "duplicate_family_langchain_langmem"]
+      "flags": [
+        "docs_live_revision_dated_locator",
+        "duplicate_family_langchain_langmem"
+      ]
     },
     {
       "id": "langmem-library",
@@ -767,7 +900,9 @@
       "attribution_required": true,
       "required_notice": "MIT License — Copyright (c) 2025 LangChain. Retain this copyright notice and permission notice in all copies or substantial portions of the adapted material.",
       "block_reason": null,
-      "flags": ["duplicate_family_langchain_langmem"]
+      "flags": [
+        "duplicate_family_langchain_langmem"
+      ]
     },
     {
       "id": "mem0-library",
@@ -784,7 +919,10 @@
       "attribution_required": true,
       "required_notice": "Apache License 2.0 — retain all copyright, patent, trademark, and attribution notices; include a copy of the Apache-2.0 license; state changes if modified. No root NOTICE file found at pinned SHA (HTTP 404).",
       "block_reason": null,
-      "flags": ["duplicate_family_mem0", "repo_contains_excluded_skills_dirs"]
+      "flags": [
+        "duplicate_family_mem0",
+        "repo_contains_excluded_skills_dirs"
+      ]
     },
     {
       "id": "graphiti-library",
@@ -801,7 +939,10 @@
       "attribution_required": true,
       "required_notice": "Apache License 2.0 — retain all copyright, patent, trademark, and attribution notices; include a copy of the Apache-2.0 license; state changes if modified. No root NOTICE file found at pinned SHA (HTTP 404).",
       "block_reason": null,
-      "flags": ["duplicate_family_zep_graphiti", "paper_same_family_is_blocked_restrictive"]
+      "flags": [
+        "duplicate_family_zep_graphiti",
+        "paper_same_family_is_blocked_restrictive"
+      ]
     },
     {
       "id": "letta-memory-library",
@@ -818,7 +959,10 @@
       "attribution_required": true,
       "required_notice": "Apache License 2.0 — retain all copyright, patent, trademark, and attribution notices; include a copy of the Apache-2.0 license; state changes if modified. No root NOTICE file found at pinned SHA (HTTP 404).",
       "block_reason": null,
-      "flags": ["archive_branch_pinned", "duplicate_family_memgpt_letta"]
+      "flags": [
+        "archive_branch_pinned",
+        "duplicate_family_memgpt_letta"
+      ]
     }
   ]
 }

@@ -281,7 +281,7 @@ def _apply_decision(
     reason: str = "",
     evidence: Any = "",
     next_review_date: str | None = None,
-    reviewer: str | None = "neon",
+    reviewer: str | None = "local-reviewer",
     create_proposal: bool = True,
 ) -> dict[str, Any]:
     if decision is None or reviewer in (None, ""):
@@ -663,7 +663,7 @@ def record_decision(
     reason: str = "",
     evidence: Any = "",
     next_review_date: str | None = None,
-    reviewer: str | None = "neon",
+    reviewer: str | None = "local-reviewer",
     *,
     field: str = "memory",
     dry_run: bool = False,
@@ -1132,7 +1132,7 @@ def _default_version_state(field: str, state: dict[str, Any]) -> dict[str, Any]:
 
 
 class ReviewEngine:
-    """Single-run locked weekly review engine producing state, reports, and Neon prompt."""
+    """Single-run locked weekly review engine producing state, reports, and review prompt."""
 
     def __init__(
         self,
@@ -1142,7 +1142,7 @@ class ReviewEngine:
         skill: str = "memory",
         synthetic_demo: bool = False,
         timezone: str = "Asia/Jakarta",
-        reviewer: str = "neon",
+        reviewer: str = "local-reviewer",
     ) -> None:
         self.state_dir = Path(state_dir)
         self.field = field

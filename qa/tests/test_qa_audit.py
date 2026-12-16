@@ -1,4 +1,4 @@
-"""Independent QA audit for integrated VEA repository (stdlib unittest only).
+"""Internal automated QA self-audit for integrated VEA repository (stdlib unittest only; same-project, not independent third-party review).
 
 Scope (qa/ only): clean temporary install, unseen synthetic memory variations,
 failed source request handling, deterministic replay, forced regression gating
@@ -49,7 +49,7 @@ from tools.watch.watcher import (  # noqa: E402
 )
 
 BIN_VEA = ROOT / "bin" / "vea"
-TMP_ROOT = Path("/tmp/opencode") if Path("/tmp/opencode").is_dir() else None
+TMP_ROOT = None
 SKILL_DIR = ROOT / "skills" / "memory"
 CASES_DIR = ROOT / "evals" / "memory" / "cases"
 OLD_SHA = "a" * 40
@@ -150,7 +150,7 @@ def _snapshot_tree(root: Path) -> dict[str, bytes]:
 
 
 def _parse_frontmatter_minimal(text: str) -> tuple[dict[str, str], str]:
-    """Independent minimal parser for QA spec checks (not the repo validator)."""
+    """Separate minimal parser for QA spec checks (not the repo validator)."""
     lines = text.replace("\r\n", "\n").split("\n")
     if not lines or lines[0].strip() != "---":
         raise AssertionError("SKILL.md does not start with ---")
@@ -1039,7 +1039,7 @@ class UnseenSyntheticMemoryTests(unittest.TestCase):
 
 
 class HeldOutCycle2AuditTests(unittest.TestCase):
-    """Held-out Cycle 2 independent QA variations (qa-authored, not from evals)."""
+    """Held-out Cycle 2 QA variations (qa-authored synthetic, not from evals)."""
 
     def setUp(self) -> None:
         self._tmp = _tempdir("vea-qa-cycle2-")
@@ -1704,7 +1704,7 @@ class HeldOutCycle2AuditTests(unittest.TestCase):
             "decision": "ADOPT",
             "reason": "Cycle 2 held-out isolated replay ADOPT check",
             "evidence": "synthetic QA fixture evidence only",
-            "reviewer": "neon",
+            "reviewer": "local-reviewer",
         }
         for label in ("isolated-a", "isolated-b"):
             with self.subTest(isolation=label):
@@ -2313,7 +2313,7 @@ class ForcedRegressionAuditTests(unittest.TestCase):
             "REJECT",
             reason="Forced regression: reintroduces cross-project leak in MEM-04",
             evidence="replay MEM-04 failed with cross_project_read violation",
-            reviewer="neon",
+            reviewer="local-reviewer",
         )
         self.assertTrue(outcome["recorded"])
         self.assertEqual(outcome["decision"], "REJECT")

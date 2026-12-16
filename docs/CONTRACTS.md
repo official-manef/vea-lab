@@ -4,22 +4,22 @@ This document defines the canonical data contracts, file ownership, and module b
 
 ## 1. File Ownership Matrix
 
-| Path / Directory | Owner | Purpose |
+| Path / Directory | Responsibility | Purpose |
 |---|---|---|
-| `README.md`, `AGENTS.md`, `LICENSE-NOTICE.md`, `pyproject.toml`, `.gitignore`, `bin/vea` | Neon | Root metadata, CLI entrypoint, repo docs |
-| `docs/CONTRACTS.md`, `docs/evidence-report.md`, `docs/review-notes.md` | Neon | Shared contracts, evidence report, local review notes |
-| `registry/config.json`, `registry/sources.json`, `registry/locks/`, `registry/decisions/` | Neon | Single source of truth for config, sources, locks, decisions |
-| `tools/__init__.py`, `tools/cli.py`, `tools/common/` | Neon | Shared utilities, atomic IO, locking, CLI router |
-| `research/skills/` | Worker 01 | Public agent-memory skill repo shortlist & technique extraction |
-| `research/methods/` | Worker 02 | Complementary memory methods (papers, articles, libraries) |
-| `research/rights/` | Worker 03 | Provenance, fork checks, license terms, reuse matrix |
-| `evals/memory/cases/` | Worker 04 | 12 synthetic memory acceptance cases (frozen before candidate) |
-| `skills/memory/` | Worker 05 | Portable `SKILL.md` and on-demand `references/` |
-| `tools/watch/` | Worker 06 | Upstream source watcher, conditional requests, fixture diff detection, tests |
-| `tools/review/` | Worker 07 | Persistent review state, dedupe, decisions, recovery, weekly prompt & reports, tests |
-| `tools/eval/` | Worker 08 | Synthetic storage adapter, op recorder, deterministic scorer, replay & live runner, tests |
-| `tools/package/`, `ops/` | Worker 09 | Spec validator, local bundler, clean install, checksum, rollback, disabled schedule examples, runbook, tests |
-| `qa/` | Worker 10 | Independent audit from clean temp install, unseen cases, forced regression, QA report |
+| `README.md`, `AGENTS.md`, `LICENSE-NOTICE.md`, `pyproject.toml`, `.gitignore`, `bin/vea` | Maintainer | Root metadata, CLI entrypoint, repo docs |
+| `docs/CONTRACTS.md`, `docs/evidence-report.md`, `docs/review-notes.md` | Maintainer | Shared contracts, evidence report, local review notes |
+| `registry/config.json`, `registry/sources.json`, `registry/locks/`, `registry/decisions/` | Maintainer | Single source of truth for config, sources, locks, decisions |
+| `tools/__init__.py`, `tools/cli.py`, `tools/common/` | Tooling | Shared utilities, atomic IO, locking, CLI router |
+| `research/skills/` | Research | Public agent-memory skill repo shortlist & technique extraction |
+| `research/methods/` | Research | Complementary memory methods (papers, articles, libraries) |
+| `research/rights/` | Research | Provenance, fork checks, license terms, reuse matrix |
+| `evals/memory/cases/` | Evaluation | 12 synthetic memory acceptance cases (frozen before candidate) |
+| `skills/memory/` | Skill authoring | Portable `SKILL.md` and on-demand `references/` |
+| `tools/watch/` | Tooling | Upstream source watcher, conditional requests, fixture diff detection, tests |
+| `tools/review/` | Tooling | Persistent review state, dedupe, decisions, recovery, weekly prompt & reports, tests |
+| `tools/eval/` | Tooling | Synthetic storage adapter, op recorder, deterministic scorer, replay & live runner, tests |
+| `tools/package/`, `ops/` | Tooling | Spec validator, local bundler, clean install, checksum, rollback, disabled schedule examples, runbook, tests |
+| `qa/` | Internal QA | Same-project automated self-audit from clean temp install, unseen cases, forced regression, QA report |
 
 Private runtime state, caches, and locks live under `.vea-state/` (gitignored).
 
@@ -236,7 +236,7 @@ Persistent state file (`.vea-state/review-state.json`, written atomically via te
 - Weekly report outputs (under `.vea-state/reports/weekly-YYYY-MM-DD.{md,json}`):
   - Counts: `checked`, `unchanged`, `failed`, `pending`, `decided`, `overdue_deferred`
   - Version state (`current_version`, `channel`, `published`, `last_adopted`)
-  - Generated Neon weekly review prompt (`weekly-YYYY-MM-DD-prompt.md`)
+  - Generated weekly review prompt (`weekly-YYYY-MM-DD-prompt.md`)
   - Clear `synthetic_demo: true|false` banner/field.
 
 ---

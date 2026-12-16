@@ -1,4 +1,4 @@
-"""Persistent review state, decisions, weekly reports, and Neon prompts (stdlib only)."""
+"""Persistent review state, decisions, weekly reports, and review prompts (stdlib only)."""
 from .state import (
     ALLOWED_DECISIONS,
     LockBusyError,

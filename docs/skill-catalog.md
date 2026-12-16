@@ -26,15 +26,14 @@ VEA registers **8 real portable local skills** in [`registry/router.json`](../re
 
 ---
 
-## 2. Read-Only Local Skill Inventory Summary (Non-Sensitive Categories Only)
+## 2. Repository Skill Inventory Summary
 
-A read-only inventory of standard local skill directories on the development workstation (names counted and grouped strictly into non-sensitive public categories; zero personal data, private paths, or third-party text copied into VEA):
+Read-only inventory of this repository's own `skills/` directory (no external workstation paths or personal data):
 
-| Source Scope | Count | Non-Sensitive Public Categories |
+| Source Scope | Count | Public Categories |
 |---|---:|---|
-| VEA repository (`skills/`) before preview adaptation | `1` | `memory` (governed experimental) |
-| VEA repository (`skills/`) after this five-skill adaptation | `8` | `memory` (governed), `clear-writing` & `code-review` (preview), `debugging`/`requirements`/`codebase-map`/`concise-output`/`ui-audit` (adapted experimental) |
-| External local skill directories scanned read-only (5 dirs) | `111` unique skills | `devops-git-workflow` (12), `testing-qa-review` (10), `frontend-ui-design` (7), `docs-writing-comms` (6), `memory-knowledge` (6), `other-general` (70) |
+| VEA repository (`skills/`) before adapted-skill work | `1` | `memory` (governed experimental) |
+| VEA repository (`skills/`) in this lab | `8` | `memory` (governed), `clear-writing` & `code-review` (preview), `debugging`/`requirements`/`codebase-map`/`concise-output`/`ui-audit` (adapted experimental) |
 
 ---
 

@@ -1,10 +1,8 @@
-# VEA Research — Complementary Memory Methods (WAVE-A-02)
+# VEA Research — Complementary Memory Methods
 
-- **Worker:** W02
-- **Work package:** WAVE-A-02-METHODS-RESEARCH
 - **Access date:** 2026-12-16
 - **Data file:** `research/methods/methods.json`
-- **Scope:** Papers, technical articles, specifications, and open-source memory libraries. **No `skill_repo` entries** (skill repositories are owned by Worker 01 under `research/skills/`).
+- **Scope:** Papers, technical articles, specifications, and open-source memory libraries. **No `skill_repo` entries** (skill repositories are documented under `research/skills/`).
 
 All sources below were fetched live over public HTTPS during this run. Verification included the arXiv API (`export.arxiv.org/api/query`), arXiv abstract/HTML pages, GitHub REST API (repo metadata, license, commits, recursive trees), raw files at pinned SHAs, and HTTP 200/title checks for articles/spec pages. No upstream scripts were executed and no dependencies were installed.
 
@@ -82,5 +80,5 @@ All sources below were fetched live over public HTTPS during this run. Verificat
 ## 4. Honest Limitations
 - Static/public-source research only; no upstream code executed, no live model behavioral evaluation performed at this stage.
 - Some mechanisms are LLM-judged in origin systems (importance scores, contradiction detection, link generation), so VEA evaluation must test deterministic adapters around them and not assume correctness.
-- Several papers use the arXiv default license and are reference-only for adaptation; Zep paper text is NC-SA, though Graphiti library is Apache-2.0. Rights classification should be confirmed by Worker 03.
+- Several papers use the arXiv default license and are reference-only for adaptation; Zep paper text is NC-SA, though Graphiti library is Apache-2.0. Rights classification is recorded in `research/rights/`.
 - Mem0's platform temporal parameters (`timestamp`, `reference_date`) are documented as platform-only and raise in OSS; OSS supports `expiration_date` and history, which is what was verified in source.

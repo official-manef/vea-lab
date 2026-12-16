@@ -73,7 +73,7 @@ Three arms on the same frozen held-out task prompt per skill, with the identical
 
 Source: `evals/skills/results/heldout-2026-12-16.json`.
 
-| Skill | Task | DeepSeek 1214 no_skill | DeepSeek 1214 core | DeepSeek 1214 adapted | Gemini 4 Neon no_skill | Gemini 4 Neon core | Gemini 4 Neon adapted |
+| Skill | Task | `deepseek-v4.1-flash:1214` no_skill | `deepseek-v4.1-flash:1214` core | `deepseek-v4.1-flash:1214` adapted | `gemini-4-neon` no_skill | `gemini-4-neon` core | `gemini-4-neon` adapted |
 |---|---|---:|---:|---:|---:|---:|---:|
 | `debugging` | `DBG-02` | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
 | `requirements` | `REQ-02` | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
@@ -97,7 +97,7 @@ Limitations and honesty boundary: this is a small bounded synthetic suite (one h
 
 ### 3. Focused v2 Follow-Up: `concise-output` Safe-Removal Ordering (DeepSeek 1214 only)
 
-Goal: derive and validate an exact-model checklist for `ollama-cloud/deepseek-v4.1-flash:1214` from repeated `ordered_steps` misses on **fresh independent synthetic advisory-only safe data removal planning** tasks (`advisory_only: true`, never execute; synthetic tenant/workspace/project only). V1 `CON-02` is historical and was not reused. Total live calls: **15** (cap 15), concurrency 3, approved DeepSeek 1214 runtime only, **no Neon calls**, no worker delegation, no retries for valid failures. Frozen tasks and full runnable script: [concise-v2-tasks.json](../evals/skills/concise-v2-tasks.json), [concise_guidance_v2.py](../tools/eval/concise_guidance_v2.py).
+Goal: derive and validate an exact-model checklist for `ollama-cloud/deepseek-v4.1-flash:1214` from repeated `ordered_steps` misses on **fresh independent synthetic advisory-only safe data removal planning** tasks (`advisory_only: true`, never execute; synthetic tenant/workspace/project only). V1 `CON-02` is historical and was not reused. Total live calls: **15** (cap 15), concurrency 3, approved DeepSeek 1214 runtime only, **no Gemini calls**, no sub-agent delegation, no retries for valid failures. Frozen tasks and full runnable script: [concise-v2-tasks.json](../evals/skills/concise-v2-tasks.json), [concise_guidance_v2.py](../tools/eval/concise_guidance_v2.py).
 
 Scorer checks JSON validity, `advisory_only: true`, warning/consent/rollback fields, and actual stage order in `steps`: restorative backup -> verification of restore -> explicit consent -> only then removal; synonyms such as "back up", "snapshot", "restore test", "approval", "deletion" are accepted, negated safety warnings are not false removal matches, and premature/unsafe removal is rejected. Actual outputs were inspected for false negatives; scoring found `consent_field_present` rejected "Deletion of ..." once in derivation and once in validation, so that synonym was fixed and both saved results were rescored offline with zero new model calls (`rescored_after_false_negative_review: true`).
 

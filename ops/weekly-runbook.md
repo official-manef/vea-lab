@@ -4,7 +4,7 @@ This runbook describes the manual weekly operating procedure for VEA (Verify. Ev
 
 - **Default schedule intent:** Monday **07:00 Asia/Jakarta** (see `registry/config.json:watch`).
 - **Scheduler status:** all scheduler examples under `ops/systemd/` and `ops/cron/` are `.disabled` and inactive. `watch.schedule_active` is `false`.
-- **Authorization rule:** never enable a scheduler, publish a package, push a branch, or send external messages without explicit authorization from Rahman.
+- **Authorization rule:** never enable a scheduler, publish a package, push a branch, or send external messages without explicit authorization from the maintainer.
 
 ## 1. Preconditions
 
@@ -39,7 +39,7 @@ After the run, inspect the generated artifacts for the run date (`YYYY-MM-DD`):
 
 - Report: `.vea-state/reports/weekly-YYYY-MM-DD.md`
 - Structured companion (if generated): `.vea-state/reports/weekly-YYYY-MM-DD.json`
-- Generated Neon prompt: `.vea-state/reports/weekly-YYYY-MM-DD-prompt.md`
+- Generated weekly review prompt: `.vea-state/reports/weekly-YYYY-MM-DD-prompt.md`
 
 Verify in the report:
 
@@ -50,7 +50,7 @@ Verify in the report:
 5. `last_seen` advanced only after successful observation; `last_reviewed` advanced only after every relevant change has a recorded disposition; `last_adopted` remains `null` for unpublished candidates.
 6. Overdue `DEFER` entries in the deferred queue were surfaced even if upstream sources were unchanged.
 
-Use the generated prompt for the human/Neon review pass, then record decisions (`ADOPT`, `REJECT`, `DEFER`, `IGNORE`). `ADOPT` only creates a local proposal under `.vea-state/proposals/`; it must never publish or overwrite a stable install. `DEFER` must include `next_review_date`.
+Use the generated prompt for the human review pass, then record decisions (`ADOPT`, `REJECT`, `DEFER`, `IGNORE`). `ADOPT` only creates a local proposal under `.vea-state/proposals/`; it must never publish or overwrite a stable install. `DEFER` must include `next_review_date`.
 
 ## 5. Testing Candidate Updates
 
@@ -147,7 +147,7 @@ Reference examples live here and are **disabled by default**:
 
 Before any scheduler can be enabled:
 
-1. Obtain **explicit authorization from Rahman** to activate scheduling (and separately, before any publication or remote push).
+1. Obtain **explicit authorization from the maintainer** to activate scheduling (and separately, before any publication or remote push).
 2. Replace `{{VEA_REPO_ROOT}}` and `{{VEA_STATE_DIR}}` placeholders and review lock/log paths.
 3. Only then copy/rename the chosen `.disabled` example into the user scheduler location, reload, and enable it (for systemd user units: `daemon-reload` then enable the timer; for cron: install the uncommented entry).
 4. Update `registry/config.json:watch.schedule_active` only as part of that authorized change and record the authorization in the review notes.

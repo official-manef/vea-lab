@@ -60,8 +60,8 @@ The following sources are **excluded from adaptation** and remain link-only reco
 
 | Source ID | Kind | Canonical URL | License | Block Reason |
 |---|---|---|---|---|
-| `ai-memory-vault-jaredrhod` | `skill_repo` | https://github.com/jaredrhod/ai-memory-vault | CC-BY-SA-4.0 | ShareAlike 4.0 is incompatible with VEA's pending-license portable skill unless separately approved; copying or adapting is blocked. |
-| `zep-temporal-knowledge-graph` | `method_paper` | https://arxiv.org/abs/2501.13956 | CC BY-NC-SA 4.0 | Non-commercial and ShareAlike terms are incompatible with VEA's pending-license portable skill; paper text/figures must not be copied or adapted. Same-family `graphiti-library` is separately Apache-2.0. |
+| `ai-memory-vault-jaredrhod` | `skill_repo` | https://github.com/jaredrhod/ai-memory-vault | CC-BY-SA-4.0 | ShareAlike 4.0 is incompatible with VEA's current MIT portable skill policy unless separately approved; copying or adapting is blocked. |
+| `zep-temporal-knowledge-graph` | `method_paper` | https://arxiv.org/abs/2501.13956 | CC BY-NC-SA 4.0 | Non-commercial and ShareAlike terms are incompatible with VEA's MIT portable skill policy; paper text/figures must not be copied or adapted. Same-family `graphiti-library` is separately Apache-2.0. |
 
 ## 4. Permitted Sources Held Out of This Skill
 
@@ -72,7 +72,7 @@ These sources are `permitted_adapt` or `permitted_reference_only` in `registry/s
 
 ## 5. Project License Notice
 
-Historical note: this inventory was authored during the local pre-publication snapshot; the project license is now active MIT (`LICENSE`) and repository visibility/publication status is tracked in `LICENSE-NOTICE.md` and `ops/publication-checklist.md`. Nothing in this attribution inventory grants, chooses, or implies a license for upstream works.
+Historical note: this inventory was authored during the local pre-publication snapshot; the project license is active MIT (`LICENSE`). This lab makes no publication claim. Nothing in this attribution inventory grants, chooses, or implies a license for upstream works.
 
 ## 6. Five Adapted Experimental Skills Attribution (2026-12-16)
 

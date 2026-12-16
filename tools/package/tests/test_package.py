@@ -907,11 +907,9 @@ class OpsTests(unittest.TestCase):
         lowered = checklist.lower()
         for needle in (
             "LICENSE-NOTICE.md",
-            "rahmanef/vea",
-            "rahman@local.invalid",
-            "rahmanef63",
-            "official-manef",
-            "hr-careers",
+            "{{APPROVED_REPO_OWNER}}/vea",
+            "{{APPROVED_GIT_NAME}}",
+            "{{APPROVED_GIT_EMAIL}}",
             "refs/t3/",
             ".vea-state/",
             "dist/",

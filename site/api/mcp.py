@@ -6,6 +6,7 @@ from _vea.data import GRAPH, TEXTS
 
 
 class handler(BaseHTTPRequestHandler):
+    compact=False
     def reply(self,code,body=None):
         data=b'' if body is None else json.dumps(body).encode()
         self.send_response(code)
@@ -36,7 +37,7 @@ class handler(BaseHTTPRequestHandler):
             return self.reply(400)
         if not 0<size<=16384:
             return self.reply(413)
-        result=vea_mcp.handle(self.rfile.read(size),GRAPH,TEXTS.__getitem__)
+        result=vea_mcp.handle(self.rfile.read(size),GRAPH,TEXTS.__getitem__,self.compact)
         if result is None:
             return self.reply(202)
         self.reply(400 if result.get('error',{}).get('code') in (-32700,-32600) else 200,result)

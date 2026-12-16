@@ -7,7 +7,7 @@ site=Path(__file__).resolve().parent
 sys.path.insert(0,str(root))
 import vea, vea_engine as e, vea_cases
 graph=vea.graph()
-results=json.loads((site.parent/'evals/v3_1/results.json').read_text())
+results=json.loads((site.parent/'evals/v3_2/results.json').read_text())
 assert results['graph']==e.digest(graph)
 cases={}
 for key,item in vea_cases.CASES.items():

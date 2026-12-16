@@ -1006,7 +1006,7 @@ V.views = V.views || {};
         }).join(' → ');
         followupHtml = '<section class="followup" aria-labelledby="guides-followup-title">' +
           '<h3 id="guides-followup-title">' + esc(ctx, followup.title || 'Post hoc 1017 follow-up') + ' — separate</h3>' +
-          '<p class="notice">Follow-up is separate and not merged into primary results (n = 1 per primary condition). 1017 follow-up: 42/44/48 → ' + esc(ctx, scoreSequence) + '.</p>' +
+          '<p class="notice">Follow-up is separate and not merged into primary results (n = 1 per primary condition). 1017 follow-up: ' + esc(ctx, scoreSequence) + '.</p>' +
           '<p>' + esc(ctx, followup.protocol || '') + '</p>' +
           '<p class="sub">' + esc(ctx, followup.note || '') + '</p>' +
           '<div class="table-wrap" role="region" aria-label="1017 follow-up results" tabindex="0"><table class="data">' +

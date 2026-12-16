@@ -1403,7 +1403,6 @@
       '<div><dt>Effort</dt><dd>' + E(effortText) + '</dd></div>' +
       '<div><dt>Studies</dt><dd>' + E(studyInfos.length) + '</dd></div>' +
       '<div><dt>Observation rows</dt><dd>' + E(totalObservationRows) + '</dd></div>' +
-      '<div><dt>Checks passed / total</dt><dd>' + E(hasAnyChecks ? totalChecksPassed + ' / ' + totalChecks + (totalFailed ? ' (' + totalFailed + ' failed)' : '') : 'N/A') + '</dd></div>' +
       '<div><dt>Regressions</dt><dd>' + E(totalRegressions) + '</dd></div>' +
       '</dl>' +
       '<p class="compare-note">Profiles show known runtime, provider and effort only; missing effort is written as \u201cNot reported\u201d, never guessed. Selecting a profile never changes the planner\u2019s active model or state. No confidence intervals or percentiles are inferred.</p>' +

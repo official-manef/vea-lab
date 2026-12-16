@@ -700,10 +700,12 @@
       (nonEmpty(followup.protocol) ? '<p><strong>Protocol:</strong> ' + esc(ctx, followup.protocol) + '</p>' : '')
     if (results.length) {
       const caption = title + ' — separate follow-up results'
+      const dataModels = ctx && ctx.data && isObject(ctx.data.models) ? ctx.data.models : {}
       const rows = results.map(function(result){
         const modelKey = text(result.modelKey)
         const variant = vmap[modelKey] || {}
-        const label = nonEmpty(result.label) || nonEmpty(variant.label) || nonEmpty(modelKey) || 'Not reported'
+        const modelEntry = dataModels[modelKey] || {}
+        const label = nonEmpty(result.label) || nonEmpty(modelEntry.label) || nonEmpty(modelEntry.modelLabel) || nonEmpty(variant.label) || nonEmpty(modelKey) || 'Not reported'
         const cond = conditionText(ctx, study, result.condition, variant)
         const taskId = nonEmpty(result.taskId)
         const status = nonEmpty(result.status) || 'measured'

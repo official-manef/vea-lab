@@ -15,7 +15,7 @@
   const ALLOWED = {
     overview: [],
     directory: ['q', 'kind'],
-    board: ['metric', 'arm', 'condition', 'model', 'effort', 'version', 'sort', 'dir', 'q'],
+    board: ['metric', 'arm', 'condition', 'model', 'effort', 'version', 'sort', 'dir', 'q', 'recipe'],
     model: [],
     compare: ['study', 'models', 'metric', 'version'],
     study: [],
@@ -72,7 +72,9 @@
   }
   function modelExists(data, id){
     if (!data || !data.models || typeof data.models !== 'object') return true
-    return hasOwn.call(data.models, id)
+    if (!hasOwn.call(data.models, id)) return false
+    const entry = data.models[id]
+    return !(entry && entry.isModel === false)
   }
   function fallback(message){
     return {
@@ -149,6 +151,16 @@
           return found ? str(found.id) : undefined
         }
         return v
+      }
+      case 'recipe': {
+        const recipe = v.toLowerCase()
+        if (study && Array.isArray(study.tasks) && study.tasks.length) {
+          const known = study.tasks.some(function(t){
+            return t && t.id !== undefined && t.id !== null && str(t.id).toLowerCase() === recipe
+          })
+          return known ? recipe : undefined
+        }
+        return recipe
       }
       case 'q':
         return v

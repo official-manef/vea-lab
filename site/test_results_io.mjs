@@ -658,4 +658,44 @@ await checkAsync('exportFile CSV/JSON download, async revoke and invalid format'
   restoreDoc()
 })
 
+check('MCP recipe param roundtrip and validation', () => {
+  const d = {
+    studies: { mcp: { id: 'mcp', kind: 'replay', metrics: [{ id: 'calls' }], tasks: [{ id: 'website' }, { id: 'video' }] } },
+    models: {}
+  }
+  const parsed = io.parseHash('#results/board/mcp?recipe=website', d)
+  assert.equal(parsed.error, null)
+  assert.equal(parsed.name, 'board')
+  assert.equal(parsed.id, 'mcp')
+  assert.deepEqual(parsed.params, { recipe: 'website' })
+  assert.equal(parsed.canonicalHash, '#results/board/mcp?recipe=website')
+  assert.equal(
+    io.buildHash({ name: 'board', id: 'mcp', params: { recipe: 'website' } }),
+    '#results/board/mcp?recipe=website'
+  )
+  const parsedUpper = io.parseHash('#results/board/mcp?recipe=WEBSITE', d)
+  assert.equal(parsedUpper.params.recipe, 'website')
+  assert.equal(parsedUpper.canonicalHash, '#results/board/mcp?recipe=website')
+  const unknown = io.parseHash('#results/board/mcp?recipe=not-a-recipe', d)
+  assert.equal(unknown.error, null)
+  assert.deepEqual(unknown.params, {})
+  assert.equal(unknown.canonicalHash, '#results/board/mcp')
+})
+
+check('non-model method keys cannot open a model profile', () => {
+  const d = {
+    studies: { mcp: { id: 'mcp', kind: 'replay', metrics: [] } },
+    models: {
+      classic: { key: 'classic', modelId: null, isModel: false },
+      'deepseek-1214': { key: 'deepseek-1214', modelId: 'ollama-cloud/deepseek-v4.1-flash:1214', isModel: true }
+    }
+  }
+  const fallback = io.parseHash('#results/model/classic', d)
+  assertFallback(fallback, /model profile/i)
+  const ok = io.parseHash('#results/model/deepseek-1214', d)
+  assert.equal(ok.error, null)
+  assert.equal(ok.name, 'model')
+  assert.equal(ok.id, 'deepseek-1214')
+})
+
 console.log('results_io checks passed: ' + passed)

@@ -1021,6 +1021,9 @@ async function runSuite() {
       await waitForResults(page);
       await assertNoOverflow(page, 'overview @1440');
       await assertOverviewFacts(page, 'overview');
+      const scopeText = await viewText(page, { hidden: true });
+      ok(/\b3 models\b/.test(scopeText), 'overview: scope should report exactly 3 models');
+      ok(!/\b11 models\b/.test(scopeText), 'overview: methods/transports must not be counted as models');
       await exerciseOverviewSelectors(page, 'overview');
       await assertNoOverflow(page, 'overview after selector');
     });
@@ -1263,6 +1266,49 @@ async function runSuite() {
       await assertChartTableParity(page, 'mcp');
     });
   });
+  await test('board MCP recipe filter: URL param, control, subset, chip and recipe-scoped export', async () => {
+    await withPage('MCP recipe filter', { viewport: { width: 1440, height: 900 } }, async ({ page }) => {
+      await goto(page, '#results/board/mcp?recipe=website');
+      await waitForResults(page);
+      let route = await lastRoute(page);
+      ok(route && route.name === 'board' && route.id === 'mcp', `mcp recipe: wrong route ${JSON.stringify(route)}`);
+      ok(route.params && route.params.recipe === 'website', `mcp recipe: URL recipe param dropped ${JSON.stringify(route.params)}`);
+      ok(/recipe=website/.test(await currentHash(page)), 'mcp recipe: canonical URL lost recipe param');
+      const select = page.locator('#results-view select[data-control="recipe"]');
+      ok((await select.count()) === 1, 'mcp recipe: recipe select missing');
+      ok((await select.inputValue()) === 'website', 'mcp recipe: select did not reflect URL state');
+      const subset = await page.locator('#results-view .recipe-subset').innerText();
+      ok(/Website/i.test(subset), 'mcp recipe: selected subset title missing');
+      for (const value of ['10 calls', '6 calls', '2 calls', '23,938 bytes', '23,588 bytes', '21,961 bytes']) {
+        includesText(subset, value, 'mcp recipe subset');
+      }
+      const chips = await chipTexts(page);
+      ok(chips.some((c) => /Website/i.test(c)), `mcp recipe: active recipe chip missing: ${JSON.stringify(chips)}`);
+      const csvBtn = await findExportButton(page, 'csv');
+      ok(csvBtn, 'mcp recipe: CSV export button missing');
+      const csv = await clickDownload(page, csvBtn, 'mcp recipe CSV');
+      const lines = csv.content.trim().split(/\r?\n/);
+      ok(lines.length === 4, `mcp recipe: CSV should contain header + 3 filtered transport rows, got ${lines.length}`);
+      ok((csv.content.match(/\bwebsite\b/gi) || []).length === 3, `mcp recipe: CSV rows not limited to website: ${csv.content}`);
+      ok(/recipe-subset/.test(csv.content), 'mcp recipe: CSV scope marker missing');
+      ok(!/\bvideo\b|\bshorts\b/i.test(csv.content), 'mcp recipe: CSV leaked unfiltered recipes');
+
+      await select.selectOption('');
+      await page.waitForTimeout(260);
+      route = await lastRoute(page);
+      ok(route && route.name === 'board' && route.id === 'mcp', 'mcp recipe: clearing filter lost route');
+      ok(!(route.params && route.params.recipe), `mcp recipe: clearing filter did not remove recipe param ${JSON.stringify(route.params)}`);
+      ok((await page.locator('#results-view .recipe-subset').count()) === 0, 'mcp recipe: subset should hide after clearing filter');
+      ok(/13 of 13 recipes/i.test(await viewText(page, { hidden: true })), 'mcp recipe: status did not restore all 13 recipes');
+
+      await page.locator('#results-view select[data-control="recipe"]').selectOption('website');
+      await page.waitForTimeout(260);
+      route = await lastRoute(page);
+      ok(route && route.params && route.params.recipe === 'website', 'mcp recipe: selecting recipe did not update route');
+      ok(/recipe=website/.test(await currentHash(page)), 'mcp recipe: selecting recipe did not update URL');
+      ok((await page.locator('#results-view .recipe-subset').count()) === 1, 'mcp recipe: subset missing after selecting recipe');
+    });
+  });
 
   // 9. Routing board
   await test('board Routing: 5 approaches, exact matches N/A not zero', async () => {
@@ -1344,6 +1390,10 @@ async function runSuite() {
       ok(/\b3\b/.test(text), 'model profile: study count 3 missing');
       ok(/[−+]?\d+(\.\d+)?\s*%|[−+]\d+|delta|change|regress/i.test(text), 'model profile: deltas/counts missing');
       ok((await page.locator('#results-view .profile, #results-view .profile-head, #results-view .profile-studies').count()) > 0, 'model profile: profile classes missing');
+      const profileGridText = await page.locator('#results-view .profile > .profile-grid').innerText();
+      ok(!/Checks passed/i.test(profileGridText), 'model profile: mixed-unit checks tile should not appear in headline');
+      const profileTableText = await page.locator('#results-view .profile-studies > .table-wrap > table').innerText();
+      for (const perStudy of ['8 / 8', '29 / 30', '143 / 144']) includesText(profileTableText, perStudy, 'model profile per-study checks');
       const compareLink = await findLinkByHrefOrText(page, '#results/compare', /compare/i);
       ok(compareLink, 'model profile: compare link missing');
     });
@@ -1376,6 +1426,21 @@ async function runSuite() {
       ok((await page.locator('#results-view .study-sheet, #results-view .evidence-matrix, #results-view table').count()) > 0, 'study sheet: sheet/matrix missing');
       ok((await page.locator('#results-view a[href*="github.com"]').count()) > 0, 'study sheet: public sources links missing');
       ok((await page.locator('#results-view .status-tag.restricted, #results-view [class*="restricted"]').count()) > 0 || /raw[^.]{0,40}restricted/i.test(text), 'study sheet: restricted tag missing');
+    });
+  });
+  await test('study sheet follow-up labels use model labels, not raw variant/model keys', async () => {
+    await withPage('study follow-up labels', { viewport: { width: 1440, height: 900 } }, async ({ page }) => {
+      for (const [studyId, expected] of [['three-files', ['DeepSeek 1214', 'DeepSeek 1017']], ['guides', ['DeepSeek 1017']]]) {
+        await goto(page, `#results/study/${studyId}`);
+        await waitForResults(page);
+        const tables = await page.locator('#results-view table').evaluateAll((els) => els
+          .filter((t) => /follow[- ]?up/i.test((t.caption && t.caption.innerText) || ''))
+          .map((t) => Array.from(t.querySelectorAll('tbody tr')).map((r) => (r.innerText || '').replace(/\s+/g, ' ').trim())));
+        ok(tables.length > 0, `study follow-up ${studyId}: follow-up table missing`);
+        const body = tables.map((rows) => rows.join(' | ')).join(' | ');
+        for (const name of expected) includesText(body, name, `study follow-up ${studyId}`);
+        ok(!/deepseek-(?:1214|1017)\b/i.test(body), `study follow-up ${studyId}: raw model/variant key leaked into label: ${JSON.stringify(body)}`);
+      }
     });
   });
   await test('methodology: definitions/examples, cache sum, +3 checks/+20 pp, no Elo, next protocol not run', async () => {

@@ -420,13 +420,15 @@ def guides_fixture():
                 }
             )
     followup = {
-        "label": "Separate post hoc follow-up",
+        "title": "Separate post hoc follow-up",
+        "postHoc": True,
         "mergedIntoPrimary": False,
         "note": "Kept separate and not counted in primary n.",
-        "scores": [
-            {"modelKey": "deepseek-1017", "condition": "v31", "score": 42},
-            {"modelKey": "deepseek-1017", "condition": "v32", "score": 44},
-            {"modelKey": "deepseek-1017", "condition": "guard", "score": 48},
+        "protocol": "Synthetic fixture follow-up schema aligned with site/evidence/guides.json.",
+        "results": [
+            {"modelKey": "deepseek-1017", "condition": "v31", "protocolVersion": "3.1", "checksPassed": 42, "checksTotal": 48, "invalidCount": 0, "misses": []},
+            {"modelKey": "deepseek-1017", "condition": "v32", "protocolVersion": "3.2", "checksPassed": 44, "checksTotal": 48, "invalidCount": 0, "misses": []},
+            {"modelKey": "deepseek-1017", "condition": "guard", "protocolVersion": "3.2+guard", "checksPassed": 48, "checksTotal": 48, "invalidCount": 0, "misses": []},
         ],
         "sources": [{"label": "Follow-up", "url": "https://github.com/official-manef/vea-lab/blob/main/evals/v3_2/followup.txt"}],
         "observations": [{"id": "followup-1017-v31", "modelKey": "deepseek-1017", "condition": "v31"}],
@@ -771,7 +773,7 @@ class ValidBuildTests(unittest.TestCase):
         self.assertEqual(len(derived_guides["variantRows"]), 9)
         self.assertEqual(derived_guides["totals"]["observations"], 9)
         self.assertIsNotNone(guides["followup"])
-        self.assertEqual(guides["followup"]["scores"][0]["score"], 42)
+        self.assertEqual([r["checksPassed"] for r in guides["followup"]["results"]], [42, 44, 48])
         self.assertNotIn(
             "followup-1017-v31",
             [obs["id"] for obs in guides["observations"]],
@@ -831,6 +833,8 @@ class ValidBuildTests(unittest.TestCase):
 
         models = result["models"]
         self.assertEqual(set(models), {"deepseek-1017", "deepseek-1214", "gemini-4-neon-high"})
+        self.assertEqual(result["modelOrder"], ["deepseek-1214", "gemini-4-neon-high", "deepseek-1017"])
+        self.assertTrue(all(entry["isModel"] for entry in models.values()))
         ds1214 = models["deepseek-1214"]
         self.assertEqual(ds1214["modelId"], "ollama-cloud/deepseek-v4.1-flash:1214")
         self.assertEqual(ds1214["label"], "DeepSeek 1214")
@@ -912,6 +916,23 @@ class ValidBuildTests(unittest.TestCase):
         )
         for sid in result["studyOrder"]:
             self.assertTrue(result["studies"][sid]["derived"]["validated"])
+        self.assertEqual(
+            result["modelOrder"],
+            ["deepseek-1214", "gemini-4-neon-high", "deepseek-1017"],
+        )
+        self.assertEqual(len(result["models"]), 11)
+        self.assertEqual(
+            {key for key, entry in result["models"].items() if entry.get("isModel") is True},
+            set(result["modelOrder"]),
+        )
+        self.assertEqual(
+            [row["checksPassed"] for row in result["studies"]["guides"]["followup"]["results"]],
+            [42, 44, 48],
+        )
+        self.assertEqual(
+            [row["checksPassed"] for row in result["studies"]["three-files"]["followup"]["results"]],
+            [5, None],
+        )
 
 
 class InvalidBuildTests(unittest.TestCase):
@@ -1189,6 +1210,14 @@ class InvalidBuildTests(unittest.TestCase):
                 {"id": f["guides.json"]["observations"][0]["id"], "modelKey": "deepseek-1017"}
             ),
             "overlaps primary observations",
+        )
+        self.assert_invalid(
+            lambda f: f["guides.json"]["followup"]["results"][0].__setitem__("checksPassed", 49),
+            "exceeds checksTotal",
+        )
+        self.assert_invalid(
+            lambda f: f["guides.json"]["followup"]["results"][0].__setitem__("modelKey", "unknown-model"),
+            "unknown modelKey",
         )
 
     def test_model_id_model_key_consistency(self):

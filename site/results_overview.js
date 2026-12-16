@@ -543,8 +543,13 @@
       const keys = (Array.isArray(s.variants) ? s.variants : []).map(function(v){ return v && v.modelKey })
       return acc.concat(keys)
     }, []))
-    if (data.models && typeof data.models === 'object') {
-      const modelIds = Object.keys(data.models)
+    if (Array.isArray(data.modelOrder) && data.modelOrder.length) {
+      modelKeys = data.modelOrder.slice()
+    } else if (data.models && typeof data.models === 'object') {
+      const modelIds = Object.keys(data.models).filter(function(k){
+        const m = data.models[k]
+        return m && (m.isModel === true || (m.isModel !== false && m.modelId))
+      })
       if (modelIds.length) modelKeys = modelIds
     }
     const unverified = studies.filter(function(s){ return s.measuredAt === null || s.measuredAt === undefined }).length

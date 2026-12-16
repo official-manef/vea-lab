@@ -587,6 +587,24 @@ def _validate_guides(study, errors, path):
                     vid = item.get("id") if isinstance(item, dict) else item
                     if vid in primary_variant_ids:
                         _add(errors, path, f"guides followup variant id {vid!r} overlaps primary variants")
+        followup_results = followup.get("results")
+        if isinstance(followup_results, list):
+            for index, item in enumerate(followup_results):
+                if not isinstance(item, dict):
+                    _add(errors, path, f"guides followup result {index} must be an object")
+                    continue
+                model_key = item.get("modelKey")
+                if model_key not in model_conditions:
+                    _add(errors, path, f"guides followup result {index} has unknown modelKey {model_key!r}")
+                passed = item.get("checksPassed")
+                total = item.get("checksTotal")
+                if total is not None and (not isinstance(total, (int, float)) or isinstance(total, bool) or total < 0):
+                    _add(errors, path, f"guides followup result {index} has invalid checksTotal {total!r}")
+                if passed is not None:
+                    if not isinstance(passed, (int, float)) or isinstance(passed, bool) or passed < 0:
+                        _add(errors, path, f"guides followup result {index} has invalid checksPassed {passed!r}")
+                    elif isinstance(total, (int, float)) and not isinstance(total, bool) and passed > total:
+                        _add(errors, path, f"guides followup result {index} checksPassed {passed} exceeds checksTotal {total}")
 
 
 def _parse_pair(value):
@@ -1506,6 +1524,7 @@ def _build_models(studies, study_order):
                         )
         entry["summary"]["studies"] = len(entry["studies"])
         entry["summary"]["missing"] = missing
+        entry["isModel"] = entry.get("modelId") is not None
     return models
 
 
@@ -1621,6 +1640,7 @@ def build(site_dir: Path) -> dict:
         "studyOrder": list(study_order),
         "studies": studies_out,
         "models": models,
+        "modelOrder": [key for key, entry in models.items() if entry.get("isModel") is True],
         "changes": copy.deepcopy(changes),
     }
 

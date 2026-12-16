@@ -1,8 +1,8 @@
 # VEA Lab
 
-[Explore the VEA 3.0 planner](https://vea.manef.dev/#planner) · [Reproduce the checks](evals/v3) · [Product CLI and MCP](https://github.com/rahmanef63/vea/blob/main/docs/planning.md)
+[Use the planner](https://vea.manef.dev/#planner) · [Combine skills](https://vea.manef.dev/#skills) · [Inspect results](https://vea.manef.dev/#results) · [Set up VEA](https://vea.manef.dev/#setup)
 
-The new planner passed 90 repeat comparisons across nine structured cases and blocked four invalid combinations. These are offline checks. The earlier study below measured model behavior separately.
+VEA 3.1 includes 48 workflows and 13 example briefs in English and Indonesian. The public planner takes skill IDs and settings. Memory stays local. The [current checks](evals/v3_1) compare CLI and MCP plans, replay 13 examples ten times each and verify six invalid requests. See the [3.0 checks](evals/v3) for the earlier release.
 
 ## Study 01 · Eight workflows
 
@@ -42,7 +42,7 @@ The [experiment runner](evals/comparative/) uses separate live and offline modes
 
 The [registry](registry/sources.json) tracks 34 memory references and five other projects. [Weekly setup](ops/lab-weekly-setup.md) runs locally and only reports changes. Review licensing, test evidence and scope before adopting any change. No scheduled publication or model calls.
 
-The legacy CLI, bundle fixtures and [v1 documentation](docs/guide.md) are retained for comparison. [site/index.html](site/index.html) is a standalone snapshot of the published experiment. [License](LICENSE) · [Attribution](NOTICE)
+The legacy CLI, bundle fixtures and [v1 documentation](docs/guide.md) are retained for comparison. [site/index.html](site/index.html) is compiled from the site sources and a pinned product checkout. [License](LICENSE) · [Attribution](NOTICE)
 
 ### Historical v1 artifacts
 

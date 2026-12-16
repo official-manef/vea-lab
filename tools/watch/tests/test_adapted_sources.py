@@ -51,7 +51,7 @@ class TestAdaptedSourcesWatchAndReview(unittest.TestCase):
         self.addCleanup(self._tmp.cleanup)
         self.state_dir = Path(self._tmp.name) / "state"
         registry = load_sources(REPO_ROOT)["sources"]
-        self.sources = [s for s in registry if any(f in ADAPTED_FIELDS for f in s["fields"])]
+        self.sources = [s for s in registry if s["id"] in {"superpowers-systematic-debugging-obra","mattpocock-skills-requirements","graphify-codebase-map","caveman-concise-output","impeccable-ui-audit"}]
         self.assertEqual(len(self.sources), 5)
         self.assertEqual({s["fields"][0] for s in self.sources}, set(ADAPTED_FIELDS))
         self.by_url = {_fetch_url(s): s for s in self.sources}
@@ -124,14 +124,14 @@ class TestAdaptedSourcesWatchAndReview(unittest.TestCase):
             as_of_date="2026-12-16",
             synthetic_demo=True,
         )
-        self.assertEqual(report["counts"]["pending"], 5)
+        self.assertEqual(report["counts"]["pending"], sum(len(s["fields"]) for s in self.sources))
         self.assertEqual(report["counts"]["proposals_created"], 0)
         state = load_state(changed_state, field="memory")
         pending_skills = {item["skill"] for item in state["pending_reviews"].values()}
-        self.assertEqual(pending_skills, set(ADAPTED_FIELDS))
+        self.assertEqual(pending_skills, {f for s in self.sources for f in s["fields"]})
         for item in state["pending_reviews"].values():
             source = next(s for s in self.sources if s["id"] == item["source_id"])
-            self.assertEqual(item["skill"], source["fields"][0])
+            self.assertIn(item["skill"], source["fields"])
             self.assertEqual(item["revision"], new_sha)
             self.assertIn(item["skill"], item["dedupe_key"].split("::"))
         self.assertEqual(state["proposals"], {})

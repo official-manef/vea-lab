@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import re
+from itertools import product
 from pathlib import Path
 from typing import Any, Iterator
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -432,7 +433,7 @@ def _apply_decision(
     }
 
 
-def _load_source_skill_map() -> dict[str, str]:
+def _load_source_skill_map() -> dict[str, list[str]]:
     """Map registered source IDs to their target skill ID (non-memory fields stay distinct)."""
     try:
         from tools.common.config import load_sources, repo_root
@@ -440,16 +441,16 @@ def _load_source_skill_map() -> dict[str, str]:
         sources = load_sources(repo_root()).get("sources", [])
     except Exception:
         return {}
-    mapping: dict[str, str] = {}
+    mapping: dict[str, list[str]] = {}
     for source in sources:
         if not isinstance(source, dict):
             continue
         sid = source.get("id")
         fields = source.get("fields")
         if isinstance(sid, str) and sid and isinstance(fields, list) and fields:
-            target = str(fields[0]).strip()
-            if target:
-                mapping[sid] = target
+            targets = list(dict.fromkeys(f.strip() for f in fields if isinstance(f, str) and f.strip()))
+            if targets:
+                mapping[sid] = targets
     return mapping
 
 
@@ -459,7 +460,7 @@ def _ingest_into_state(
     *,
     skill: str,
     techniques_by_source: dict[str, list[str]] | None = None,
-    skills_by_source: dict[str, str] | None = None,
+    skills_by_source: dict[str, str | list[str]] | None = None,
 ) -> dict[str, Any]:
     results = list(watch_results or [])
     source_skill_map = skills_by_source if skills_by_source is not None else _load_source_skill_map()
@@ -498,7 +499,9 @@ def _ingest_into_state(
             )
             continue
 
-        item_skill = source_skill_map.get(source_id, skill)
+        targets = source_skill_map.get(source_id, skill) or skill
+        if isinstance(targets, str):
+            targets = [targets]
         fetch_status = result.get("fetch_status", "ok")
         if fetch_status not in SUCCESS_FETCH_STATUSES:
             # Never advance last_seen or last_reviewed on failed observations.
@@ -546,7 +549,7 @@ def _ingest_into_state(
         elif classification == "cosmetic_only" and not force_review:
             summary["unchanged"] += 1
             # Cosmetic-only changes are auto-ignored without dropping license/history triggers.
-            for technique_id in _extract_technique_ids(result, techniques_by_source):
+            for item_skill, technique_id in product(targets, _extract_technique_ids(result, techniques_by_source)):
                 key = make_dedupe_key(source_id, revision, item_skill, technique_id)
                 if key in state["decisions"] or key in state["pending_reviews"]:
                     continue
@@ -572,7 +575,7 @@ def _ingest_into_state(
                 or source.get("last_seen")
                 or "unknown"
             )
-            for technique_id in _extract_technique_ids(result, techniques_by_source):
+            for item_skill, technique_id in product(targets, _extract_technique_ids(result, techniques_by_source)):
                 key = make_dedupe_key(source_id, pending_revision, item_skill, technique_id)
                 if key in state["decisions"]:
                     continue

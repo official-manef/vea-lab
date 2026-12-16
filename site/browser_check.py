@@ -64,10 +64,22 @@ with sync_playwright() as runner:
         verify()
         click('nav a[href="#results"]')
         page.wait_for_selector('#chart')
+        assert page.locator('#rona').count()==1
+        rows=page.locator('#rona tbody tr:has(td)')
+        assert rows.count()==4
+        for row,expected in zip(rows.all(),[
+            ('32,945','108.28 s'),('30,829','−6.4%','82.67 s','−23.7%'),
+            ('35,179','118.25 s'),('37,816','+7.5%','108.76 s','−8.0%')
+        ]):
+            assert all(value in row.inner_text() for value in expected)
+        click('#rona summary')
+        assert '20,631 + 17,185 = 37,816' in page.inner_text('#rona details')
+        assert not page.locator('#rona a, #rona iframe').count()
+        verify()
         for col in range(4):
             click('[data-m="%d"]'%col)
             assert page.locator('.metricrow').count()==5
-        click('.faq summary')
+        click('.faq:has(table) summary')
         assert page.locator('.faq tbody tr').count()==13
         verify()
         click('nav a[href="#setup"]')

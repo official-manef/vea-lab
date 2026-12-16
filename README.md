@@ -10,6 +10,7 @@ The lab keeps v1 research, ops, tools, legacy router/calibration, benchmarks, th
 - Synthetic v2 comparative experiment: [evals/comparative/](evals/comparative/) — frozen 10-task suite (8 skills + multi + irrelevant); live arms A–D use only the approved DeepSeek 1214 runtime; arm E awaits the parent V2 CLI.
 - [`vea.skill`](vea.skill) is retained only because legacy packaging tests require it; the lab does not publish or rebuild public binaries.
 - `skills/`, `registry/`, `evals/`, `tools/`, `research/`, `ops/` remain available offline for legacy tests and reproducibility.
+- WSL weekly service preservation/repoint checklist: [ops/lab-weekly-setup.md](ops/lab-weekly-setup.md) (single read-only timer, same state directory, no auto-publish, rollback backup).
 
 ## Simple usage
 

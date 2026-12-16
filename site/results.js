@@ -1,4 +1,4 @@
-'use strict'
+'use strict';
 (function(){
   const V = window.VEAR = window.VEAR || {}
   V.views = V.views || {}

@@ -116,7 +116,7 @@
   color:var(--muted);font-size:var(--sm);line-height:1.55;overflow-wrap:anywhere;
 }
 
-.directory{display:grid;gap:26px}
+.directory{display:grid;grid-template-columns:minmax(0,1fr);gap:26px}
 .directory-search{
   display:flex;flex-wrap:wrap;gap:10px 12px;align-items:end;
   padding:14px 0;border-top:2px solid var(--ink);border-bottom:var(--rule);min-width:0;
@@ -146,6 +146,7 @@
 .directory-row .answer-meta{margin-top:2px}
 .directory-row .directory-links{margin-top:4px}
 .directory-row .sub,.directory-row .answer-meta{font-size:var(--sm);color:var(--muted)}
+.directory-row .status-tag{white-space:normal;max-width:100%;text-align:left}
 
 .board{padding-top:4px}
 .board-head{

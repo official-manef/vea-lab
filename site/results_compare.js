@@ -142,10 +142,10 @@
 
   function conditionDisplay(core, study, condition){
     const key = condition === null || condition === undefined ? '' : String(condition);
-    const label = getConditionLabel(core, study, key);
-    if (!key) return label || 'N/A';
-    if (!label || label.toLowerCase() === key.toLowerCase()) return key;
-    return key + ' \u00b7 ' + label;
+    if (!key) return 'N/A';
+    const known = {none: 'No guide', v31: 'Guide 3.1', v32: 'Guide 3.2', plain: 'Plain', guide: 'Guide'};
+    const label = known[key.toLowerCase()] || getConditionLabel(core, study, key);
+    return label || key;
   }
 
   function modelMetaForStudy(core, data, study, metricId){
@@ -291,10 +291,10 @@
       const resultVariant = variantList.length ? variantList[0] : null;
       const baseVal = baseRow ? numOrNull(baseRow.values && baseRow.values[metricId]) : null;
       const resultVal = resultVariant ? variantValue(resultVariant) : null;
-      const baseLabel = getConditionLabel(core, study, 'none');
+      const baseLabel = conditionDisplay(core, study, 'none');
       const resultCondition = resultVariant && resultVariant.condition !== undefined && resultVariant.condition !== null
         ? String(resultVariant.condition) : ('v' + String(version).replace('.', ''));
-      const resultLabel = getConditionLabel(core, study, resultCondition);
+      const resultLabel = conditionDisplay(core, study, resultCondition);
       const baseChecks = baseRow ? baseRow.checksPassed : null;
       const baseChecksTotal = baseRow ? baseRow.checksTotal : null;
       const resultChecks = resultVariant ? resultVariant.checksPassed : null;
@@ -462,7 +462,12 @@
       perTask = buildThreeFilesTaskRows(ctx, core, study, pair, metric);
     }
 
-    const conditionText = conditions.map(c => (c.condition ? c.condition + ' \u00b7 ' : '') + c.label).join('; ');
+    const conditionText = conditions.map(c => {
+      const key = c.condition === null || c.condition === undefined ? '' : String(c.condition);
+      const label = c.label === null || c.label === undefined ? '' : String(c.label);
+      if (key && label && key.toLowerCase() !== label.toLowerCase()) return key + ' \u00b7 ' + label;
+      return label || key;
+    }).join('; ');
     return {
       modelKey: modelKey,
       label: shortLabel,
@@ -990,10 +995,13 @@
       const baseLabel = entry.base ? entry.base.label : 'Base';
       const resultLabel = entry.result ? entry.result.label : 'Result';
       const condHtml = entry.conditions.length
-        ? '<ul class="compare-conditions">' + entry.conditions.map(c =>
-            '<li><span class="mono">' + E(c.condition || 'condition') + '</span> ' + E(c.label || '') + ': <strong>' + E(c.text) + '</strong>' +
-            (c.missingReason ? ' <small class="sub">' + E(c.missingReason) + '</small>' : '') + '</li>'
-          ).join('') + '</ul>'
+        ? '<ul class="compare-conditions">' + entry.conditions.map(c => {
+            const key = c.condition === null || c.condition === undefined ? '' : String(c.condition);
+            const label = c.label === null || c.label === undefined ? '' : String(c.label);
+            const condText = (key && label && key.toLowerCase() !== label.toLowerCase()) ? key + ' \u00b7 ' + label : (label || key || 'condition');
+            return '<li><span class="mono">' + E(condText) + '</span>: <strong>' + E(c.text) + '</strong>' +
+              (c.missingReason ? ' <small class="sub">' + E(c.missingReason) + '</small>' : '') + '</li>';
+          }).join('') + '</ul>'
         : '<p class="sub">No condition rows matched the selected version.</p>';
       let perTaskHtml = '';
       if (entry.perTask && entry.perTask.length) {

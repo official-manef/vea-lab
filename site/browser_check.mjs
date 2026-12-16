@@ -13,7 +13,6 @@ const __filename = fileURLToPath(import.meta.url);
 const SITE_DIR = path.dirname(__filename);
 const ROOT_DIR = path.resolve(SITE_DIR, '..');
 const EVIDENCE_DIR = path.join(ROOT_DIR, 'qa', 'evidence');
-const FALLBACK_NODE_MODULES = '/home/rahman/.cache/baton-pr125-cta/node_modules';
 
 function loadPlaywright() {
   const tried = [];
@@ -26,7 +25,7 @@ function loadPlaywright() {
   for (const value of [process.env.PLAYWRIGHT_NODE_PATH, process.env.NODE_PATH].filter(Boolean)) {
     candidates.push(...value.split(path.delimiter).filter(Boolean));
   }
-  candidates.push(path.join(SITE_DIR, 'node_modules'), path.join(ROOT_DIR, 'node_modules'), FALLBACK_NODE_MODULES);
+  candidates.push(path.join(SITE_DIR, 'node_modules'), path.join(ROOT_DIR, 'node_modules'));
   for (const base of candidates) {
     for (const target of [path.join(base, 'playwright'), path.join(base, 'node_modules', 'playwright'), base]) {
       if (!fs.existsSync(target)) continue;
@@ -844,8 +843,9 @@ async function assertDrawer(page, label) {
       text: ((el.innerText || el.getAttribute('aria-label') || '') + '').trim().replace(/\s+/g, ' ').slice(0, 60),
     };
   });
-  await trigger.click();
-  await page.waitForTimeout(160);
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(180);
   const drawer = await findVisible(page, ['#results-view .filter-drawer', '.filter-drawer', '.drawer-panel', '[role="dialog"]']);
   ok(drawer, `${label}: filter drawer did not open`);
   const lock = await page.evaluate(() => {

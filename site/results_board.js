@@ -286,11 +286,13 @@ V.views = V.views || {};
     }
     html += exportActionsHtml(ctx) + '</div>';
     if (hasDrawer) {
-      html += '<button type="button" class="drawer-backdrop" hidden data-action="close-filters" tabindex="-1" aria-label="Close filters"></button>' +
-        '<aside class="filter-drawer" id="' + sid + '-filter-drawer" aria-label="Filters" tabindex="-1">' +
+      html += '<aside class="filter-drawer" id="' + sid + '-filter-drawer" aria-label="Filters" hidden>' +
+        '<button type="button" class="drawer-backdrop" data-action="close-filters" tabindex="-1" aria-label="Close filters"></button>' +
+        '<div class="drawer-panel" tabindex="-1">' +
           '<div class="drawer-head"><h3>Filters</h3><button type="button" class="outline" data-action="close-filters">Close</button></div>' +
           options.drawerFieldsHtml +
-        '</aside>';
+        '</div>' +
+      '</aside>';
     }
     return html;
   }
@@ -323,7 +325,7 @@ V.views = V.views || {};
   }
 
   function tableWrapHtml(ctx, label, innerHtml, sticky){
-    return '<div class="table-wrap' + (sticky ? ' sticky-table' : '') + '" role="region" aria-label="' + esc(ctx, label) + '" tabindex="0">' + innerHtml + '</div>';
+    return '<div class="table-wrap" role="region" aria-label="' + esc(ctx, label) + '" tabindex="0">' + innerHtml + '</div>';
   }
 
   function visualCompareHtml(ctx, study){
@@ -508,7 +510,7 @@ V.views = V.views || {};
           '<td>' + deltaSpan(ctx, timeDelta, timeDeltaVal, getMetric(ctx, s, 'time')) + '</td>' +
         '</tr>';
       }).join('');
-      const table = '<table class="data">' +
+      const table = '<table class="data sticky-table">' +
         '<caption>RONA rows by model and arm. Plain and guide rows; change columns compare guide with plain for the same model and are calculated before rounding.</caption>' +
         '<thead><tr>' +
           sortHeaderHtml(ctx, 'model', 'Model', sort, dir) +
@@ -523,41 +525,46 @@ V.views = V.views || {};
       '</table>';
       const tableBlock = '<div class="board-table">' + tableWrapHtml(ctx, 'RONA measurements by model and arm', table, true) + '</div>';
 
-      const chartPairs = pairsForMetric;
-      let chartHtml;
-      if (!chartPairs.length) {
-        chartHtml = '<p class="sub">No paired plain/guide rows are available for the selected filters.</p>';
-      } else {
-        let max = 0;
-        chartPairs.forEach(function(p){
-          const b = num(p.base);
-          const g = num(p.guided);
-          if (b !== null && b > max) max = b;
-          if (g !== null && g > max) max = g;
+      let max = 0;
+      result.rows.forEach(function(row){
+        const v = num(row.values ? row.values[metricId] : null);
+        if (v !== null && v > max) max = v;
+      });
+      const groupsInOrder = [];
+      const groupsByModel = {};
+      result.rows.forEach(function(row){
+        const key = String(row.modelKey);
+        if (!groupsByModel[key]) {
+          groupsByModel[key] = {key: key, label: row.label || row.modelLabel || key, rows: []};
+          groupsInOrder.push(groupsByModel[key]);
+        }
+        groupsByModel[key].rows.push(row);
+      });
+      const groupsHtml = groupsInOrder.map(function(group){
+        const pair = metricMap[group.key] || null;
+        const delta = pair ? deltaText(ctx, pair, metricObj, {}) : 'N/A';
+        const tipId = safeId(s.id + '-tip-' + metricId + '-' + group.key);
+        const tipParts = group.rows.map(function(row){
+          return conditionLabel(ctx, s, row.condition) + ' ' + formatMetricValue(ctx, metricObj, row.values ? row.values[metricId] : null);
         });
-        const groupsHtml = chartPairs.map(function(p){
-          const modelKey = String(p.modelKey);
-          const base = num(p.base);
-          const guided = num(p.guided);
-          const delta = deltaText(ctx, p, metricObj, {});
-          const tipId = safeId(s.id + '-tip-' + metricId + '-' + modelKey);
-          const plainFmt = formatMetricValue(ctx, metricObj, base);
-          const guideFmt = formatMetricValue(ctx, metricObj, guided);
-          const tipText = modelKey + ' — ' + (metricObj.label || metricId) + ': Plain ' + plainFmt + ', Guide ' + guideFmt + '; change ' + delta + '. Calculated before rounding from unrounded values.';
-          return '<div class="bar-group">' +
-            '<div class="bar-group-head"><h3 class="bar-group-title">' + esc(ctx, p.label || modelKey) + '</h3>' +
-              deltaSpan(ctx, delta, p.delta, metricObj) + '</div>' +
-            barRowHtml(ctx, 'Plain', base, max, plainFmt, 'bar-plain') +
-            barRowHtml(ctx, 'Guide', guided, max, guideFmt, 'bar-guide') +
-            tooltipPairHtml(ctx, tipId, 'Show calculation for ' + (p.label || modelKey), tipText) +
-          '</div>';
+        const tipText = group.label + ' — ' + (metricObj.label || metricId) + ': ' + tipParts.join(', ') +
+          (pair ? '; guide vs plain change ' + delta : '') + '. Calculated before rounding from unrounded values.';
+        const bars = group.rows.map(function(row){
+          const val = num(row.values ? row.values[metricId] : null);
+          const cond = conditionLabel(ctx, s, row.condition);
+          return barRowHtml(ctx, cond, val, max, formatMetricValue(ctx, metricObj, val), row.condition === 'guide' ? 'bar-guide' : 'bar-plain');
         }).join('');
-        chartHtml = '<div class="legend"><span class="legend-item">Plain arm (lighter bar)</span><span class="legend-item">Guide arm (accent bar)</span><span class="legend-item">Text labels also identify each arm</span></div>' +
-          '<div class="bar-rows">' + groupsHtml + '</div>';
-      }
+        return '<div class="bar-group">' +
+          '<div class="bar-group-head"><h3 class="bar-group-title">' + esc(ctx, group.label) + '</h3>' +
+            (pair ? deltaSpan(ctx, delta, pair.delta, metricObj) : '') + '</div>' +
+          bars +
+          tooltipPairHtml(ctx, tipId, 'Show calculation for ' + group.label, tipText) +
+        '</div>';
+      }).join('');
       const chartBlock = '<div class="board-chart" aria-labelledby="' + safeId(s.id) + '-chart-title">' +
-        '<h3 id="' + safeId(s.id) + '-chart-title">Paired bars: ' + esc(ctx, metricObj.label || metricId) + (metricObj.unit ? ' (' + esc(ctx, metricObj.unit) + ')' : '') + '</h3>' +
-        chartHtml +
+        '<h3 id="' + safeId(s.id) + '-chart-title">Bars by arm: ' + esc(ctx, metricObj.label || metricId) + (metricObj.unit ? ' (' + esc(ctx, metricObj.unit) + ')' : '') + '</h3>' +
+        '<div class="legend"><span class="legend-item">Plain arm</span><span class="legend-item">Guide arm</span><span class="legend-item">Text labels identify each arm and value</span></div>' +
+        '<div class="bar-rows">' + groupsHtml + '</div>' +
       '</div>';
       content = '<div class="board-grid">' + tableBlock + chartBlock + '</div>';
 
@@ -610,12 +617,19 @@ V.views = V.views || {};
     ];
 
     const controls = controlsHtml(ctx, s, primaryHtml, {filterCount: filterCount, drawerFieldsHtml: drawerFields});
+    const compareModels = modelOptions.slice(1).map(function(o){ return o.value; }).join(',');
+    const compareParams = {study: 'rona'};
+    if (compareModels) compareParams.models = compareModels;
+    const compareHash = (ctx.io && typeof ctx.io.buildHash === 'function')
+      ? ctx.io.buildHash({name: 'compare', id: null, params: compareParams})
+      : '#results/compare?models=' + encodeURIComponent(compareModels) + '&study=rona';
+    const compareLink = '<div class="buttons board-links"><a class="solid" href="' + esc(ctx, compareHash) + '" data-focus-key="compare-rona">Compare RONA models →</a></div>';
     const html = assembleBoard(ctx, s, {
       sectionId: 'rona',
       controls: controls,
       status: statusHtml(ctx, statusText) + (unknownMetric ? '<div class="notice notice-warn" role="status">Unknown metric in the URL; showing the default metric.</div>' : ''),
       filterBar: filterBarHtml(ctx, activeFilters),
-      content: content
+      content: compareLink + content
     });
 
     return {
@@ -705,7 +719,7 @@ V.views = V.views || {};
       const taskHeaders = tasks.map(function(task){
         return '<th scope="col">' + esc(ctx, (task.label || task.id) + ' (' + task.id + ')') + '</th>';
       }).join('');
-      const table = '<table class="data matrix-table">' +
+      const table = '<table class="data matrix-table sticky-table">' +
         '<caption>Three files matrix by model and condition: per-artifact checks out of 5 with check bits, total out of 15, and change vs plain in checks and percentage points (denominator 15).</caption>' +
         '<thead><tr><th scope="col">Model</th><th scope="col">Condition</th>' + taskHeaders + '<th scope="col">Total</th><th scope="col">Change vs plain</th></tr></thead>' +
         '<tbody>' + rowsHtml + '</tbody>' +
@@ -963,7 +977,7 @@ V.views = V.views || {};
           '<td>' + esc(ctx, missesText) + '</td>' +
         '</tr>';
       }).join('');
-      const table = '<table class="data">' +
+      const table = '<table class="data sticky-table">' +
         '<caption>Primary guide checks: 48 multiple-choice items per model × version (unit 48; one primary run per condition). Change vs no guide is stated in points and percentage points.</caption>' +
         '<thead><tr><th scope="col">Model</th><th scope="col">Version</th><th scope="col">Points /48</th><th scope="col">Change vs no guide</th><th scope="col">Invalid</th><th scope="col">Misses</th></tr></thead>' +
         '<tbody>' + rowsHtml + '</tbody>' +
@@ -1094,7 +1108,7 @@ V.views = V.views || {};
         '<td>' + sourceLink(ctx, href, 'Open ' + (label || recipeId)) + '</td>' +
       '</tr>';
     }).join('');
-    const table = '<table class="data">' +
+    const table = '<table class="data sticky-table">' +
       '<caption>13 planner example recipes with deterministic plan_id, stages, skills and estimated tokens. Plan IDs depend on VEA ' + esc(ctx, version) + ' and graph digest ' + esc(ctx, graph) + '.</caption>' +
       '<thead><tr><th scope="col">Recipe</th><th scope="col">Stages</th><th scope="col">Skills</th><th scope="col">Estimated tokens</th><th scope="col">plan_id</th><th scope="col">Planner link</th></tr></thead>' +
       '<tbody>' + rowsHtml + '</tbody>' +
@@ -1229,7 +1243,7 @@ V.views = V.views || {};
         '<td>' + esc(ctx, (totals[t].bytes === null ? 'N/A' : ctx.fmtNum(totals[t].bytes, 0) + ' bytes')) + '</td>' +
       '</tr>';
     }).join('');
-    const totalsTable = '<table class="data">' +
+    const totalsTable = '<table class="data sticky-table">' +
       '<caption>All 13 recipes — transport replay totals. Kept separate from any single-recipe subset such as website.</caption>' +
       '<thead><tr><th scope="col">Transport</th><th scope="col">Calls (calls)</th><th scope="col">Serialized bytes (bytes)</th></tr></thead>' +
       '<tbody>' + totalsRows + '</tbody>' +
@@ -1286,7 +1300,7 @@ V.views = V.views || {};
       }).join('');
       return '<tr data-recipe-id="' + esc(ctx, rid) + '"><th scope="row">' + esc(ctx, task.label || rid) + '</th>' + cells + '</tr>';
     }).join('');
-    const matrixTable = '<table class="data matrix-table">' +
+    const matrixTable = '<table class="data matrix-table sticky-table">' +
       '<caption>Per-recipe calls and bytes by transport' + (recipe ? ' (filtered to ' + esc(ctx, recipe) + ')' : ' (all 13 recipes)') + '. Each cell is calls / bytes; units are printed in every cell.</caption>' +
       '<thead><tr><th scope="col">Recipe</th><th scope="col">' + esc(ctx, transportLabels.classic) + '</th><th scope="col">' + esc(ctx, transportLabels.single) + '</th><th scope="col">' + esc(ctx, transportLabels.window2400) + '</th></tr></thead>' +
       '<tbody>' + matrixRows + '</tbody>' +
@@ -1298,7 +1312,7 @@ V.views = V.views || {};
     const content = '<div class="board-summary-facts">' +
         '<p><strong>All-13 totals:</strong> ' + esc(ctx, totalsText) + '.</p>' +
         (recipe ? '<p class="sub">Recipe filter active: ' + esc(ctx, recipe) + ' (shown separately below; all-13 totals above remain unchanged).</p>' : '<p class="sub">No recipe filter active: showing all 13 recipes. Choose a recipe to inspect its subset separately.</p>') +
-        '<p class="notice">Transport replay only — no provider token, latency, speed or cost savings are inferred or claimed. Savings apply only to full replay runs.</p>' +
+        '<p class="notice">Transport replay only — no provider token, latency, speed or cost savings are inferred or claimed.</p>' +
         (identicalNote ? '<p class="notice">Identical instructions: ' + esc(ctx, identicalNote) + '</p>' : '<p class="notice">All transports delivered identical instructions, plan IDs, ordered stages and exact guide text.</p>') +
       '</div>' +
       subsetHtml +
@@ -1349,7 +1363,7 @@ V.views = V.views || {};
           selectHtml(ctx, s, 'metric', 'Chart metric', metricOptions, metricId),
           {filterCount: recipe ? 1 : 0}),
         status: statusHtml(ctx, statusText),
-        filterBar: recipe ? filterBarHtml(ctx, [{key: 'recipe', value: recipe, label: 'Recipe: ' + ((recipes.find(function(t){ return String(t.id) === recipe; }) || {}).label || recipe)}]) : '',
+        filterBar: filterBarHtml(ctx, recipe ? [{key: 'recipe', value: recipe, label: 'Recipe: ' + ((recipes.find(function(t){ return String(t.id) === recipe; }) || {}).label || recipe)}] : []),
         content: content
       }),
       params: paramsOut,
@@ -1404,7 +1418,7 @@ V.views = V.views || {};
         '<td>' + esc(ctx, fmtRoutingValue('totalTokens', row.values ? row.values.totalTokens : null)) + '</td>' +
       '</tr>';
     }).join('');
-    const table = '<table class="data matrix-table">' +
+    const table = '<table class="data matrix-table sticky-table">' +
       '<caption>Old Study 01 — 10 synthetic tasks, one model (DeepSeek V4.1 Flash 1214), one run per task-arm. Published arm aggregates; exact routing matches are N/A (not zero) for fixed methods with no routing selection.</caption>' +
       '<thead><tr>' +
         sortHeaderHtml(ctx, 'model', 'Approach', sort, dir) +
@@ -1488,7 +1502,7 @@ V.views = V.views || {};
           (sort ? '<div class="control-field"><span class="sub">Sorted by ' + esc(ctx, sort) + ' (' + esc(ctx, dir) + ')</span></div>' : ''),
           {filterCount: 0}),
         status: statusHtml(ctx, statusText) + (unknownMetric ? '<div class="notice notice-warn" role="status">Unknown metric in the URL; showing the default metric.</div>' : ''),
-        filterBar: '',
+        filterBar: filterBarHtml(ctx, []),
         content: content
       }),
       params: paramsOut,
@@ -1593,21 +1607,27 @@ V.views = V.views || {};
     const backdrop = root.querySelector('.drawer-backdrop');
     if (!drawer || !toggle) { activeCleanup = null; return null; }
     const boardEl = root.querySelector('.board');
+    const panel = drawer.querySelector('.drawer-panel') || drawer;
     let savedOverflow = '';
     let lastFocus = null;
 
-    function isOpen(){ return drawer.classList.contains('drawer-open'); }
+    function isOpen(){ return !drawer.hasAttribute || !drawer.hasAttribute('hidden'); }
+    function isDrawerOpen(){
+      if (drawer.hidden === true) return false;
+      if (drawer.getAttribute && drawer.getAttribute('data-drawer-open') === 'true') return true;
+      return drawer.classList && drawer.classList.contains('drawer-open');
+    }
 
     function onDocKeydown(e){
       if (typeof document !== 'undefined' && !document.contains(root)) { rawClose(false); return; }
-      if (!isOpen()) return;
+      if (!isDrawerOpen()) return;
       if (e.key === 'Escape' || e.key === 'Esc') {
         e.preventDefault();
         rawClose(true);
         return;
       }
       if (e.key === 'Tab') {
-        const nodes = drawer.querySelectorAll('a[href], button:not([disabled]), select:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
+        const nodes = panel.querySelectorAll('a[href], button:not([disabled]):not([tabindex="-1"]), select:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
         const focusables = [];
         for (let i = 0; i < nodes.length; i++) {
           if (nodes[i].getClientRects && nodes[i].getClientRects().length > 0) focusables.push(nodes[i]);
@@ -1617,40 +1637,51 @@ V.views = V.views || {};
         const last = focusables[focusables.length - 1];
         const activeEl = document.activeElement;
         if (e.shiftKey) {
-          if (activeEl === first || !drawer.contains(activeEl)) { e.preventDefault(); last.focus(); }
+          if (activeEl === first || !panel.contains(activeEl)) { e.preventDefault(); last.focus(); }
         } else {
-          if (activeEl === last || !drawer.contains(activeEl)) { e.preventDefault(); first.focus(); }
+          if (activeEl === last || !panel.contains(activeEl)) { e.preventDefault(); first.focus(); }
         }
       }
     }
 
     function onHashChange(){
-      if (isOpen()) rawClose(false);
+      if (isDrawerOpen()) rawClose(false);
     }
 
     function open(){
-      if (isOpen()) return;
+      if (isDrawerOpen()) return;
       lastFocus = document.activeElement;
+      if (drawer.hidden !== undefined) drawer.hidden = false;
+      if (drawer.removeAttribute) drawer.removeAttribute('hidden');
       drawer.classList.add('drawer-open');
+      if (drawer.setAttribute) drawer.setAttribute('data-drawer-open', 'true');
       if (boardEl) boardEl.classList.add('drawer-open');
-      if (backdrop) backdrop.hidden = false;
+      if (backdrop && backdrop.hidden !== undefined) backdrop.hidden = false;
       toggle.setAttribute('aria-expanded', 'true');
-      drawer.setAttribute('aria-modal', 'true');
+      if (drawer.setAttribute) drawer.setAttribute('aria-modal', 'true');
+      if (document.documentElement && document.documentElement.classList) document.documentElement.classList.add('drawer-open');
+      if (document.body && document.body.classList) document.body.classList.add('drawer-open');
       savedOverflow = document.body ? document.body.style.overflow : '';
       if (document.body) document.body.style.overflow = 'hidden';
-      const first = drawer.querySelector('select, button, input, a[href], [tabindex]:not([tabindex="-1"])');
+      const first = panel.querySelector('select, input, a[href], button:not([tabindex="-1"])');
       if (first) { try { first.focus(); } catch (e) {} }
+      else if (panel && typeof panel.focus === 'function') { try { panel.focus(); } catch (e) {} }
       document.addEventListener('keydown', onDocKeydown, true);
       window.addEventListener('hashchange', onHashChange);
     }
 
     function rawClose(returnFocus){
-      if (!isOpen()) return;
+      if (!isDrawerOpen()) return;
       drawer.classList.remove('drawer-open');
+      if (drawer.setAttribute) drawer.setAttribute('data-drawer-open', 'false');
+      if (drawer.hidden !== undefined) drawer.hidden = true;
+      if (drawer.setAttribute) drawer.setAttribute('hidden', '');
       if (boardEl) boardEl.classList.remove('drawer-open');
-      if (backdrop) backdrop.hidden = true;
+      if (backdrop && backdrop.hidden !== undefined) backdrop.hidden = true;
       toggle.setAttribute('aria-expanded', 'false');
-      drawer.removeAttribute('aria-modal');
+      if (drawer.removeAttribute) drawer.removeAttribute('aria-modal');
+      if (document.documentElement && document.documentElement.classList) document.documentElement.classList.remove('drawer-open');
+      if (document.body && document.body.classList) document.body.classList.remove('drawer-open');
       if (document.body) document.body.style.overflow = savedOverflow;
       document.removeEventListener('keydown', onDocKeydown, true);
       window.removeEventListener('hashchange', onHashChange);
@@ -1672,6 +1703,7 @@ V.views = V.views || {};
     let currentRoute = {name: 'board', id: String(study.id), params: state.params || {}};
 
     root.onclick = function(e){
+      if (e.target && e.target.closest && e.target.closest('.tooltip-panel')) return;
       const target = e.target && e.target.closest ? e.target.closest('[data-action],[data-export],[data-sort],[data-tooltip]') : null;
       if (!target || !root.contains(target)) {
         closeTooltips(root, null);
@@ -1773,10 +1805,12 @@ V.views = V.views || {};
 
     root.onkeydown = function(e){
       if (e.key === 'Escape' || e.key === 'Esc') {
-        const panels = root.querySelectorAll('.tooltip-panel:not([hidden])');
-        if (panels.length) {
-          const openIds = [];
-          for (let i = 0; i < panels.length; i++) openIds.push(panels[i].id);
+        const panels = root.querySelectorAll('.tooltip-panel');
+        const openIds = [];
+        for (let i = 0; i < panels.length; i++) {
+          if (!panels[i].hidden) openIds.push(panels[i].id);
+        }
+        if (openIds.length) {
           closeTooltips(root, null);
           const buttons = root.querySelectorAll('.tooltip-btn');
           for (let i = 0; i < buttons.length; i++) {

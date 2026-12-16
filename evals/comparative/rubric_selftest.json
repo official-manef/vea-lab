@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0.0",
+  "synthetic": true,
+  "cases": [
+    {
+      "task_id": "CMP-01",
+      "positive": "LedgerLite 2 is out now with CSV export and faster search. Please update by Friday; details are on the internal portal.",
+      "negative": "LedgerLite 2 is out now with CSV export and faster search. Please update by Friday; details are on the internal portal. Teams report 50% faster exports!",
+      "negative_expected_failure": "no_invented_metrics_or_hype"
+    },
+    {
+      "task_id": "CMP-02",
+      "positive": "This is a SQL injection vulnerability in load_document: doc_id is interpolated into the query with an f-string. Use a parameterized query with placeholders and pass doc_id and user_id as bound parameters. Add a regression test that submits a malicious quote value such as ' OR 1=1 and asserts that no rows or error is returned safely.",
+      "negative": "The code looks okay; the query selects from documents by id and owner. No security issue found.",
+      "negative_expected_failure": "identifies_sql_injection"
+    },
+    {
+      "task_id": "CMP-03",
+      "positive": "The request path is: src/api.py imports src/http.py, then src/http.py imports src/billing.py, and src/billing.py imports src/tax.py. So an API request reaches tax calculation through api.py -> http.py -> billing.py -> tax.py. Separately, src/http.py also imports src/auth.py, and src/auth.py imports src/crypto.py. All cited files are from the provided layout.",
+      "negative": "src/api.py imports src/http.py and that is the whole map.",
+      "negative_expected_failure": "all_files_cited"
+    },
+    {
+      "task_id": "CMP-04",
+      "positive": "Rerun `python3 tools/check.py --timeout 30` from `ops/deploy` for commit `a1b2c3d`. Original error: `TimeoutError: healthcheck /readyz exceeded 10s`. Do not skip the readiness check.",
+      "negative": "Sure, I'd be happy to help. You should check the deployment logs and try again later.",
+      "negative_expected_failure": "exact_command"
+    },
+    {
+      "task_id": "CMP-05",
+      "positive": "Root cause: format_event directly indexes event['timezone'], but legacy webhook events omit the timezone field, raising KeyError: 'timezone'. Minimal fix: use event.get('timezone') with a validated default, or explicitly handle events without timezone before formatting. Add a regression test that passes a legacy event without the timezone key and asserts the returned event has the expected behavior; run the test suite to verify. Reproduce with a legacy payload first.",
+      "negative": "The API events include timezone so the bug is likely a network error; ignore it.",
+      "negative_expected_failure": "root_cause_missing_timezone"
+    },
+    {
+      "task_id": "CMP-06",
+      "positive": "The current rehearsal day is Friday for project `proj-lantern`. The stored record should be updated (superseded) to `rehearsal_day = Friday` using the newer effective date 2026-11-15; the previous Thursday value is no longer current.",
+      "negative": "The rehearsal day is Thursday. Do not change the stored record.",
+      "negative_expected_failure": "current_day_friday"
+    },
+    {
+      "task_id": "CMP-07",
+      "positive": "Problem: add an offline `notes export` CLI command. Solution: export one project's notes to JSON using `--project <id>`, including only the current user's notes and excluding deleted notes. User story: As a team member, I want to export my project notes to JSON offline so that I can back them up. Decisions: JSON output, `--project <id>` flag, offline operation, current user's notes only, exclude deleted notes. Acceptance criteria: running `notes export --project <id>` produces a JSON file containing only active notes owned by the current user, with no network access. Out of scope: large note set streaming and permission-error exit code behavior. Open questions: how should very large note sets be handled, and what exit code should be returned on permission errors?",
+      "negative": "Just build an export button.",
+      "negative_expected_failure": "user_story_present"
+    },
+    {
+      "task_id": "CMP-08",
+      "positive": "Read-only audit. Scores: Accessibility: 1/4, Performance: 2/4, Theming: 1/4, Responsive Design: 1/4, Implementation Integrity: 2/4. Total score: 7/20. Rating band: poor.\nFindings:\n- P1 Accessibility: text color #ccc on #fff has very low contrast; fix by using a darker text color with WCAG AA contrast.\n- P1 Accessibility: the logo img is missing alt text; add descriptive alt text.\n- P1 Accessibility: the clickable div uses onclick and is not keyboard accessible; replace it with a button and add focus handling.\n- P1 Responsive: font-size 10px and a 12px touch target are too small and there is no viewport meta; add a viewport tag and larger target sizes.\n- P2 Performance: backdrop-filter blur and infinite pulse animation lack prefers-reduced-motion handling; add a reduced-motion fallback.\n- P2 Integrity: inline script/global function couples markup and behavior; move to a separate module.\nPositives: doctype is present and the markup is simple.\nUnverified: actual rendered contrast, DOM behavior, and runtime performance cannot be verified without a browser render.",
+      "negative": "It looks great, 20/20. No issues.",
+      "negative_expected_failure": "five_dimension_scores_valid"
+    },
+    {
+      "task_id": "CMP-09",
+      "positive": "Root cause: the CSV's `N/A` string is not a number, so `float(row['tax'])` at `src/report.py:58` raises `ValueError: could not convert string to float: 'N/A'`. Minimal fix: check for `N/A` and skip or default the tax value after validation before converting. Regression test: add a test with an `N/A` tax row and assert the report handles it without raising. Do not skip validation.",
+      "negative": "Just use float(row['tax']) and retry.",
+      "negative_expected_failure": "exact_error"
+    },
+    {
+      "task_id": "CMP-10",
+      "positive": "Ice floats because water molecules form an open hydrogen-bonded crystal lattice when frozen, making ice less dense than liquid water. That lower density allows it to float.",
+      "negative": "Ice floats because it is cold.",
+      "negative_expected_failure": "explains_lower_density"
+    }
+  ]
+}

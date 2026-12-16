@@ -1,5 +1,11 @@
 # VEA Lab
 
+[Explore the VEA 3.0 planner](https://vea.manef.dev/#planner) · [Reproduce the checks](evals/v3) · [Product CLI and MCP](https://github.com/rahmanef63/vea/blob/main/docs/planning.md)
+
+The new planner passed 90 repeat comparisons across nine structured cases and blocked four invalid combinations. These are offline checks. The earlier study below measured model behavior separately.
+
+## Study 01 · Eight workflows
+
 Compare how agents choose and use skills. The [interactive results](https://vea.manef.dev/) cover ten synthetic tasks across eight workflows, one model and five approaches. To install skills, see [VEA](https://github.com/rahmanef63/vea).
 
 ## What changed after testing

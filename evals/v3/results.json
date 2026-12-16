@@ -1,0 +1,97 @@
+{
+  "version": "3.0.0",
+  "graph": "c790be466e2fd9aa3583c89e212375cef655ae781b5f6e721b6f3699b35ab458",
+  "all_public_bytes": 39520,
+  "repeat_checks": 90,
+  "blocked": 4,
+  "cases": [
+    {
+      "recipe": "website",
+      "options": {},
+      "skills": 11,
+      "stages": 8,
+      "bytes": 15901,
+      "plan_id": "0dce4787479eb6aad61aea1c6cfe3d42bc32f7b24193a4b4d77a3c0239062935"
+    },
+    {
+      "recipe": "video",
+      "options": {
+        "renderer": "code"
+      },
+      "skills": 16,
+      "stages": 14,
+      "bytes": 15312,
+      "plan_id": "d555c463cd440e663e66cead56ffa6ddf92bc95f1c122dacbf55b1c7883071a1"
+    },
+    {
+      "recipe": "video",
+      "options": {
+        "renderer": "generate"
+      },
+      "skills": 15,
+      "stages": 13,
+      "bytes": 14471,
+      "plan_id": "152b60ecd0a9d800f2ece11a6f55439d96ebb5645ab3719126c580d2e853020c"
+    },
+    {
+      "recipe": "video",
+      "options": {
+        "exclude": [
+          "video-voice",
+          "audio-sfx"
+        ]
+      },
+      "skills": 14,
+      "stages": 14,
+      "bytes": 13878,
+      "plan_id": "10d12f0b28657847339dd81784f70370bcced18e8ceb8cf102e9c964168f422f"
+    },
+    {
+      "recipe": "shorts",
+      "options": {},
+      "skills": 5,
+      "stages": 5,
+      "bytes": 3958,
+      "plan_id": "98d667be7fd3c508c4762004b38df40fe351054eae738b3c9259a031c91b32a0"
+    },
+    {
+      "recipe": "copy",
+      "options": {},
+      "skills": 4,
+      "stages": 4,
+      "bytes": 3546,
+      "plan_id": "820482619f4594109fa0d4ea9345ac9c4834e0706310b0621e667050e82f01db"
+    },
+    {
+      "recipe": "review",
+      "options": {},
+      "skills": 1,
+      "stages": 1,
+      "bytes": 2506,
+      "plan_id": "0be5b3303c92a147e34a1359371d7586335411bfca936741c85af2643893e19c"
+    },
+    {
+      "recipe": "website",
+      "options": {
+        "budget": 4150
+      },
+      "skills": 7,
+      "stages": 5,
+      "bytes": 12431,
+      "plan_id": "492d3c9d9744f2515ab1497b2580b48dc878ec9753e84feeb77423bb70f55662"
+    },
+    {
+      "recipe": "custom",
+      "options": {
+        "skills": [
+          "vea-code-seo",
+          "vea-code-ui"
+        ]
+      },
+      "skills": 2,
+      "stages": 1,
+      "bytes": 1747,
+      "plan_id": "cea6ce5fa8869167203e64549cf42397e4c802d7f953b0b32dce9d4175f8d56d"
+    }
+  ]
+}

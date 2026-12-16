@@ -37,3 +37,7 @@ The [experiment runner](evals/comparative/) uses separate live and offline modes
 The [registry](registry/sources.json) tracks 34 memory references and five other projects. [Weekly setup](ops/lab-weekly-setup.md) runs locally and only reports changes. Review licensing, test evidence and scope before adopting any change. No scheduled publication or model calls.
 
 The legacy CLI, bundle fixtures and [v1 documentation](docs/guide.md) are retained for comparison. [site/index.html](site/index.html) is a standalone snapshot of the published experiment. [License](LICENSE) · [Attribution](NOTICE)
+
+### Historical v1 artifacts
+
+[Resource list](docs/resources.md) · [Changelog](CHANGELOG.md) · [Legacy test bundle](vea.skill). For new installs use [the current product](https://github.com/rahmanef63/vea).

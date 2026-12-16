@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "vea-v2-synthetic-comparative-2026-12-16",
+  "frozen_before_inference": true,
+  "model": "ollama-cloud/deepseek-v4.1-flash:1214",
+  "files": {
+    "evals/comparative/frozen_tasks.json": "864c9453e5249ae0df7eb72ca6c3c2fa16b00e160a826cef1f395d07ebfacd7a",
+    "evals/comparative/frozen_prompts.json": "2ad0a9ce1351bb9e2637c77f2abb52a3d641dac5c9919223ea1698fd9460d670",
+    "evals/comparative/rubric.py": "cb42f243b539c702c6febd2c7eb242cafb6b8739923380bd62aa6e60c84f2c8a",
+    "evals/comparative/rubric_selftest.json": "8256da3603d25c5e056cfc4f02c591568fb8235d70723439df6b15d184337525",
+    "registry/router.json": "a5deea5968c3c0613874e915f788a0c6c31fe6b1dbf6ee86adfdd2783b5a439a",
+    "skills/clear-writing/SKILL.md": "d79813c477c1d95a5416a481f430816702177d192af8efb9661cac0b8306e8b2",
+    "skills/code-review/SKILL.md": "2f95ebb5f68c81d17d8087b52102af9c6a2b4409299c8a90ae320832f7c7abf9",
+    "skills/codebase-map/SKILL.md": "3069c2def2beb132d7b9c3452f22d0e4b129a0da496922a05e5ac55214aa135b",
+    "skills/concise-output/SKILL.md": "6b8cb303df1e7938c50dcbf27abc01b5263600e41ea8c65516257b0a05c9dd38",
+    "skills/debugging/SKILL.md": "2714160c1c56a4ca0b3714c5a6efb1800fbd3490305d5886e6a68c8a4c6c0441",
+    "skills/memory/SKILL.md": "6064bf258f57a7914af73bc88f08dcc31d2f548bc8b89303e054d93c80d4aafd",
+    "skills/requirements/SKILL.md": "177dc06c090dd115cfb0f9d8dbf263297c86e80f4708acfa69df526518ef5656",
+    "skills/ui-audit/SKILL.md": "035a4689df3cb2559be9298fa7353f43b786a578b7fcc86e9198d8e08b9dbfce"
+  },
+  "combined_sha256": "0b05950f56f57a4b762465449caaf8c4ea02f6a52fef023978b8e208666edb21"
+}

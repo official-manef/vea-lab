@@ -1,0 +1,15 @@
+{
+  "rate": 218,
+  "train": 36,
+  "test": 12,
+  "previous": {
+    "mae": 241.41666666666666,
+    "under": 0,
+    "worst": 492
+  },
+  "candidate": {
+    "mae": 42.25,
+    "under": 0,
+    "worst": 63
+  }
+}

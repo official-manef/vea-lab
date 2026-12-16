@@ -20,7 +20,7 @@ with HTTPServer(('127.0.0.1',0),handler) as server:
     thread=threading.Thread(target=server.serve_forever,daemon=True)
     thread.start()
     base={'jsonrpc':'2.0','id':1}
-    assert request(dict(base,method='initialize'))['result']['serverInfo']['version']=='3.1.0'
+    assert request(dict(base,method='initialize'))['result']['serverInfo']['version']=='3.2.0'
     request(dict(jsonrpc='2.0',method='notifications/initialized'),202)
     assert len(request(dict(base,method='tools/list'))['result']['tools'])==5
     request(dict(base,method='ping'),403,Origin='https://example.invalid')
@@ -32,3 +32,12 @@ with HTTPServer(('127.0.0.1',0),handler) as server:
         assert result['isError']==fail
     server.shutdown()
     print('HTTP checks passed')
+
+from api.compact import handler as compact
+with HTTPServer(('127.0.0.1',0),compact) as server:
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    assert [x['name'] for x in request(dict(base,method='tools/list'))['result']['tools']]==['search','execute']
+    for args,fail in [({'recipe':'video'},False),({'skills':['memory']},True),({'code':'no'},True)]:
+        assert request(dict(base,method='tools/call',params={'name':'execute','arguments':args}))['result']['isError']==fail
+    server.shutdown()
+    print('Compact HTTP checks passed')

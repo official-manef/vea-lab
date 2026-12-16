@@ -1,0 +1,92 @@
+{
+  "1017/none": [
+    "CCCCCC",
+    "CCABCC",
+    "BCABCA",
+    "ABAACB",
+    "BABACC",
+    "CAABBC",
+    "CCABAB",
+    "BABBCB"
+  ],
+  "1214/none": [
+    "CCBCCC",
+    "CCABCC",
+    "BCABCA",
+    "ACBACB",
+    "BABACC",
+    "CAABBC",
+    "CCABAB",
+    "BABBCB"
+  ],
+  "1017/v31": [
+    "CCBCCC",
+    "CCABBC",
+    "BCABCA",
+    "ACBACB",
+    "BABACC",
+    "CAABBC",
+    "CCABAB",
+    "BABBCB"
+  ],
+  "1214/v31": [
+    "CCBCCC",
+    "CCABBC",
+    "BCABCA",
+    "ACBACB",
+    "BABACC",
+    "CAABBC",
+    "CCABAB",
+    "BABBCB"
+  ],
+  "gemini-4-neon-high/none": [
+    "CCBCCC",
+    "CCABBC",
+    "BCABCA",
+    "ACBACB",
+    "BABACC",
+    "CAABBC",
+    "CCABAB",
+    "BABBCB"
+  ],
+  "gemini-4-neon-high/v31": [
+    "CCBCCC",
+    "CCABBC",
+    "BCABCA",
+    "ACBACB",
+    "BABACC",
+    "CAABBC",
+    "CCABAB",
+    "BABBCB"
+  ],
+  "1017/v32": [
+    "C B C C C C",
+    "CCABBC",
+    "BCABCA",
+    "ABCACB",
+    "BABACC",
+    "CAABBC",
+    "CCABAB",
+    "BABBCB"
+  ],
+  "1214/v32": [
+    "CCBCCC",
+    "CCABBC",
+    "BCABCA",
+    "ACBACB",
+    "BABACC",
+    "CAABBC",
+    "CCABAB",
+    "BABBCB"
+  ],
+  "gemini-4-neon-high/v32": [
+    "CCBCCC",
+    "CCABBC",
+    "BCABCA",
+    "ACBACB",
+    "BABACC",
+    "CAABBC",
+    "CCABAB",
+    "BABBCB"
+  ]
+}

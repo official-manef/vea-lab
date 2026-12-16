@@ -1,0 +1,208 @@
+{
+  "order": [
+    "classic",
+    "compact"
+  ],
+  "discovery_bytes": [
+    2347,
+    1520
+  ],
+  "totals": {
+    "calls": [
+      82,
+      60
+    ],
+    "first_stage_bytes": [
+      55010,
+      40221
+    ],
+    "all_bytes": [
+      166265,
+      165459
+    ]
+  },
+  "recipes": {
+    "website": {
+      "calls": [
+        12,
+        8
+      ],
+      "first_stage_bytes": [
+        6243,
+        4561
+      ],
+      "all_bytes": [
+        27481,
+        27590
+      ]
+    },
+    "video": {
+      "calls": [
+        15,
+        14
+      ],
+      "first_stage_bytes": [
+        6807,
+        4658
+      ],
+      "all_bytes": [
+        27178,
+        29108
+      ]
+    },
+    "shorts": {
+      "calls": [
+        6,
+        5
+      ],
+      "first_stage_bytes": [
+        2932,
+        1822
+      ],
+      "all_bytes": [
+        9192,
+        9337
+      ]
+    },
+    "copy": {
+      "calls": [
+        5,
+        4
+      ],
+      "first_stage_bytes": [
+        3042,
+        2026
+      ],
+      "all_bytes": [
+        7910,
+        7832
+      ]
+    },
+    "review": {
+      "calls": [
+        2,
+        1
+      ],
+      "first_stage_bytes": [
+        4229,
+        3570
+      ],
+      "all_bytes": [
+        4229,
+        3570
+      ]
+    },
+    "redesign": {
+      "calls": [
+        9,
+        5
+      ],
+      "first_stage_bytes": [
+        5813,
+        4491
+      ],
+      "all_bytes": [
+        22722,
+        22260
+      ]
+    },
+    "analytics": {
+      "calls": [
+        5,
+        4
+      ],
+      "first_stage_bytes": [
+        3127,
+        2155
+      ],
+      "all_bytes": [
+        10364,
+        10416
+      ]
+    },
+    "lesson": {
+      "calls": [
+        5,
+        4
+      ],
+      "first_stage_bytes": [
+        3050,
+        2031
+      ],
+      "all_bytes": [
+        9541,
+        9518
+      ]
+    },
+    "interviews": {
+      "calls": [
+        4,
+        2
+      ],
+      "first_stage_bytes": [
+        3055,
+        2160
+      ],
+      "all_bytes": [
+        10578,
+        9952
+      ]
+    },
+    "support": {
+      "calls": [
+        5,
+        4
+      ],
+      "first_stage_bytes": [
+        3274,
+        2274
+      ],
+      "all_bytes": [
+        8656,
+        8615
+      ]
+    },
+    "proposal": {
+      "calls": [
+        5,
+        3
+      ],
+      "first_stage_bytes": [
+        4859,
+        3694
+      ],
+      "all_bytes": [
+        8378,
+        7852
+      ]
+    },
+    "operations": {
+      "calls": [
+        5,
+        4
+      ],
+      "first_stage_bytes": [
+        5306,
+        4403
+      ],
+      "all_bytes": [
+        10686,
+        10751
+      ]
+    },
+    "localize": {
+      "calls": [
+        4,
+        2
+      ],
+      "first_stage_bytes": [
+        3273,
+        2376
+      ],
+      "all_bytes": [
+        9350,
+        8658
+      ]
+    }
+  }
+}

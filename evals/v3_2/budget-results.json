@@ -1,0 +1,14 @@
+{
+  "cases": 377,
+  "feasible": 329,
+  "previous": {
+    "matching_sets": 188,
+    "over_budget": 0,
+    "unnecessary_refusals": 47
+  },
+  "fitted": {
+    "matching_sets": 300,
+    "over_budget": 0,
+    "unnecessary_refusals": 7
+  }
+}

@@ -20,9 +20,9 @@ with HTTPServer(('127.0.0.1',0),handler) as server:
     thread=threading.Thread(target=server.serve_forever,daemon=True)
     thread.start()
     base={'jsonrpc':'2.0','id':1}
-    assert request(dict(base,method='initialize'))['result']['serverInfo']['version']=='3.0.0'
+    assert request(dict(base,method='initialize'))['result']['serverInfo']['version']=='3.1.0'
     request(dict(jsonrpc='2.0',method='notifications/initialized'),202)
-    assert len(request(dict(base,method='tools/list'))['result']['tools'])==4
+    assert len(request(dict(base,method='tools/list'))['result']['tools'])==5
     request(dict(base,method='ping'),403,Origin='https://example.invalid')
     request(dict(base,method='ping'),400,**{'MCP-Protocol-Version':'bad'})
     for name,args,fail in [('vea_info',{'skill':'vea-code-ui'},False),

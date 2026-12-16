@@ -4,6 +4,7 @@
   const STATE_KEY = 'vea-results-state'
   const ROUTE_NAMES = {
     overview: true,
+    rankings: true,
     directory: true,
     board: true,
     model: true,
@@ -14,6 +15,7 @@
   }
   const ALLOWED = {
     overview: [],
+    rankings: ['test','view'],
     directory: ['q', 'kind'],
     board: ['metric', 'arm', 'condition', 'model', 'effort', 'version', 'sort', 'dir', 'q', 'recipe'],
     model: [],
@@ -109,6 +111,8 @@
     let v = str(value).trim()
     if (!v) return undefined
     switch (key) {
+      case 'test': return ['v31','v32','time','tokens','checks'].includes(v) ? v : undefined
+      case 'view': return v==='chart' ? v : undefined
       case 'arm': {
         const arm = v.toLowerCase()
         if (arm === 'all' || arm === 'both') return undefined
@@ -281,7 +285,7 @@
     } else if (head === 'overview') {
       if (rest.length !== 1) return fallback('This Results link is malformed. Showing the overview instead.')
       rawName = 'overview'
-    } else if (head === 'methodology' || head === 'changes' || head === 'compare') {
+    } else if (head === 'rankings' || head === 'methodology' || head === 'changes' || head === 'compare') {
       if (rest.length !== 1) return fallback('This Results link is malformed. Showing the overview instead.')
       rawName = head
     } else if (head === 'board') {

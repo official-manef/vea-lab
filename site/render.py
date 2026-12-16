@@ -53,6 +53,8 @@ for key,value in {
     '%%RESULTS_BOARD%%':script('results_board.js'),
     '%%RESULTS_COMPARE%%':script('results_compare.js'),
     '%%RESULTS_META%%':script('results_meta.js'),
+    '%%RANKINGS%%':script('rankings.js'),
+    '%%RANKINGS_CSS%%':read('rankings.css'),
     '%%RESULTS%%':script('results.js'),
     '%%DATA%%':js,
 }.items():

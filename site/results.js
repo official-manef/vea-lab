@@ -6,6 +6,7 @@
   const main = document.getElementById('main')
   const TITLES = {
     overview: () => 'Results · VEA Lab',
+    rankings: () => 'Model rankings · Results · VEA Lab',
     directory: () => 'All studies · Results · VEA Lab',
     board: (id, data) => {
       const s = data && data.studies && data.studies[id]
@@ -134,6 +135,7 @@
   function subnav(active){
     const items = [
       ['#results', 'overview', 'Overview'],
+      ['#results/rankings', 'rankings', 'Rankings'],
       ['#results/all', 'directory', 'All studies'],
       ['#results/methodology', 'methodology', 'Methodology'],
       ['#results/changes', 'changes', 'Changes']

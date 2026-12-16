@@ -626,7 +626,7 @@
           '<h1 class="results-question">Which model worked best with VEA?</h1>' +
           '<p class="sub">There is no overall champion: tasks, rubrics and runtimes differ. Narrow by work, goal and version to see the supported answers and the gaps.</p>' +
         '</div>' +
-        '<a class="outline" href="' + esc(ctx, directoryHref(ctx)) + '">All studies</a>' +
+        '<div class="buttons"><a class="solid" href="#results/rankings">Model rankings</a><a class="outline" href="' + esc(ctx, directoryHref(ctx)) + '">All studies</a></div>' +
       '</header>' +
       '<form class="overview-selectors" id="overview-selectors" aria-label="Narrow supported answers">' +
         '<div class="control-field"><label for="overview-work">Work</label>' +

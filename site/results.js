@@ -62,12 +62,13 @@
   }
 
   const STATE_KEY = 'vea-results-leave-state'
-  function saveLeaveState(){
+  function saveLeaveState(hash){
     try {
-      if (!location.hash.startsWith('#results')) return
+      const savedHash = typeof hash === 'string' && hash ? hash : location.hash
+      if (!savedHash.startsWith('#results')) return
       const active = document.activeElement
       const focusKey = active && (active.getAttribute('data-focus-key') || active.id) || null
-      sessionStorage.setItem(STATE_KEY, JSON.stringify({hash: location.hash, scrollY: window.scrollY, focusKey}))
+      sessionStorage.setItem(STATE_KEY, JSON.stringify({hash: savedHash, scrollY: window.scrollY, focusKey}))
     } catch (e) {}
   }
   function readLeaveState(){
@@ -81,10 +82,10 @@
   }
   let lastHash = location.hash
   window.addEventListener('hashchange', () => {
-    if (lastHash.startsWith('#results') && !location.hash.startsWith('#results')) saveLeaveState()
+    if (lastHash.startsWith('#results') && !location.hash.startsWith('#results')) saveLeaveState(lastHash)
     lastHash = location.hash
   })
-  window.addEventListener('beforeunload', saveLeaveState)
+  window.addEventListener('beforeunload', () => saveLeaveState())
 
   function currentCtx(route, data){
     const ctx = {

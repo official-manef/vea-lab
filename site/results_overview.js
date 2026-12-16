@@ -839,15 +839,17 @@
         if (k !== 'q') params[k] = existing[k]
       })
       if (v !== '') params.q = v
-      ctx.applyRoute({name: 'directory', id: null, params: params}, {replace: true, rerender: true})
-      const next = document.getElementById('directory-q')
-      if (next && typeof next.focus === 'function') {
-        try { next.focus({preventScroll: true}) } catch (e) { try { next.focus() } catch (e2) {} }
-        try {
-          const len = String(next.value || '').length
-          next.setSelectionRange(len, len)
-        } catch (e3) {}
-      }
+      setTimeout(function(){
+        ctx.applyRoute({name: 'directory', id: null, params: params}, {replace: true, rerender: true})
+        const next = document.getElementById('directory-q')
+        if (next && typeof next.focus === 'function') {
+          try { next.focus({preventScroll: true}) } catch (e) { try { next.focus() } catch (e2) {} }
+          try {
+            const len = String(next.value || '').length
+            next.setSelectionRange(len, len)
+          } catch (e3) {}
+        }
+      }, 0)
     }
 
     if (form) {

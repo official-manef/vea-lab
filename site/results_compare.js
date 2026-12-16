@@ -1014,6 +1014,7 @@
       }
       cards.push('<article class="compare-card" data-model-key="' + E(entry.modelKey) + '" aria-label="' + E(entry.modelLabel) + '">' +
         '<header class="compare-card-head"><h3>' + E(entry.modelLabel) + '</h3>' +
+        (entry.label && entry.label !== entry.modelLabel ? '<p class="compare-short-label">' + E(entry.label) + '</p>' : '') +
         '<p class="sub"><span class="mono">' + E(entry.modelKey) + '</span>' +
         (entry.modelId && entry.modelId !== entry.modelKey ? ' \u00b7 <span class="mono">' + E(entry.modelId) + '</span>' : '') + '</p></header>' +
         '<dl class="compare-card-meta">' +

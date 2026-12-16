@@ -352,6 +352,7 @@ main:focus{outline:none}
 .directory-row .directory-links{margin-top:4px}
 .directory-row .sub,.directory-row .answer-meta{font-size:var(--sm);color:var(--muted)}
 .directory-row .status-tag{white-space:normal;max-width:100%;text-align:left}
+.compare-short-label{margin:0 0 2px;font-weight:600;font-size:var(--sm);color:var(--ink);overflow-wrap:anywhere}
 
 .board{padding-top:4px}
 .board-head{
@@ -3297,15 +3298,17 @@ html.drawer-open,html.drawer-open body,body.drawer-open{overflow:hidden;overscro
         if (k !== 'q') params[k] = existing[k]
       })
       if (v !== '') params.q = v
-      ctx.applyRoute({name: 'directory', id: null, params: params}, {replace: true, rerender: true})
-      const next = document.getElementById('directory-q')
-      if (next && typeof next.focus === 'function') {
-        try { next.focus({preventScroll: true}) } catch (e) { try { next.focus() } catch (e2) {} }
-        try {
-          const len = String(next.value || '').length
-          next.setSelectionRange(len, len)
-        } catch (e3) {}
-      }
+      setTimeout(function(){
+        ctx.applyRoute({name: 'directory', id: null, params: params}, {replace: true, rerender: true})
+        const next = document.getElementById('directory-q')
+        if (next && typeof next.focus === 'function') {
+          try { next.focus({preventScroll: true}) } catch (e) { try { next.focus() } catch (e2) {} }
+          try {
+            const len = String(next.value || '').length
+            next.setSelectionRange(len, len)
+          } catch (e3) {}
+        }
+      }, 0)
     }
 
     if (form) {
@@ -3347,7 +3350,6 @@ V.views = V.views || {};
 
   let activeCleanup = null;
   const derivedCache = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
-  const MINUS = '\u2212';
 
   function cleanupPrevious(){
     if (activeCleanup) {
@@ -3709,6 +3711,7 @@ V.views = V.views || {};
           opts.content +
           (opts.afterContent || '') +
         '</section>' +
+        (opts.outsideAfter || '') +
         visualCompareHtml(ctx, study) +
         boardLinksHtml(ctx, study) +
       '</div>';
@@ -3774,7 +3777,6 @@ V.views = V.views || {};
       const m = getMetric(ctx, s, mid);
       if (m) pairsByMetric[mid] = ctx.core.pairedEffects(s, mid, pairOpts);
     });
-    const pairsForMetric = pairsByMetric[metricId] || [];
     const pairMapFor = function(mid){
       const map = {};
       (pairsByMetric[mid] || []).forEach(function(p){ map[String(p.modelKey)] = p; });
@@ -3971,7 +3973,8 @@ V.views = V.views || {};
       controls: controls,
       status: statusHtml(ctx, statusText) + (unknownMetric ? '<div class="notice notice-warn" role="status">Unknown metric in the URL; showing the default metric.</div>' : ''),
       filterBar: filterBarHtml(ctx, activeFilters),
-      content: compareLink + content
+      content: content,
+      outsideAfter: compareLink
     });
 
     return {
@@ -4953,7 +4956,6 @@ V.views = V.views || {};
     let savedOverflow = '';
     let lastFocus = null;
 
-    function isOpen(){ return !drawer.hasAttribute || !drawer.hasAttribute('hidden'); }
     function isDrawerOpen(){
       if (drawer.hidden === true) return false;
       if (drawer.getAttribute && drawer.getAttribute('data-drawer-open') === 'true') return true;
@@ -6225,6 +6227,7 @@ V.views = V.views || {};
       }
       cards.push('<article class="compare-card" data-model-key="' + E(entry.modelKey) + '" aria-label="' + E(entry.modelLabel) + '">' +
         '<header class="compare-card-head"><h3>' + E(entry.modelLabel) + '</h3>' +
+        (entry.label && entry.label !== entry.modelLabel ? '<p class="compare-short-label">' + E(entry.label) + '</p>' : '') +
         '<p class="sub"><span class="mono">' + E(entry.modelKey) + '</span>' +
         (entry.modelId && entry.modelId !== entry.modelKey ? ' \u00b7 <span class="mono">' + E(entry.modelId) + '</span>' : '') + '</p></header>' +
         '<dl class="compare-card-meta">' +
@@ -7943,12 +7946,13 @@ V.views = V.views || {};
   }
 
   const STATE_KEY = 'vea-results-leave-state'
-  function saveLeaveState(){
+  function saveLeaveState(hash){
     try {
-      if (!location.hash.startsWith('#results')) return
+      const savedHash = typeof hash === 'string' && hash ? hash : location.hash
+      if (!savedHash.startsWith('#results')) return
       const active = document.activeElement
       const focusKey = active && (active.getAttribute('data-focus-key') || active.id) || null
-      sessionStorage.setItem(STATE_KEY, JSON.stringify({hash: location.hash, scrollY: window.scrollY, focusKey}))
+      sessionStorage.setItem(STATE_KEY, JSON.stringify({hash: savedHash, scrollY: window.scrollY, focusKey}))
     } catch (e) {}
   }
   function readLeaveState(){
@@ -7962,10 +7966,10 @@ V.views = V.views || {};
   }
   let lastHash = location.hash
   window.addEventListener('hashchange', () => {
-    if (lastHash.startsWith('#results') && !location.hash.startsWith('#results')) saveLeaveState()
+    if (lastHash.startsWith('#results') && !location.hash.startsWith('#results')) saveLeaveState(lastHash)
     lastHash = location.hash
   })
-  window.addEventListener('beforeunload', saveLeaveState)
+  window.addEventListener('beforeunload', () => saveLeaveState())
 
   function currentCtx(route, data){
     const ctx = {

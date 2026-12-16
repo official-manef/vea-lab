@@ -5,7 +5,6 @@ V.views = V.views || {};
 
   let activeCleanup = null;
   const derivedCache = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
-  const MINUS = '\u2212';
 
   function cleanupPrevious(){
     if (activeCleanup) {
@@ -367,6 +366,7 @@ V.views = V.views || {};
           opts.content +
           (opts.afterContent || '') +
         '</section>' +
+        (opts.outsideAfter || '') +
         visualCompareHtml(ctx, study) +
         boardLinksHtml(ctx, study) +
       '</div>';
@@ -432,7 +432,6 @@ V.views = V.views || {};
       const m = getMetric(ctx, s, mid);
       if (m) pairsByMetric[mid] = ctx.core.pairedEffects(s, mid, pairOpts);
     });
-    const pairsForMetric = pairsByMetric[metricId] || [];
     const pairMapFor = function(mid){
       const map = {};
       (pairsByMetric[mid] || []).forEach(function(p){ map[String(p.modelKey)] = p; });
@@ -629,7 +628,8 @@ V.views = V.views || {};
       controls: controls,
       status: statusHtml(ctx, statusText) + (unknownMetric ? '<div class="notice notice-warn" role="status">Unknown metric in the URL; showing the default metric.</div>' : ''),
       filterBar: filterBarHtml(ctx, activeFilters),
-      content: compareLink + content
+      content: content,
+      outsideAfter: compareLink
     });
 
     return {
@@ -1611,7 +1611,6 @@ V.views = V.views || {};
     let savedOverflow = '';
     let lastFocus = null;
 
-    function isOpen(){ return !drawer.hasAttribute || !drawer.hasAttribute('hidden'); }
     function isDrawerOpen(){
       if (drawer.hidden === true) return false;
       if (drawer.getAttribute && drawer.getAttribute('data-drawer-open') === 'true') return true;

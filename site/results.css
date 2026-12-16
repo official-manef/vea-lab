@@ -147,6 +147,7 @@
 .directory-row .directory-links{margin-top:4px}
 .directory-row .sub,.directory-row .answer-meta{font-size:var(--sm);color:var(--muted)}
 .directory-row .status-tag{white-space:normal;max-width:100%;text-align:left}
+.compare-short-label{margin:0 0 2px;font-weight:600;font-size:var(--sm);color:var(--ink);overflow-wrap:anywhere}
 
 .board{padding-top:4px}
 .board-head{

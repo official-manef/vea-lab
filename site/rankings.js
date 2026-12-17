@@ -97,6 +97,11 @@
         '</tr></thead><tbody>'+rows.map(pair).join('')+'</tbody></table>')+
       '<p class="rk-note">'+e(note)+' Ranks use only paired observations in this test. Ties share rank. '+
       (test.max?'One point equals one passed check or correct answer. pp = percentage points.':'Change is relative to the base run.')+'</p>'+
+      (id==='files'?'<div class="rk-explain"><h3>Why +3 and −1?</h3>'+
+        '<p>DeepSeek 1017 gained four checks on the JSON funnel and lost one on HTML. DeepSeek 1214 started at 15/15 and lost the same HTML check. Both wrapped the page in Markdown. Gemini stayed at 15/15.</p>'+
+        '<p>The new CLI checks the raw file before completing an adaptive plan. These scores predate that change. '+
+        ctx.link('https://github.com/rahmanef63/vea/blob/main/docs/guide.md#raw-delivery','Try the CLI')+' · '+
+        ctx.link('https://github.com/official-manef/vea-lab/tree/main/evals/reliability','90-case protocol (no new scores)')+'</p></div>':'')+
       '<section class="rk-ref"><div class="rk-summary"><h2>Arena WebDev</h2>'+ctx.link(snapshot.url,'15 Dec 2026 · '+snapshot.pool+' models')+'</div>'+
       '<p class="rk-note">Separate reference for the same model families. Arena uses xHigh for Gemini and Max for DeepSeek. VEA tested Gemini High and did not record DeepSeek effort. Arena has no VEA score for these runs.</p>'+
       '<ul>'+arenaRows+'</ul></section></section>'

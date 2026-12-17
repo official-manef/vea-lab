@@ -65,3 +65,7 @@
   .rk-ref .rk-source{gap:6px}
   .rk .rk-summary{gap:4px}
 }
+.rk-explain{border-inline-start:2px solid currentColor;padding-inline:1rem;margin-block:1.35rem;overflow-wrap:anywhere}
+.rk-explain h3{font:inherit;font-weight:650;margin:0 0 .35rem}
+.rk-explain p{font-size:.9rem;line-height:1.55;max-width:78ch;margin:.35rem 0}
+.rk-explain a{text-decoration:underline;text-underline-offset:3px}

@@ -3,6 +3,9 @@ const {cases,skills,stats}=DATA
 const $=id=>document.getElementById(id)
 const all=(q,root=document)=>Array.from(root.querySelectorAll(q))
 const main=$('main')
+const plannerTitle=document.title
+const plannerHelp=$('planner-help').outerHTML
+const plannerIntro=$('planner-intro').outerHTML
 const keys=Object.keys(cases)
 const ids=Object.keys(skills)
 const repo='https://github.com/rahmanef63/vea'
@@ -129,12 +132,12 @@ function planner(key){
   if(!Object.hasOwn(cases,key))key='website'
   const item=cases[key]
   active={key,item,p:item.plan,cmd:item.command}
-  main.innerHTML=intro('Plan a','workflow','Choose a task to see which skills your agent needs, what each step produces and how to check the result.')+
+  main.innerHTML=plannerIntro+
   '<div class="planner"><aside class="picker choices"><div class="line"><span class="kicker">Example tasks</span><small>'+keys.length+'</small></div>'+
   keys.map((k,i)=>'<a class="choice" href="#planner/'+k+'" '+(k===key?'aria-current="true"':'')+'><span class="index">'+num(i+1)+'</span>'+cases[k].title+'<span class="arrow">'+(k===key?'→':'')+'</span></a>').join('')+
   '</aside><div class="work"><div class="mobilepick"><label class="kicker" for="pick">Choose a task</label><select id="pick">'+pairs(keys.map(k=>[k,cases[k].title]),key)+'</select></div>'+
   '<div class="bar"><span class="kicker">'+num(keys.indexOf(key)+1)+' / '+item.field+' · Example brief</span><div class="switch" role="group" aria-label="Brief language"><button id="en" lang="en">EN</button><button id="id" lang="id">ID</button></div></div>'+
-  '<h2>'+item.title+'</h2><p class="brief" id="brief"></p><div class="buttons" id="briefActions"></div><div id="view"></div></div></div>'
+  '<h2>'+item.title+'</h2><p class="brief" id="brief"></p><div class="buttons" id="briefActions"></div><div id="view"></div></div></div>'+plannerHelp
   $('pick').onchange=()=>location.hash='planner/'+$('pick').value
   function brief(){
     const text=lang==='en'?item.brief:item.prompt_id
@@ -294,7 +297,7 @@ function route(){
   all('nav a').forEach(a=>{if(a.hash==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
   if(page==='planner')planner(key)
   else views[page]()
-  document.title=title(page)+' · VEA Lab'
+  document.title=page==='planner'?plannerTitle:title(page)+' · VEA Lab'
   if(wasChoice){
     document.querySelector('.choice[aria-current]').focus({preventScroll:true})
     const work=document.querySelector('.work')

@@ -5,6 +5,7 @@ from pathlib import Path
 
 out = Path(sys.argv[1]).resolve()
 required = {
+    'guide.html', 'panduan.html', 'sitemap.xml', 'robots.txt', 'llms.txt', 'vea-lab.png',
     'index.html', 'LICENSE.txt', 'NOTICE.txt', 'LICENSE-APACHE-2.0.txt',
     'api/mcp.py', 'api/compact.py',
     '_vea/__init__.py', '_vea/data.py', '_vea/vea_rank.py', '_vea/vea_engine.py',

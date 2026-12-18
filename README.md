@@ -60,7 +60,13 @@ node --check site/app.js
 python3 site/package.py /path/to/pinned/vea-3.3.0 /tmp/vea-export
 PYTHONDONTWRITEBYTECODE=1 python3 site/test_http.py /tmp/vea-export
 PYTHONDONTWRITEBYTECODE=1 python3 site/test_export.py /tmp/vea-export
+PYTHONDONTWRITEBYTECODE=1 python3 site/test_discovery.py /tmp/vea-export
 ```
+
+The 18-file export includes crawlable English and Indonesian guides, a social image,
+robots.txt, sitemap.xml and llms.txt. Edit discovery.py for shared metadata and guides.
+The planner and its introductory HTML share one template. Only the three public HTML URLs
+belong in the sitemap. The API and hash-based views are excluded.
 
 Browser QA uses an external Playwright environment (Node) against a local preview of the exported
 directory: `python3 site/browser_check.py "$PREVIEW_URL"`. Set `PLAYWRIGHT_NODE_PATH` (or `NODE_PATH`) to a

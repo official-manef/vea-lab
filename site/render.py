@@ -8,6 +8,7 @@ sys.path.insert(0,str(root))
 sys.path.insert(0,str(site))
 import vea, vea_engine as e, vea_cases
 import build_evidence
+import discovery
 
 graph=vea.graph()
 results=json.loads((site.parent/'evals/v3_3/results.json').read_text())
@@ -44,6 +45,11 @@ def script(name):
 
 html=read('template.html')
 for key,value in {
+    '%%HEAD%%':discovery.head(''),
+    '%%INTRO%%':discovery.intro(),
+    '%%NCASES%%':str(len(cases)),
+    '%%NSKILLS%%':str(len(catalog)),
+    '%%BYLINE%%':discovery.BYLINE,
     '%%CSS%%':read('style.css'),
     '%%RESULTS_CSS%%':read('results.css'),
     '%%APP%%':script('app.js'),

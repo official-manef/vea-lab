@@ -461,6 +461,10 @@ button.chip[aria-pressed="true"]{border-color:var(--accent)}
   scrollbar-width:thin;scrollbar-color:var(--line) transparent;
 }
 .table-wrap:focus-visible{outline-offset:-3px}
+@supports (width:1cqi){
+  .rona-table .table-wrap{container-type:inline-size}
+  .rona-table caption{max-width:100cqi;white-space:normal}
+}
 .table-wrap>table{min-width:100%;background:transparent}
 .results-shell table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
 .results-shell th,.results-shell td{padding:10px 8px;border-bottom:var(--rule);text-align:right;vertical-align:top}
@@ -879,7 +883,7 @@ main:focus{outline:0}
 #rail nav{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:3px;order:0}
 #rail nav small{font:600 12px/1.5 var(--sans);color:var(--muted);padding:18px 13px 6px}
 #rail nav small:first-child{padding-top:6px}
-#rail nav a{padding:0 13px;gap:13px;height:auto;min-height:42px;justify-content:flex-start;border-radius:9px;color:var(--ink);letter-spacing:-.012em;font-size:15px}
+#rail nav a{padding:0 13px;gap:13px;height:auto;min-height:44px;justify-content:flex-start;border-radius:9px;color:var(--ink);letter-spacing:-.012em;font-size:15px}
 #rail nav svg{color:var(--muted)}
 #rail nav a:hover{background:var(--soft);color:var(--accent)}
 #rail nav a[aria-current]{background:var(--wash);color:var(--accent)}
@@ -4333,7 +4337,7 @@ V.views = V.views || {};
         '</tr></thead>' +
         '<tbody>' + rowsHtml + '</tbody>' +
       '</table>';
-      const tableBlock = '<div class="board-table">' + tableWrapHtml(ctx, 'RONA measurements by model and arm', table, true) + '</div>';
+      const tableBlock = '<div class="board-table rona-table">' + tableWrapHtml(ctx, 'RONA measurements by model and arm', table, true) + '</div>';
 
       let max = 0;
       result.rows.forEach(function(row){
@@ -4373,7 +4377,7 @@ V.views = V.views || {};
       }).join('');
       const chartBlock = '<div class="board-chart" aria-labelledby="' + safeId(s.id) + '-chart-title">' +
         '<h3 id="' + safeId(s.id) + '-chart-title">Bars by arm: ' + esc(ctx, metricObj.label || metricId) + (metricObj.unit ? ' (' + esc(ctx, metricObj.unit) + ')' : '') + '</h3>' +
-        '<div class="legend"><span class="legend-item">Plain arm</span><span class="legend-item">Guide arm</span><span class="legend-item">Text labels identify each arm and value</span></div>' +
+        '<div class="legend"><span class="legend-item">Plain arm</span><span class="legend-item">Guide arm</span><span>Text labels identify each arm and value</span></div>' +
         '<div class="bar-rows">' + groupsHtml + '</div>' +
       '</div>';
       content = '<div class="board-grid">' + tableBlock + chartBlock + '</div>';

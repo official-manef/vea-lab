@@ -12,7 +12,7 @@ class handler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header('Content-Length',str(len(data)))
         self.send_header('Cache-Control','no-store')
-        self.send_header('Allow','POST, GET')
+        self.send_header('Allow','POST')
         if data:
             self.send_header('Content-Type','application/json')
         self.end_headers()

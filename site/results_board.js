@@ -523,7 +523,7 @@ V.views = V.views || {};
         '</tr></thead>' +
         '<tbody>' + rowsHtml + '</tbody>' +
       '</table>';
-      const tableBlock = '<div class="board-table">' + tableWrapHtml(ctx, 'RONA measurements by model and arm', table, true) + '</div>';
+      const tableBlock = '<div class="board-table rona-table">' + tableWrapHtml(ctx, 'RONA measurements by model and arm', table, true) + '</div>';
 
       let max = 0;
       result.rows.forEach(function(row){
@@ -563,7 +563,7 @@ V.views = V.views || {};
       }).join('');
       const chartBlock = '<div class="board-chart" aria-labelledby="' + safeId(s.id) + '-chart-title">' +
         '<h3 id="' + safeId(s.id) + '-chart-title">Bars by arm: ' + esc(ctx, metricObj.label || metricId) + (metricObj.unit ? ' (' + esc(ctx, metricObj.unit) + ')' : '') + '</h3>' +
-        '<div class="legend"><span class="legend-item">Plain arm</span><span class="legend-item">Guide arm</span><span class="legend-item">Text labels identify each arm and value</span></div>' +
+        '<div class="legend"><span class="legend-item">Plain arm</span><span class="legend-item">Guide arm</span><span>Text labels identify each arm and value</span></div>' +
         '<div class="bar-rows">' + groupsHtml + '</div>' +
       '</div>';
       content = '<div class="board-grid">' + tableBlock + chartBlock + '</div>';

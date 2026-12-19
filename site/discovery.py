@@ -117,6 +117,7 @@ python3 vea.py start website --profile core --skill growth-seo</code></pre>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 {head(path)}
 <style>
+html{{scroll-padding-block:8px}}
 body{{margin:auto;max-width:44rem;padding:0 6vw 4rem;font:17px/1.65 system-ui,sans-serif;color:#17181b;background:white}}
 nav{{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d9dad6;padding:22px 0}}
 nav a:first-child{{font:bold 24px Arial;color:inherit;text-decoration:none}}
@@ -132,6 +133,8 @@ caption{{text-align:left;font-weight:bold;margin:12px 0}}
 th,td{{text-align:right;border-bottom:1px solid #96999b;padding:12px 4px}}
 th:first-child{{text-align:left;width:45%}}
 .cta{{display:inline-block;background:#2458c9;color:white;border-radius:8px;padding:12px 16px;font-weight:bold;text-decoration:none}}
+.pilot-actions{{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}}
+.pilot-actions a:last-child{{display:inline-flex;align-items:center;min-height:44px}}
 .cta:hover{{text-decoration:underline}}
 </style></head><body>
 {nav}
@@ -149,7 +152,7 @@ def write_public(out, version, studies):
     (out / 'sitemap.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + urls + '</urlset>\n', encoding='utf8')
-    (out / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {BASE}sitemap.xml\n', encoding='utf8')
+    (out / 'robots.txt').write_text(f'User-agent: *\nDisallow: /api/\nAllow: /\nSitemap: {BASE}sitemap.xml\n', encoding='utf8')
     (out / 'llms.txt').write_text(
         f'# VEA Lab\n\n> AI skill evaluations and workflow planning by {AUTHOR}. VEA selects and orders skills. Compare measured pilots separately from the proposed Field 1 study. The user or agent performs the work.\n\n'
         f'## Explore\n\n- [Task leaderboards]({BASE}#leaderboard)\n- [Studio for chat prompts and local JSON or SRT checks]({BASE}#studio)\n- [Workflow optimizer]({BASE}#optimize)\n- [30 bilingual prompts]({BASE}#prompts)\n- [Field 1 protocol and rubrics](https://github.com/official-manef/vea-lab/tree/main/evals/field_v1)\n\n'
@@ -215,7 +218,7 @@ For work you need to publish without edits, look at complete files first.</p>
 <p><a href="{EVAL}/blob/main/evals/v3_3/results.json">Read the planner results</a> · <a href="/#results">Explore all studies</a></p>
 <h2>What is still unknown?</h2>
 <p>Does a team finish more real tasks without corrections when VEA chooses and orders the skills? We need independent tests against the same skills selected manually.</p>
-<p>Field 1.1 uses 30 public tasks with preselected routes. It measures draft quality under four methods.
+<p>Field 1.1 has no published scores yet. Its design compares four methods on 30 public tasks with preselected routes. The manual method uses one skill chosen in advance. The study cannot isolate the effect of guide order.
 Partner cases stay separate. Inspect the <a href="{EVAL}/tree/main/evals/field_v1">frozen tasks</a>,
 <a href="{EVAL}/blob/main/evals/field_v1/COMPARISONS.md">paired comparison</a> and
 <a href="{EVAL}/blob/main/evals/field_v1/review_failures.py">failure report code</a>.</p>
@@ -225,7 +228,7 @@ Partner cases stay separate. Inspect the <a href="{EVAL}/tree/main/evals/field_v
 def pilot_body():
     return f"""<h1>Help test when AI skills improve real work</h1>
 <p>VEA Lab is seeking API credits and three to five testing teams. Our question is simple. Does a guided workflow produce more usable first drafts than a brief alone or skills chosen by hand?</p>
-<p><a class="cta" href="{CONTACT}">Discuss a pilot →</a> · <a href="{EVAL}/tree/main/evals/field_v1">Inspect the test kit</a></p>
+<p class="pilot-actions"><a class="cta" href="{CONTACT}">Discuss a pilot →</a> <a href="{EVAL}/tree/main/evals/field_v1">Inspect the test kit</a></p>
 <h2>What will we test?</h2>
 <p>Field 1 is a proposed test of 30 tasks across 10 fields, from a shot list for a short video to a sales funnel calculation. Each task has three acceptance checks. It tests text and code deliverables, including video plans and captions. It does not score rendered video.</p>
 <ol><li>Give the model the brief alone.</li><li>Add one skill selected by a person.</li><li>Add a fixed bundle of relevant skills in one pass.</li><li>Use the ordered skills from a VEA recipe.</li></ol>
@@ -242,6 +245,6 @@ and time the corrections. Keep original files private. Sharing a summary require
 <p>Read the <a href="{EVAL}/blob/main/evals/partner/SESSION.md">session plan</a> and
 <a href="{EVAL}/blob/main/evals/partner/CONSENT.md">consent options</a>. Partner cases stay separate from the public study.</p>
 <h2>How will we decide?</h2>
-<p>Count a first-pass success only when all three checks pass. Keep failures in the denominator. Report correction time, elapsed time and cost per accepted output. Confirm promising choices on new tasks. <a href="/benchmarks.html">Earlier pilot results</a> do not establish savings for a team.</p>
+<p>Count a first-pass success only when all three checks pass. Keep failures in the denominator. Partner teams time their corrections. Field 1.1 tracks elapsed time and cost per accepted output. Confirm promising choices on new tasks. <a href="/benchmarks.html">Earlier pilot results</a> do not establish savings for a team.</p>
 <p>Use <strong>VEA pilot</strong> in your message and mention the model or task you can help test. Please leave out API keys, customer data and private files. We will agree on permissions before any test.</p>
 <p><a class="cta" href="{CONTACT}">Contact the project →</a></p>"""

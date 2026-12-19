@@ -358,7 +358,7 @@ function runCommand(cmd,el){
  case'menu':{
    let active=el.getAttribute('aria-expanded')==='true';closeDrop()
    if(!active){let menu=$('#drop')
-   menu.innerHTML=key==='nav'?menuLinks():`<a href="#overview">${icon('overall')} Leaderboard</a>${action('compare',icon('columns-2')+' Compare outputs')}${action('allruns',icon('files')+' Pilot sessions')}${outside('https://vea.manef.dev/','VEA Lab website')}${outside('https://github.com/official-manef/vea-lab','GitHub repository')}`
+   menu.innerHTML=key==='nav'?menuLinks():`<a href="#overview">${icon('overall')} Leaderboard</a>${action('compare',icon('columns-2')+' Compare outputs')}${action('allruns',icon('files')+' Pilot sessions')}<a href="./index.html#planner">Workflow planner</a><a href="./prompt-studio.html">Prompt Studio</a>${outside('https://github.com/official-manef/vea-lab','GitHub repository')}`
    menu.hidden=false;el.setAttribute('aria-expanded','true');$('a',menu).focus({preventScroll:true})}
    break
  }
@@ -399,7 +399,12 @@ function runCommand(cmd,el){
 }
 function route(){
  let [name,id]=location.hash.slice(1).split('/')
- if(name==='content'&&main.childElementCount){main.focus();return}
+ // Hashes from links shared before Overview became the public home.
+ if(['studio','leaderboard','prompts','optimize','skills','setup','planner','results'].includes(name)){
+   location.replace('./lab.html'+location.search+location.hash)
+   return
+ }
+ if(name==='content'&&main.querySelector('h1')&&!main.querySelector('#planner-help')){main.focus();return}
  if(modal.open)modal.close()
  hideTip();clearTimeout(feedTimer);clearTimeout(releaseTimer)
  page=Object.hasOwn(pageNames,name)||name==='board'?name:'overview'

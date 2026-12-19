@@ -91,6 +91,16 @@ Two standalone tools are linked from the Lab sidebar. **Overview** opens `leader
 
 The leaderboard, Overview and Prompt Studio use `site/source-strip.js`. The two moving rows share one searchable list built from both reviewed registers, including sources that were excluded from adaptation. All 94 links remain available with reduced motion. Tests cover the pause control, keyboard focus, filters, guide identities and original results.
 
+[Sources and GitHub profiles](https://vea.manef.dev/#sources) keeps related projects separate
+from the reviewed register. Skill credits link to each repository and the revision used by
+VEA. Forks also link to their original project. The community Karpathy guide is maintained by
+multica-ai. The profile links do not indicate endorsement or adoption.
+
+`site/owner_avatars.json` contains the public GitHub thumbnails for these account names.
+Each record includes a numeric GitHub account ID, requested pixel size and the unmodified
+base64-encoded image from GitHub's avatar service. Verify the public repository owner before
+refreshing a thumbnail. The website loads these images locally without contacting GitHub.
+
 Browser QA uses an external Playwright environment (Node) against a local preview of the exported
 directory: `python3 site/browser_check.py "$PREVIEW_URL"`. Set `PLAYWRIGHT_NODE_PATH` (or `NODE_PATH`) to a
 `node_modules` directory that contains Playwright; no machine-specific paths are embedded in the repo.

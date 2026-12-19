@@ -982,6 +982,9 @@ async function runSuite() {
       ok(await page.locator('vea-sources').count()===1,'missing home sources');
       ok(await page.locator('.hero + #dashboard').count()===1,'results must follow the introduction');
       ok(await page.locator('#stories + vea-sources').count()===1,'sources must follow the studies');
+      await page.goto(baseUrl + '/#sources');
+      await page.waitForFunction(() => ['heading','github-title'].includes(document.querySelector('vea-sources')?.shadowRoot?.activeElement?.id));
+      ok(await page.locator('vea-sources .profiles').evaluate(el=>el.getBoundingClientRect().top<innerHeight),'profiles deep link');
       await page.goto(baseUrl + '/#results/board/rona?metric=time');
       await waitForResults(page);
       ok(page.url()===baseUrl+'/lab.html#results/board/rona?metric=time','lost shared RONA URL');
@@ -1004,6 +1007,16 @@ async function runSuite() {
           await page.locator('vea-sources:not([offscreen])').waitFor({state:'visible'});
           await page.evaluate(()=>document.fonts.ready);
           await assertNoOverflow(page,path);
+          const profiles=strip.locator('.identity');
+          ok((await profiles.evaluateAll(els=>els.map(el=>el.pathname).join(' ')))==='/t3dotgg /poteto /karpathy','profile URLs');
+          const projects=await strip.locator('.projects a').evaluateAll(els=>els.map(a=>a.href));
+          for (const path of ['t3dotgg/tstack','poteto/how','karpathy/autoresearch']) {
+            ok(projects.includes('https://github.com/'+path),'missing project '+path);
+          }
+          ok(await strip.locator('.profiles img').evaluateAll(async imgs=>{
+            await Promise.all(imgs.map(i=>i.decode()));
+            return imgs.length===3 && imgs.every(i=>i.src.startsWith('data:image/') && i.naturalWidth>=48);
+          }), 'profile thumbnail missing');
           const positions=()=>tracks.evaluateAll(els=>els.map(el=>new DOMMatrixReadOnly(getComputedStyle(el).transform).m41));
           const before=await positions();
           await page.waitForTimeout(350);
@@ -1015,9 +1028,12 @@ async function runSuite() {
           await pause.click();
           await toggle.focus();
           await page.keyboard.press('Enter');
-          const list=strip.locator('ul a'), query=strip.locator('input');
+          const list=strip.locator('ul a.item'), query=strip.locator('input');
           const links=await list.evaluateAll(els=>els.map(el=>el.href));
           ok(links.length===94 && new Set(links).size===94,path+' should expose 94 unique references');
+          ok(await strip.locator('ul a.item img').count()===58,'every GitHub source needs its owner portrait');
+          const originals=await strip.locator('.fork-origin').evaluateAll(els=>els.map(a=>a.pathname));
+          ok(originals.includes('/ayghri/i-have-adhd') && originals.includes('/morluto/rea'),'missing original projects');
           ok(await query.evaluate(el=>el.getRootNode().activeElement===el),path+' search should have focus');
           await strip.locator('select').selectOption('prompt');
           ok(await list.count()===23,'missing documentation');
@@ -1026,6 +1042,12 @@ async function runSuite() {
           await query.fill('');
           await page.keyboard.press('Escape');
           ok(await toggle.evaluate(el=>el.getRootNode().activeElement===el),path+' should return focus');
+          const related=strip.locator('.github summary');
+          await related.focus();
+          await page.keyboard.press('Enter');
+          await strip.locator('.more-grid a').first().waitFor({state:'visible'});
+          await assertNoOverflow(page,path+' GitHub projects');
+          await page.keyboard.press('Enter');
           await page.emulateMedia({reducedMotion:'reduce'});
           await strip.locator('#directory').waitFor({state:'visible'});
           ok(await pause.isHidden() && await tracks.first().evaluate(el=>getComputedStyle(el).animationName==='none'),path+' should respect reduced motion');

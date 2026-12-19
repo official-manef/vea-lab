@@ -7,7 +7,7 @@ site=Path(__file__).resolve().parent
 sys.path.insert(0,str(root))
 sys.path.insert(0,str(site))
 import vea, vea_engine as e, vea_cases
-import build_evidence
+import build_evidence, hashlib
 import discovery
 
 graph=vea.graph()
@@ -25,7 +25,11 @@ stats={k:results[k] for k in ('version','replays','blocked','skills')}
 
 # Validate and aggregate before touching the existing build output.
 evidence=build_evidence.build(site)
-data=dict(cases=cases,skills=catalog,stats=stats,evidence=evidence)
+prompts=json.loads((site.parent/'evals/field_v1/tasks.json').read_text(encoding='utf8'))
+assert len(prompts)==len({p['id'] for p in prompts})==30
+assert all(p['recipe'] in cases and {p['manual'],p['extra']}<=set(catalog)-{'memory'} for p in prompts)
+field_digest=hashlib.sha256(json.dumps(prompts,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+data=dict(cases=cases,skills=catalog,stats=stats,evidence=evidence,prompts=prompts,fieldDigest=field_digest)
 js=json.dumps(data,ensure_ascii=False,separators=(',',':'),sort_keys=True)
 js=js.replace('<',r'\u003c').replace('>',r'\u003e').replace('&',r'\u0026').replace('\u2028',r'\u2028').replace('\u2029',r'\u2029')
 
@@ -53,6 +57,8 @@ for key,value in {
     '%%SUPPORT%%':discovery.support_link(),
     '%%CSS%%':read('style.css'),
     '%%RESULTS_CSS%%':read('results.css'),
+    '%%LAB_CSS%%':read('lab.css'),
+    '%%LAB%%':script('lab.js'),
     '%%APP%%':script('app.js'),
     '%%RESULTS_CORE%%':script('results_core.js'),
     '%%RESULTS_IO%%':script('results_io.js'),

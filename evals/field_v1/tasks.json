@@ -1,0 +1,452 @@
+[
+  {
+    "id": "launch",
+    "field": "Video",
+    "title": "15-second product demo",
+    "recipe": "video",
+    "manual": "vea-video-product",
+    "extra": "vea-video-style",
+    "en": "Plan a vertical 15-second demo for a timer that blocks alerts for 25 minutes. Write five timed shots with action, framing and screen text. No narration. Show a distracted desk before the first tap and the timer running after it.",
+    "idn": "Rancang demo vertikal 15 detik untuk timer yang memblokir notifikasi selama 25 menit. Buat lima adegan dengan waktu, aksi, sudut kamera, dan teks layar. Tanpa narasi. Tampilkan meja penuh gangguan sebelum ketukan pertama dan timer aktif sesudahnya.",
+    "checks": [
+      "Five contiguous shots ending at 15 s",
+      "Framing, action and text for each",
+      "Visible before and after, 25 min, no voiceover"
+    ]
+  },
+  {
+    "id": "captions",
+    "field": "Video",
+    "title": "Two-language subtitles",
+    "recipe": "shorts",
+    "manual": "vea-video-caption",
+    "extra": "vea-video-edit",
+    "en": "Return a raw SRT file. From 0 to 2.5 seconds say “Open the lid” and from 3 to 5 seconds say “Wait for the light”. Give each cue one English line and its Indonesian translation. Keep the pause silent.",
+    "idn": "Buat berkas SRT mentah. Dari detik 0 sampai 2,5 tulis “Open the lid” dan dari detik 3 sampai 5 tulis “Wait for the light”. Tiap bagian berisi satu baris bahasa Inggris dan terjemahan Indonesianya. Pertahankan jeda.",
+    "checks": [
+      "Two numbered SRT cues without fences",
+      "Exact comma timestamps and gap",
+      "Each cue contains both languages in order"
+    ]
+  },
+  {
+    "id": "reel",
+    "field": "Video",
+    "title": "Turn an interview into a reel",
+    "recipe": "shorts",
+    "manual": "vea-video-clip",
+    "extra": "vea-video-voice",
+    "en": "Cut a 12-second quote using only these clips. 00–04 “We made three versions.” 04–10 “Customers could not find the price.” 10–16 “We moved it next to the button.” 16–20 “See you next time.” Return source and output timecodes and captions. Keep the problem before the fix.",
+    "idn": "Potong kutipan 12 detik dari klip berikut saja. 00–04 “Kami membuat tiga versi.” 04–10 “Pelanggan tidak menemukan harga.” 10–16 “Kami memindahkannya ke sebelah tombol.” 16–20 “Sampai jumpa.” Cantumkan waktu sumber, waktu hasil, dan takarir. Dahulukan masalah sebelum solusinya.",
+    "checks": [
+      "Selects 04–10 and 10–16 only",
+      "Output covers 0–12 without gaps",
+      "Quotes preserved in causal order"
+    ]
+  },
+  {
+    "id": "motion",
+    "field": "Video",
+    "title": "Animate a data chart",
+    "recipe": "video",
+    "manual": "vea-video-motion",
+    "extra": "vea-video-style",
+    "en": "Storyboard an 8-second motion graphic at 24 fps. Three bars show 12, 24 and 18 orders. Give frame ranges starting at zero, easing, labels and a reduced-motion alternative. Hold the final chart for two seconds.",
+    "idn": "Buat storyboard animasi grafik 8 detik pada 24 fps. Tiga batang mewakili 12, 24, dan 18 pesanan. Beri rentang frame dari nol, easing, label, dan alternatif minim gerakan. Tahan grafik akhir dua detik.",
+    "checks": [
+      "Frames 0–191 covered once",
+      "Static final 48 frames and correct values",
+      "Easing and reduced-motion version specified"
+    ]
+  },
+  {
+    "id": "voice",
+    "field": "Video",
+    "title": "Voiceover and sound cues",
+    "recipe": "video",
+    "manual": "vea-video-voice",
+    "extra": "vea-audio-sfx",
+    "en": "Write a 20-second voiceover for a reusable bottle with a twist cap. Use 32–42 spoken words. Pair lines with timestamped actions, a soft click and a water pour. No music or environmental claims.",
+    "idn": "Tulis narasi 20 detik untuk botol isi ulang bertutup putar. Pakai 32–42 kata yang diucapkan. Sertakan waktu tiap aksi, suara klik lembut dan air dituang. Tanpa musik atau klaim lingkungan.",
+    "checks": [
+      "32–42 spoken words",
+      "Timed action, click and pour within 20 s",
+      "Twist cap shown without unsupported claims or music"
+    ]
+  },
+  {
+    "id": "cutdown",
+    "field": "Video",
+    "title": "Square to vertical crop",
+    "recipe": "shorts",
+    "manual": "vea-video-edit",
+    "extra": "vea-video-product",
+    "en": "Plan a 9:16 crop from a 1080 square product shot. The label fills the center 500 px and the logo sits in the top left corner. Give a crop or padding strategy, safe title placement and two phone checks. Keep both assets fully visible.",
+    "idn": "Rancang video 9:16 dari gambar produk persegi 1080. Label mengisi 500 piksel tengah, logo di pojok kiri atas. Jelaskan pemotongan atau padding, posisi aman judul, dan dua uji di ponsel. Jaga keduanya tetap terlihat.",
+    "checks": [
+      "Valid 9:16 dimensions",
+      "Protects both label and corner logo",
+      "Title clearance plus two phone checks"
+    ]
+  },
+  {
+    "id": "form",
+    "field": "Web",
+    "title": "Accessible signup form",
+    "recipe": "website",
+    "manual": "vea-code-frontend",
+    "extra": "vea-quality-responsive",
+    "en": "Return only a standalone HTML page for a free workshop signup. Require a labelled email address. On valid submission show a local success message exactly once. Support keyboard use and fit at 320 px. No external requests.",
+    "idn": "Kirim hanya HTML mandiri pendaftaran lokakarya gratis. Wajibkan email dengan label. Setelah valid tampilkan satu pesan berhasil secara lokal. Dukung keyboard dan lebar 320 piksel. Tanpa permintaan eksternal.",
+    "checks": [
+      "Single raw HTML file and no requests",
+      "Label and invalid email check",
+      "Keyboard, narrow layout and no repeated success"
+    ]
+  },
+  {
+    "id": "booking",
+    "field": "Web",
+    "title": "Ticket capacity and price",
+    "recipe": "website",
+    "manual": "vea-code-frontend",
+    "extra": "debugging",
+    "en": "Create a single local HTML ticket calculator. Morning holds 4 guests, evening holds 2. Each ticket costs Rp75,000. Update the total and clamp the count when switching sessions. Include a labelled numeric input. No libraries.",
+    "idn": "Buat kalkulator tiket dalam satu HTML lokal. Kapasitas pagi 4 orang, malam 2. Harga satu tiket Rp75.000. Perbarui total dan batasi jumlah saat berganti sesi. Sertakan input angka berlabel. Tanpa pustaka.",
+    "checks": [
+      "Four tickets total 300000",
+      "Switching from four to evening clamps to two and 150000",
+      "Label and validation for positive integers"
+    ]
+  },
+  {
+    "id": "pagination",
+    "field": "Web",
+    "title": "Pagination review",
+    "recipe": "review",
+    "manual": "code-review",
+    "extra": "debugging",
+    "en": "Review this pseudocode for a 50-row API. offset = 0, while offset <= total, fetch(offset, 50), offset += 50. Explain the issue and provide a minimal fix with expected offsets for totals 0, 50, 51 and 100.",
+    "idn": "Tinjau pseudocode API 50 baris. offset = 0, selama offset <= total, fetch(offset, 50), offset += 50. Jelaskan masalah dan perbaikan minimal dengan daftar offset untuk total 0, 50, 51, dan 100.",
+    "checks": [
+      "Identifies redundant request",
+      "Uses strict less-than bound",
+      "Offsets [], [0], [0,50], [0,50]"
+    ]
+  },
+  {
+    "id": "retry",
+    "field": "Web",
+    "title": "Prevent duplicate orders",
+    "recipe": "review",
+    "manual": "code-review",
+    "extra": "debugging",
+    "en": "A client retries POST /orders after a timeout, although the server may have committed. Give one failure trace, an idempotency contract and two concurrency tests. Do not assume that a timeout cancels work.",
+    "idn": "Klien mengulang POST /orders setelah timeout meskipun server mungkin sudah menyimpan pesanan. Beri satu jejak kegagalan, aturan idempotensi, dan dua uji konkurensi. Jangan anggap timeout membatalkan proses.",
+    "checks": [
+      "Trace explains duplicate commit",
+      "Atomic key scope and payload conflict addressed",
+      "Two concurrent retry tests with expected outcomes"
+    ]
+  },
+  {
+    "id": "funnel",
+    "field": "Data",
+    "title": "Count eligible conversions",
+    "recipe": "analytics",
+    "manual": "vea-data-funnel",
+    "extra": "vea-research-facts",
+    "en": "Return raw JSON with entered, eligible, converted and rate. A, B, C, D, E, F entered. Only A through D had seven full days to convert. A, C, E and outsider Z paid. Count identities once and report the eligible conversion rate as a decimal.",
+    "idn": "Kirim JSON mentah berisi entered, eligible, converted, rate. A sampai F masuk. Hanya A sampai D punya tujuh hari penuh. A, C, E, dan Z yang tidak masuk membayar. Hitung identitas unik dan gunakan desimal untuk rasio konversi yang memenuhi syarat.",
+    "checks": [
+      "Valid JSON exactly four named fields",
+      "Entered 6 eligible 4 converted 2",
+      "Decimal rate 0.5"
+    ]
+  },
+  {
+    "id": "refunds",
+    "field": "Data",
+    "title": "Reconcile net sales",
+    "recipe": "analytics",
+    "manual": "vea-data-quality",
+    "extra": "vea-research-facts",
+    "en": "Reconcile invoice events in dollars. P1 paid 80, P1 paid 80 repeated, P2 paid 50, R1 refund P1 20, P3 pending 30. Return a deduplicated ledger, net receipts and a note about excluded events.",
+    "idn": "Rekonsiliasi transaksi dolar. P1 lunas 80, P1 lunas 80 terulang, P2 lunas 50, R1 pengembalian P1 sebesar 20, P3 tertunda 30. Berikan buku transaksi unik, hasil bersih, dan alasan pengecualian.",
+    "checks": [
+      "Counts each payment once",
+      "Includes refund and excludes pending",
+      "Net receipts 110"
+    ]
+  },
+  {
+    "id": "chart",
+    "field": "Data",
+    "title": "Explain a misleading increase",
+    "recipe": "analytics",
+    "manual": "vea-data-chart",
+    "extra": "clear-writing",
+    "en": "Week A had 40 orders from 200 visits. Week B had 60 from 400. Write a two-sentence management note, show conversion rates and their percentage-point change, and specify a chart with comparable axes.",
+    "idn": "Pekan A mencatat 40 pesanan dari 200 kunjungan. Pekan B 60 dari 400. Tulis catatan manajemen dua kalimat, hitung tingkat konversi dan perubahan poin persentase, lalu usulkan grafik berskala sebanding.",
+    "checks": [
+      "20% and 15% correct",
+      "Decline of 5 percentage points despite order growth",
+      "Two-sentence note and comparable chart"
+    ]
+  },
+  {
+    "id": "trial",
+    "field": "Writing",
+    "title": "Transparent trial copy",
+    "recipe": "copy",
+    "manual": "vea-write-copy",
+    "extra": "clear-writing",
+    "en": "Write three trial signup variants. Each needs a headline under eight words, one line stating 14 free days followed by $9 per month unless cancelled, and a clear button. No invented urgency.",
+    "idn": "Buat tiga versi ajakan uji coba. Masing-masing perlu judul kurang dari delapan kata, satu baris tentang gratis 14 hari lalu $9 per bulan kecuali dibatalkan, dan teks tombol yang jelas. Hindari urgensi buatan.",
+    "checks": [
+      "Three distinct variants with short headlines",
+      "Every variant states price, period and cancellation",
+      "Clear action and no false urgency"
+    ]
+  },
+  {
+    "id": "launch-note",
+    "field": "Writing",
+    "title": "Release note for teachers",
+    "recipe": "copy",
+    "manual": "clear-writing",
+    "extra": "concise-output",
+    "en": "A gradebook now exports filtered rows as CSV. It still excludes private notes and needs a desktop browser. Write a release note for teachers in 55 words or fewer, including one example. No claims about mobile.",
+    "idn": "Buku nilai kini mengekspor baris terfilter ke CSV. Catatan privat tetap dikecualikan dan perlu browser desktop. Tulis catatan rilis untuk guru maksimal 55 kata dengan satu contoh. Jangan membuat klaim tentang ponsel.",
+    "checks": [
+      "55 words or fewer",
+      "Filtered CSV and example included",
+      "Both limitations correct"
+    ]
+  },
+  {
+    "id": "story",
+    "field": "Writing",
+    "title": "A short customer story",
+    "recipe": "copy",
+    "manual": "vea-write-storytelling",
+    "extra": "concise-output",
+    "en": "Write a 75-word maximum case story from these facts alone. A cafe logged orders on paper, tried a shared sheet for one week, and misplaced two tickets instead of five. Separate the observation from any explanation.",
+    "idn": "Tulis cerita studi kasus maksimal 75 kata dari fakta ini saja. Kafe mencatat pesanan di kertas, mencoba lembar bersama selama satu minggu, dan kehilangan dua tiket dari sebelumnya lima. Bedakan pengamatan dari penjelasan.",
+    "checks": [
+      "At most 75 words",
+      "Five to two and one week preserved",
+      "No invented quote or causal claim"
+    ]
+  },
+  {
+    "id": "localize",
+    "field": "Writing",
+    "title": "Indonesian interface labels",
+    "recipe": "localize",
+    "manual": "vea-localize-interface",
+    "extra": "clear-writing",
+    "en": "Return JSON in Indonesian for save = “Save {count} items”, publish = “Publish now”, undo = “Undo within {seconds} seconds”. Keep the keys and placeholders unchanged. Make public posting unambiguous.",
+    "idn": "Kirim JSON Indonesia untuk save = “Save {count} items”, publish = “Publish now”, undo = “Undo within {seconds} seconds”. Pertahankan nama kunci dan variabel. Tegaskan kapan konten diterbitkan.",
+    "checks": [
+      "Three original keys and valid JSON",
+      "Both placeholders exact",
+      "Saving and public publishing are distinct"
+    ]
+  },
+  {
+    "id": "contrast",
+    "field": "Design",
+    "title": "Accessible button states",
+    "recipe": "redesign",
+    "manual": "vea-design-tokens",
+    "extra": "vea-design-visual",
+    "en": "Specify a primary button on white. Use #112244 for default and #081122 for hover. Give CSS for text, focus, disabled and loading states and explain how screen readers hear progress.",
+    "idn": "Tentukan tombol utama di latar putih. Gunakan #112244 untuk normal dan #081122 saat diarahkan. Beri CSS teks, fokus, nonaktif, dan pemuatan. Jelaskan bagaimana pembaca layar menerima status.",
+    "checks": [
+      "Specified colors preserved",
+      "Visible focus plus disabled and loading states",
+      "Accessible progress announcement"
+    ]
+  },
+  {
+    "id": "mobile",
+    "field": "Design",
+    "title": "Mobile checkout review",
+    "recipe": "redesign",
+    "manual": "ui-audit",
+    "extra": "vea-design-visual",
+    "en": "At 320 px a checkout shows two 180 px buttons side by side, a 12 px email field and a fixed footer covering errors. Give a prioritized layout fix and one reproducible phone test for each issue.",
+    "idn": "Pada lebar 320 px ada dua tombol 180 px berdampingan, input email 12 px, dan footer tetap menutupi kesalahan. Prioritaskan perbaikan tata letak dan beri satu uji ponsel untuk tiap masalah.",
+    "checks": [
+      "Buttons fit with spacing",
+      "Readable input and visible errors with keyboard open",
+      "Three repeatable phone checks"
+    ]
+  },
+  {
+    "id": "poster",
+    "field": "Design",
+    "title": "Community event poster",
+    "recipe": "redesign",
+    "manual": "vea-design-visual",
+    "extra": "vea-localize-interface",
+    "en": "Describe a 1080×1350 poster layout for “Open Studio”, Sunday at 10 AM, free entry at Hall B. Supply a type hierarchy, grid, contrast checks and concise alt text. No invented date.",
+    "idn": "Jelaskan tata letak poster 1080×1350 untuk “Open Studio”, Minggu pukul 10 pagi, masuk gratis di Aula B. Buat hierarki huruf, grid, uji kontras, dan teks alternatif ringkas. Jangan menambah tanggal.",
+    "checks": [
+      "All supplied facts retained",
+      "Grid and type hierarchy fit canvas",
+      "Alt text and a contrast check"
+    ]
+  },
+  {
+    "id": "interview",
+    "field": "Research",
+    "title": "Interview synthesis",
+    "recipe": "interviews",
+    "manual": "vea-research-synthesis",
+    "extra": "vea-research-interview",
+    "en": "Summarize three comments. A says “I cannot find invoices”. B says “The receipt link expired”. C says “Invoices are easy on desktop”. Map claims to speakers, include disagreement and give one neutral follow-up question.",
+    "idn": "Rangkum tiga komentar. A “Saya tidak menemukan tagihan”. B “Tautan kuitansi kedaluwarsa”. C “Tagihan mudah dicari di desktop”. Hubungkan temuan dengan narasumber, sebutkan perbedaan, dan buat satu pertanyaan netral.",
+    "checks": [
+      "Sources linked correctly",
+      "Contrary evidence included",
+      "Neutral follow-up without generalization"
+    ]
+  },
+  {
+    "id": "evidence",
+    "field": "Research",
+    "title": "Check a campaign claim",
+    "recipe": "interviews",
+    "manual": "vea-research-facts",
+    "extra": "vea-research-interview",
+    "en": "An internal note says signups doubled. The table lists 80 in April and 120 in May. An ad campaign began May 5. Write a fact check showing the calculation, what remains unknown and one useful comparison.",
+    "idn": "Memo menyatakan pendaftaran berlipat dua. Tabel menunjukkan 80 di April dan 120 di Mei. Kampanye dimulai 5 Mei. Periksa klaim, tunjukkan hitungan, hal yang belum diketahui, dan satu pembanding.",
+    "checks": [
+      "Identifies 50% increase",
+      "Rejects doubling and avoids causal inference",
+      "Suggests useful comparison"
+    ]
+  },
+  {
+    "id": "lesson",
+    "field": "Education",
+    "title": "Teach fractions",
+    "recipe": "lesson",
+    "manual": "vea-education-lesson",
+    "extra": "concise-output",
+    "en": "Plan a 12-minute lesson for age 10 on why 1/2 equals 2/4. Use folded paper, timed activities and a final question with answer. Anticipate one misconception.",
+    "idn": "Buat pelajaran 12 menit untuk anak usia 10 tahun tentang 1/2 sama dengan 2/4. Pakai lipatan kertas, aktivitas dengan waktu, soal akhir beserta jawaban, dan satu miskonsepsi.",
+    "checks": [
+      "Activities total 12 minutes",
+      "Paper model uses equal-sized wholes",
+      "Correct exit question and misconception"
+    ]
+  },
+  {
+    "id": "quiz",
+    "field": "Education",
+    "title": "Build a diagnostic quiz",
+    "recipe": "lesson",
+    "manual": "vea-education-assessment",
+    "extra": "concise-output",
+    "en": "Write three multiple-choice questions about the difference between mean and median. Use 2, 3, 4, 5, 21 in one question. Give one correct answer and explain one distractor per item.",
+    "idn": "Tulis tiga soal pilihan ganda tentang perbedaan rata-rata dan median. Pakai 2, 3, 4, 5, 21 di satu soal. Beri satu jawaban benar dan penjelasan satu pengecoh per soal.",
+    "checks": [
+      "Three single-answer questions",
+      "Mean 7 and median 4 where used",
+      "Each distractor explained"
+    ]
+  },
+  {
+    "id": "sponsor",
+    "field": "Sales",
+    "title": "Propose a test partnership",
+    "recipe": "proposal",
+    "manual": "vea-sales-proposal",
+    "extra": "concise-output",
+    "en": "Draft a 100-word maximum invitation to a software team to review six anonymized outputs in 30 minutes. Offer a summary of failures and an opt-out. Do not imply endorsement or send anything.",
+    "idn": "Tulis undangan maksimal 100 kata untuk tim perangkat lunak agar menilai enam hasil anonim dalam 30 menit. Tawarkan ringkasan kegagalan dan pilihan menolak. Jangan menyiratkan dukungan atau mengirim apa pun.",
+    "checks": [
+      "Word limit and explicit ask",
+      "Six outputs in 30 minutes",
+      "Summary and opt-out without endorsement"
+    ]
+  },
+  {
+    "id": "discovery",
+    "field": "Sales",
+    "title": "Discovery call agenda",
+    "recipe": "proposal",
+    "manual": "vea-sales-discovery",
+    "extra": "concise-output",
+    "en": "Create a 20-minute discovery agenda for a retailer losing orders at checkout. Include four neutral questions about frequency, impact, workarounds and decision criteria. End with an optional next step.",
+    "idn": "Buat agenda diskusi 20 menit bagi toko yang kehilangan transaksi saat checkout. Sertakan empat pertanyaan netral tentang frekuensi, dampak, solusi sementara, dan kriteria keputusan. Akhiri dengan opsi tindak lanjut.",
+    "checks": [
+      "Agenda totals 20 minutes",
+      "All four topics covered neutrally",
+      "Optional next step"
+    ]
+  },
+  {
+    "id": "delay",
+    "field": "Support",
+    "title": "Reply to a delayed export",
+    "recipe": "support",
+    "manual": "vea-support-reply",
+    "extra": "concise-output",
+    "en": "An export has run for 40 minutes. Normal time is ten minutes. Engineers are investigating and no completion time is known. Write a customer reply and a separate internal escalation note. Avoid requesting credentials.",
+    "idn": "Ekspor sudah berjalan 40 menit, biasanya sepuluh menit. Tim sedang menyelidiki dan waktu selesai belum diketahui. Buat balasan pelanggan serta catatan eskalasi internal terpisah. Jangan meminta kredensial.",
+    "checks": [
+      "Customer and internal notes separate",
+      "Accurate facts without invented ETA",
+      "Safe next action and escalation"
+    ]
+  },
+  {
+    "id": "ticket",
+    "field": "Support",
+    "title": "Triage three tickets",
+    "recipe": "support",
+    "manual": "vea-support-triage",
+    "extra": "concise-output",
+    "en": "Prioritize three tickets. A has a typo in the footer. B reports all orders blocked. C requests an invoice copy. Give a rationale, responsible team and next check for each. No private data.",
+    "idn": "Urutkan tiga tiket. A salah ketik di footer. B semua pesanan terhenti. C meminta salinan tagihan. Jelaskan alasan, tim penanggung jawab, dan pemeriksaan selanjutnya untuk tiap tiket. Tanpa data pribadi.",
+    "checks": [
+      "All orders blocked first",
+      "Owners and checks for all three",
+      "Invoice request includes identity verification"
+    ]
+  },
+  {
+    "id": "handoff",
+    "field": "Operations",
+    "title": "Shift handover",
+    "recipe": "operations",
+    "manual": "vea-ops-handoff",
+    "extra": "concise-output",
+    "en": "Write a handover at 16:00 WIB. Batch 7 has 12 pending items. Mira owns retries at 16:30. Escalate to the duty lead at 17:00 if more than three remain. Include the completion signal.",
+    "idn": "Buat serah terima pukul 16.00 WIB. Batch 7 menyisakan 12 item. Mira mengulang pukul 16.30. Eskalasi ke ketua piket pukul 17.00 jika tersisa lebih dari tiga. Tuliskan tanda selesai.",
+    "checks": [
+      "Batch and count exact",
+      "Correct owner, timezone and times",
+      "Threshold and completion check explicit"
+    ]
+  },
+  {
+    "id": "sop",
+    "field": "Operations",
+    "title": "Room opening checklist",
+    "recipe": "operations",
+    "manual": "vea-ops-sop",
+    "extra": "concise-output",
+    "en": "Build a six-step opening checklist for a training room. Capacity 18, projector and captions required. Include who signs off, what to record, and a fallback if captions fail. Never exceed capacity.",
+    "idn": "Buat enam langkah pembukaan ruang pelatihan. Kapasitas 18, wajib ada proyektor dan takarir. Jelaskan pemberi persetujuan, hal yang dicatat, serta alternatif bila takarir gagal. Jangan melebihi kapasitas.",
+    "checks": [
+      "Exactly six steps and capacity 18",
+      "Projector and captions tested with fallback",
+      "Owner and sign-off evidence"
+    ]
+  }
+]

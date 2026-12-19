@@ -3,7 +3,8 @@ const {cases,skills,stats}=DATA
 const $=id=>document.getElementById(id)
 const all=(q,root=document)=>Array.from(root.querySelectorAll(q))
 const main=$('main')
-const plannerTitle=document.title
+const boardTitle=document.title
+const plannerTitle='Workflow planner · VEA Lab'
 const plannerHelp=$('planner-help').outerHTML
 const plannerIntro=$('planner-intro').outerHTML
 const keys=Object.keys(cases)
@@ -215,7 +216,7 @@ function editor(){
     })
   }
 }
-function catalog(){
+function catalog(key){
   const packs=Array.from(new Set(ids.flatMap(k=>skills[k].packs))).sort()
   main.innerHTML=intro('Skill','library','Search by alias or task in English or Indonesian. Open a skill to see its output or add several to a custom plan.')+
    '<div class="filters"><label class="field">Search skills<input type="search" id="query" placeholder="Try konversi, support or vea-code-ui"></label><label class="field">Field<select id="pack">'+pairs([['','All fields'],...packs.map(x=>[x,title(x)])],'')+'</select></label><button class="outline" id="clear">Clear</button></div>'+
@@ -270,7 +271,9 @@ function catalog(){
   $('query').oninput=filter
   $('pack').onchange=filter
   $('clear').onclick=()=>{$('query').value='';$('pack').value='';filter();$('query').focus()}
+  if(ids.includes(key))$('query').value=key
   filter()
+  if(ids.includes(key)&&$('catalog').querySelector('details'))$('catalog').querySelector('details').open=true
 }
 function setup(){
   main.innerHTML=intro('Set up','VEA','Use a portable file, a local Python CLI or the read-only MCP service. Each provides instructions for your agent to follow.')+
@@ -284,31 +287,36 @@ function setup(){
 function route(){
   request?.abort()
   const [part,key]=location.hash.slice(1).split('/')
+  const current=part||'leaderboard'
+  const tabs=['leaderboard','prompts','optimize','skills','setup','planner','results']
+  document.body.dataset.view=tabs.includes(current)?current:'leaderboard'
+  all('#rail nav a').forEach(a=>{
+    if(a.hash==='#'+document.body.dataset.view)a.setAttribute('aria-current','page')
+    else a.removeAttribute('aria-current')
+  })
   if(part==='results'&&window.VEAR&&typeof window.VEAR.route==='function'){
-    all('nav a').forEach(a=>{if(a.getAttribute('href')==='#results')a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
     window.VEAR.route(location.hash)
     initialized=true
     return
   }
-  const views={skills:catalog,setup}
-  const page=Object.hasOwn(views,part)?part:'planner'
+  const views={skills:catalog,setup,planner,leaderboard:VEALab.board,prompts:VEALab.library,optimize:VEALab.optimize}
+  const page=Object.hasOwn(views,part)?part:'leaderboard'
   const wasChoice=document.activeElement?.classList.contains('choice')
   const wasPicker=document.activeElement?.id==='pick'
-  all('nav a').forEach(a=>{if(a.hash==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
-  if(page==='planner')planner(key)
-  else views[page]()
-  document.title=page==='planner'?plannerTitle:title(page)+' · VEA Lab'
-  if(wasChoice){
+  views[page](key)
+  document.title=page==='leaderboard'?boardTitle:page==='planner'?plannerTitle:title(page)+' · VEA Lab'
+  if(wasChoice&&page==='planner'){
     document.querySelector('.choice[aria-current]').focus({preventScroll:true})
     const work=document.querySelector('.work')
     if(work.getBoundingClientRect().top<0)work.scrollIntoView({block:'start'})
   }
-  else if(wasPicker)$('pick').focus({preventScroll:true})
+  else if(wasPicker&&page==='planner')$('pick').focus({preventScroll:true})
   else{
     window.scrollTo(0,0)
     if(initialized)main.focus({preventScroll:true})
   }
   initialized=true
 }
+VEALab.init()
 window.addEventListener('hashchange',route)
 route()

@@ -5,6 +5,8 @@ import json
 BASE = 'https://vea.manef.dev/'
 AUTHOR = 'Rahman Fakhru'
 PROFILE = 'https://github.com/rahmanef63'
+# Set the verified creator handle here to show the link on all three pages.
+COFFEE_HANDLE = ''
 CORE = PROFILE + '/vea'
 IMAGE = BASE + 'vea-lab.png'
 PAGES = {
@@ -17,6 +19,16 @@ PAGES = {
 }
 BYLINE = f'<a rel="author" href="{PROFILE}">{AUTHOR}</a>'
 LINKS = '<a href="/guide.html" hreflang="en">Quick guide</a> · <a href="/panduan.html" lang="id" hreflang="id">Panduan Indonesia</a>'
+
+
+def support_link(lang='en'):
+    if not COFFEE_HANDLE:
+        return ''
+    if not COFFEE_HANDLE.isascii() or not COFFEE_HANDLE.isalnum():
+        raise ValueError('Invalid Buy Me a Coffee handle')
+    label = 'Traktir saya kopi' if lang == 'id' else 'Buy me a coffee'
+    return (f'<a class="support" href="https://buymeacoffee.com/{COFFEE_HANDLE}" '
+            f'rel="noopener noreferrer"><span aria-hidden="true">☕</span> {label}</a>')
 
 
 def head(path):
@@ -57,7 +69,7 @@ def head(path):
 
 def intro():
     return f"""<div class="intro" id="planner-intro">
-<div><h1>Plan an <i>AI workflow</i></h1><div class="credit">By {BYLINE}</div></div>
+<h1>Plan an <i>AI workflow</i></h1>
 <p>VEA picks the skills your AI agent needs and puts them in order. Choose a task to see what to produce and how to check each step.<br>{LINKS}</p>
 </div>"""
 
@@ -80,11 +92,13 @@ h2{{font-size:clamp(27px,4vw,34px);margin-top:1.6em}}
 a{{color:#233cc9;text-underline-offset:3px}}small{{color:#595f69}}li{{margin-bottom:10px}}
 pre{{white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;background:#e9ecff;font:16px/1.55 monospace;border-radius:10px}}
 @media(prefers-color-scheme:dark){{body{{background:#191c21;color:#faf9f5}}a{{color:#b5c3ff}}pre{{background:#252d45}}small{{color:#d9dad6}}}}
+footer{{border-top:1px solid #d9dad6;margin-top:2rem;padding-top:1rem;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}}
+.support{{font:600 14px Arial;text-decoration:none;padding:12px 16px;border-radius:24px;background:#ffdd64;color:#191c21}}
 </style></head><body>
 <nav><a href="/">VEA Lab</a><a lang="{t('id','en')}" href="/{t('panduan','guide')}.html">{t('Bahasa Indonesia','English')}</a></nav>
 <main><article>
 <h1>{t('How to plan an AI agent workflow with VEA','Cara menyusun alur kerja agen AI dengan VEA')}</h1>
-<small>{t('By','Oleh')} {BYLINE} · VEA {escape(version)}</small>
+<small>VEA {escape(version)}</small>
 <p>{t('VEA helps you decide which skills an AI agent needs, in what order to use them and how to verify each result. VEA Lab lets you inspect the plan before giving it to your agent.', 'VEA membantu kamu memilih keterampilan yang dibutuhkan agen AI, mengurutkan langkah kerja, dan menentukan cara memeriksa hasilnya. Di VEA Lab, kamu bisa meninjau rencana itu sebelum memberikannya ke agen.')}</p>
 <h2>{t('What does a plan look like?', 'Seperti apa contoh rencananya?')}</h2>
 <p>{t('Say you need a registration page for a free 45-minute workshop. What happens if someone submits the same email twice?', 'Misalnya, kamu ingin membuat halaman pendaftaran lokakarya gratis berdurasi 45 menit. Apa yang terjadi kalau peserta mendaftar dua kali dengan alamat email yang sama?')}</p>
@@ -103,7 +117,9 @@ python3 vea.py start website --profile core --skill growth-seo</code></pre>
 <h2>{t('Does VEA run the work?', 'Apakah VEA menjalankan tugasnya?')}</h2>
 <p>{t('VEA supplies a plan and guides. You or your agent carry out the steps. Replaying a plan checks routing consistency. It cannot establish how well a model will perform on your task.', 'VEA menyediakan rencana dan panduan. Kamu atau agenmu yang menjalankan langkahnya. Pengujian ulang rencana memeriksa konsistensi pemilihan keterampilan. Kualitas hasil model perlu diuji pada tugasmu sendiri.')}</p>
 <p><a href="/#results">{t('See results and limitations','Lihat hasil dan batas pengujian')}</a> · <a href="{CORE}">{t('VEA source','Kode sumber VEA')}</a> · <a href="{CORE}/blob/main/docs/examples.md">{t('More examples','Contoh lain')}</a></p>
-</article></main></body></html>
+</article></main>
+<footer><small>{t('By','Oleh')} {BYLINE}</small>{support_link(lang)}</footer>
+</body></html>
 """
 
 

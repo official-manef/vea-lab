@@ -136,7 +136,9 @@ td:first-child,th:first-child{text-align:left;padding-left:0}
 .rona td span{display:inline-block;min-width:5em;color:var(--accent);font-size:var(--sm)}
 @media(max-width:580px){.rona td span{display:block}}
 footer{flex-wrap:wrap;gap:8px 24px;border-top:var(--rule);padding:22px 0 30px;margin-top:62px;font-size:var(--sm);color:var(--muted)}
-footer span:first-child{margin-right:auto}
+footer>span:first-child{margin-right:auto}
+footer .support{font-weight:600;background:#ffdd64;color:#191c21;padding:0 16px;border-radius:24px;min-height:44px}
+footer .support:hover{text-decoration:underline}
 dialog{background:var(--paper);color:var(--ink);padding:24px;border:var(--rule);max-width:min(90vw,530px)}
 dialog form{text-align:right}textarea{width:100%;min-height:150px;margin-top:12px}
 dialog::backdrop{background:#10132077}
@@ -181,7 +183,7 @@ dialog::backdrop{background:#10132077}
  .plot .line{gap:6px 10px}
  .data{font-size:13px}.data td,.data th{padding-inline:3px}
  .buttons .quiet,.buttons .solid,.buttons .outline{padding-inline:10px}
- footer span:first-child{width:100%}
+ footer>span:first-child{width:100%}
 }
 main:focus{outline:none}
 .pin{cursor:pointer}
@@ -195,8 +197,7 @@ main:focus{outline:none}
 #basket .command{margin:10px 0}
 @media(max-width:580px){.traverse{font-size:13px}.command{display:grid;grid-template-columns:minmax(0,1fr) auto}.command button{font-size:13px;padding:8px}.work .bar{gap:4px}}
 
-.credit{font-size:var(--sm);color:var(--muted);margin-top:10px}
-.credit a,#planner-intro p a,footer a[rel=author]{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+#planner-intro p a,footer a[rel=author]{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 #planner-intro p a{display:inline-block;font-size:14px;margin-top:7px}
 #planner-intro h1{font-size:clamp(39px,4.35vw,67px)}
 @media(max-width:940px){#planner-intro{display:block}#planner-intro p{margin:14px 0 0;max-width:65ch}}
@@ -205,4 +206,3 @@ main:focus{outline:none}
 #planner-help h2{font-size:var(--section)}
 #planner-help p{margin:14px 0 20px;line-height:1.55;color:var(--muted);max-width:72ch}
 #planner-help a{display:inline;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
-.credit a{display:inline}

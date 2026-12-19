@@ -6,7 +6,7 @@ from pathlib import Path
 
 out = Path(sys.argv[1]).resolve()
 required = {
-    'leaderboard.html', 'prompt-studio.html', 'benchmarks.html', 'pilot.html', 'guide.html', 'panduan.html', 'sitemap.xml', 'robots.txt', 'llms.txt', 'vea-lab.png',
+    'lab.html', 'leaderboard.html', 'prompt-studio.html', 'benchmarks.html', 'pilot.html', 'guide.html', 'panduan.html', 'sitemap.xml', 'robots.txt', 'llms.txt', 'vea-lab.png',
     'index.html', 'LICENSE.txt', 'NOTICE.txt', 'LICENSE-APACHE-2.0.txt',
     'api/mcp.py', 'api/compact.py',
     '_vea/__init__.py', '_vea/data.py', '_vea/vea_rank.py', '_vea/vea_engine.py',
@@ -17,14 +17,18 @@ assert actual == required, (sorted(required - actual), sorted(actual - required)
 assert not any('__pycache__' in p.parts or p.suffix in ('.pyc', '.env') or p.name.startswith('.')
                for p in out.rglob('*')), 'cache or hidden private file in export'
 
-html = (out / 'index.html').read_text(encoding='utf8')
+home = (out / 'index.html').read_text(encoding='utf8')
+html = (out / 'lab.html').read_text(encoding='utf8')
+assert 'noindex,follow' in html and 'noindex' not in home
+assert '<meta name="theme-color" content="#fcfaf8">' in home and '%%' not in home
+assert '<vea-sources>' in home and 'const RAW=' in home and 'const DATA=' not in home
 assert '%%' not in html, 'unreplaced template placeholder'
 assert not re.search(r'<script[^>]+\bsrc\s*=', html, re.I), 'external script tag in standalone export'
 assert not re.search(r'<link[^>]+rel=["\']?stylesheet', html, re.I), 'external stylesheet in standalone export'
 for token in ('const DATA=', 'window.VEAR', 'evidence', 'rona', 'three-files', 'compare', 'methodology'):
     assert token in html, 'missing built token: ' + token
 for forbidden in ('session_token', 'api_key', 'BEGIN PRIVATE KEY', 'OLLAMA_API_KEY', 'GITHUB_TOKEN'):
-    assert forbidden not in html, 'private token leaked: ' + forbidden
+    assert forbidden not in html and forbidden not in home, 'private token leaked: ' + forbidden
 assert 'raw restricted' in html, 'restricted-access marker missing'
 for name in ('api/mcp.py', 'api/compact.py'):
     text = (out / name).read_text(encoding='utf8')
@@ -56,6 +60,9 @@ for row in studio['db'].values():
     assert row['templates'].keys()==studio['names'].keys()
     assert all(set(v)=={'','json','html','srt'} for v in row['templates'].values())
 overview=embedded(page('leaderboard.html'),'const RAW=')
+assert embedded(home, 'const RAW=') == overview
+assert embedded(home, '(() => {\n  const sources = ') == refs
+assert home.split('<style>',1)[1].split('</style>',1)[0] == page('leaderboard.html').split('<style>',1)[1].split('</style>',1)[0]
 evidence=embedded(html,'const DATA=')['evidence']
 assert set(overview['study'])==set(evidence['studies'])
 for key, study in overview['study'].items():
@@ -85,7 +92,7 @@ assert set(credits['avatars']) <= owners and credits['avatars']
 for owner, encoded in credits['avatars'].items():
     image = base64.b64decode(encoded, validate=True)
     assert image[:4] == b'RIFF' and image[8:12] == b'WEBP' and len(image) <= 12000
-for name in ('leaderboard.html','prompt-studio.html'):
+for name in ('index.html','leaderboard.html','prompt-studio.html'):
     view = (out/name).read_text(encoding='utf8')
     assert embedded(view, 'const credits = ') == credits
     assert 'Rahman Fakhru' in view

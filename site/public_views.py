@@ -1,5 +1,6 @@
 """Build the client-only views from approved, local VEA sources."""
 import base64
+import discovery
 import json
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -182,7 +183,20 @@ def public_results(evidence):
     return dict(study=result, tasks=load(base / 'tasks.json'), news=evidence['changes'][:7])
 
 
-def overview(evidence, strip):
+def overview(evidence, strip, *, home=False):
+    # Keep the standalone preview unindexed. The public root owns the social
+    # metadata, canonical URL, author and links accessible without JavaScript.
+    meta = discovery.head('') if home else """<title>VEA Lab Leaderboard — Model and guide results</title>
+<link rel="canonical" href="https://vea.manef.dev/leaderboard.html"><meta name="robots" content="noindex,follow">
+<meta name="description" content="Compare VEA pilot results, inspect paired outputs and explore the published guide, routing and transport tests.">"""
+    summary = f"""<section class="wrap" id="planner-help">
+<h1>Measuring AI with <em>agent skills</em></h1>
+<p>Compare AI models with and without VEA skill guides in our pilot studies.</p>
+<p><a href="/benchmarks.html">See benchmarks</a> · <a href="/pilot.html">Test VEA with your team</a></p>
+<p>{discovery.LINKS}</p>
+<p><a href="./lab.html#planner">Workflow planner</a> · <a href="./prompt-studio.html">Prompt Studio</a></p>
+</section>""" if home else ''
+    byline = 'By ' + discovery.BYLINE + discovery.support_link() if home else ''
     folder = HERE / 'overview'
     css = read(folder / 'leaderboard.css')
     for name in ('newsreader', 'newsreader-italic', 'dm-sans'):
@@ -190,6 +204,7 @@ def overview(evidence, strip):
         css = css.replace('%%' + name + '%%', encoded)
     script = read(folder / 'leaderboard.js').replace('/*__DATA__*/{}', inline(public_results(evidence)))
     return (read(folder / 'template.html').replace('%%CSS%%', css)
+            .replace('%%META%%', meta).replace('%%SUMMARY%%', summary).replace('%%BYLINE%%', byline)
             .replace('%%STRIP%%', strip).replace('%%OVERVIEW%%', script))
 
 

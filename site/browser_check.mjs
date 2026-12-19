@@ -89,7 +89,7 @@ const allExternalRequests = [];
 let browser;
 
 function fullUrl(hash = '') {
-  return baseUrl + (hash || '');
+  return baseUrl + '/lab.html' + (hash || '');
 }
 function ok(condition, message) {
   if (!condition) throw new Error(message);
@@ -962,11 +962,25 @@ function test(name, fn) {
 // ---------------------------------------------------------------------------
 
 async function runSuite() {
+  await test('Production home and historical deep links', async () => {
+    await withPage('Overview home',{viewport:{width:390,height:920}},async ({page}) => {
+      await page.goto(baseUrl + '/');
+      await page.locator('.hero h1').waitFor();
+      ok(await page.evaluate(()=>getComputedStyle(document.documentElement).backgroundColor==='rgb(252, 250, 248)'), 'Overview paper color');
+      ok(await page.locator('vea-sources').count()===1,'missing home sources');
+      await page.goto(baseUrl + '/#results/board/rona?metric=time');
+      await waitForResults(page);
+      ok(page.url()===baseUrl+'/lab.html#results/board/rona?metric=time','lost shared RONA URL');
+      await page.goto(baseUrl + '/#planner/website');
+      await page.locator('.step').first().waitFor();
+      ok(page.url()===baseUrl+'/lab.html#planner/website','lost planner link');
+    });
+  });
   for (const width of [390,1440]) {
     const title='Source marquee and searchable references @'+width;
     await test(title, async () => {
       await withPage(title,{viewport:{width,height:920},reducedMotion:'no-preference'},async ({page}) => {
-        for(const path of ['index.html','leaderboard.html','prompt-studio.html']){
+        for(const path of ['index.html','lab.html','leaderboard.html','prompt-studio.html']){
           await page.goto(new URL(path,baseUrl).href);
           const strip=page.locator('vea-sources');
           const tracks=strip.locator('.track');

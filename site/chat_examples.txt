@@ -1,0 +1,47 @@
+vea-video-caption|Video & audio|Takarir SRT|Buat SRT dwibahasa. Pada 0–2 detik terdengar “Welcome back”, lalu 2,5–5 detik “Let’s begin”. Bahasa Inggris di atas dan Indonesia di bawah. Keluarkan SRT mentah saja.
+vea-video-script|Video & audio|Naskah video|Tulis naskah Reels 30 detik tentang cara memisahkan sampah kertas dan plastik. Rancang satu aksi visual per kalimat.
+vea-video-storyboard|Video & audio|Storyboard|Buat storyboard 15 detik untuk peluncuran kedai kopi. Bagi menjadi lima shot dengan durasi, kamera, aksi, dan transisi.
+vea-video-clip|Video & audio|Klip pendek|Pilih bagian paling kuat untuk klip 12 detik dari transkrip ini. 0–5 dtk pembuka, 5–12 dtk masalah stok, 12–17 dtk akibat stok ganda, 17–23 dtk penutup. Jelaskan potongannya.
+vea-video-product|Video & audio|Video produk|Rencanakan video vertikal 15 detik untuk lampu meja lipat. Perlihatkan ukuran dan engsel tanpa mengarang daya atau ketahanan baterai.
+vea-video-motion|Video & audio|Motion graphics|Rancang animasi 8 detik pada 30 fps untuk grafik pendaftaran 40, 60 dan 75 peserta. Tulis urutan gerak dan waktu baca.
+vea-video-generate|Video & audio|Prompt untuk generator video|Siapkan tiga prompt video untuk adegan orisinal secangkir teh beruap di pagi hari. Pertahankan posisi cangkir dan arah cahaya. Jangan panggil generator.
+vea-video-voice|Video & audio|Narasi|Buat narasi Indonesia 15 detik untuk tur ruang kerja. Beri jeda saat kamera berpindah dari pintu ke meja.
+vea-audio-sfx|Video & audio|Efek suara|Buat daftar efek suara untuk animasi 6 detik. Pintu terbuka di detik 1, lampu menyala di detik 3, kamera berhenti di detik 5.
+vea-video-edit|Video & audio|Rencana penyuntingan|Ubah rencana video lanskap menjadi 9:16. Wajah narasumber di kiri dan grafik di kanan. Bandingkan crop dengan susunan bertumpuk.
+vea-video-analyze|Video & audio|Analisis adegan|Berdasarkan catatan saja, uraikan ritme video. Detik 0–2 produk, 2–9 demo, 9–12 ajakan. Tandai observasi yang masih memerlukan video asli.
+vea-video-style|Video & audio|Arah gaya video|Tentukan gaya visual orisinal untuk dokumenter urban tentang pedagang buku. Jelaskan warna, pencahayaan dan ritme.
+vea-video-audit|Video & audio|Pemeriksaan video|Buat daftar uji sebelum publikasi iklan 9:16 berdurasi 15 detik. Cek area aman, takarir dan audio di ponsel. Jangan menyatakan video telah diuji.
+vea-video-ffmpeg|Video & audio|Ekspor dengan FFmpeg|Susun perintah untuk mengubah demo.mov menjadi salinan MP4 H.264 dengan AAC. Jangan menimpa sumber. Jelaskan cara memeriksa hasil tanpa menjalankannya.
+vea-data-funnel|Data & riset|Rasio konversi|Ada 12 pendaftar. Delapan di antaranya sudah mengikuti program selama tujuh hari penuh. Tiga dari delapan itu membeli. Dua pendaftar baru juga membeli. Hitung konversi kelompok yang sudah lengkap dan sebutkan penyebutnya.
+vea-data-quality|Data & riset|Kualitas data|Cocokkan catatan penjualan dengan ID A 80 ribu, A 80 ribu, B 50 ribu dan refund R1 20 ribu untuk A. Hitung penerimaan bersih tanpa mencatat A dua kali.
+vea-data-chart|Data & riset|Visualisasi data|Usulkan grafik untuk penjualan Senin 100, Selasa 103, Rabu 99. Pilih skala yang tidak membesar-besarkan perbedaan.
+vea-research-facts|Data & riset|Pemeriksaan fakta|Sebuah memo mengklaim penjualan berlipat dua setelah promosi. Angka sebelum 50 dan sesudah 70. Periksa aritmetika serta batas klaim sebab akibat.
+vea-research-interview|Data & riset|Panduan wawancara|Susun enam pertanyaan netral untuk memahami penyebab peserta berhenti di modul kedua kursus daring.
+vea-research-synthesis|Data & riset|Sintesis wawancara|Kelompokkan masukan peserta. A sulit membaca teks, B sering kehilangan posisi video, C ingin huruf lebih besar. Bedakan pola dan pendapat tunggal.
+vea-education-lesson|Pendidikan|Rencana belajar|Buat aktivitas 20 menit untuk menjelaskan pecahan setara kepada siswa SD dengan kertas lipat.
+vea-education-assessment|Pendidikan|Kuis & rubrik|Buat lima soal pecahan beserta kunci dan penjelasan miskonsepsi untuk setiap opsi salah.
+vea-write-copy|Konten & bisnis|Copywriting|Tulis tiga versi ajakan mencoba kelas menulis gratis 30 menit untuk pemula. Tanpa janji hasil atau kelangkaan palsu.
+vea-write-humanize|Konten & bisnis|Sunting gaya bahasa|Sunting kalimat ini supaya mudah dipahami guru. “Pelaksanaan proses registrasi dapat dilakukan melalui kanal digital yang telah tersedia.”
+vea-write-storytelling|Konten & bisnis|Cerita pengguna|Ubah catatan ini menjadi cerita 120 kata tanpa menambah klaim. Pemilik toko mencatat pesanan dua kali. Tim mencoba satu buku bersama. Angka hasil belum dicatat.
+clear-writing|Konten & bisnis|Tulisan yang jelas|Jelaskan perubahan jadwal kelas dari Rabu pukul 14.00 ke Kamis pukul 16.00 dalam maksimal 50 kata. Tautan tetap sama.
+concise-output|Konten & bisnis|Ringkasan|Ringkas menjadi dua butir. Toko tutup Sabtu, buka lagi Senin pukul 09.00, pesanan lama tetap dikirim Jumat, biaya antar tidak berubah.
+vea-growth-seo|Konten & bisnis|SEO & pencarian|Siapkan judul halaman, deskripsi, dan tiga pertanyaan pembaca untuk panduan membuat takarir SRT Indonesia. Tandai asumsi yang perlu dicek.
+vea-localize-interface|Konten & bisnis|Lokalisasi antarmuka|Terjemahkan tombol “Save changes”, “Discard draft”, dan “Retry” ke bahasa Indonesia. Gunakan maksimal 18 karakter per label.
+vea-sales-proposal|Konten & bisnis|Proposal|Buat draf permintaan kredit untuk 20 panggilan API uji VEA. Jelaskan tujuan kalibrasi dan independensi publikasi. Jangan kirim.
+vea-sales-discovery|Konten & bisnis|Percakapan calon mitra|Siapkan agenda 20 menit untuk memahami kebutuhan tim penerjemah video yang ingin mengukur waktu koreksi.
+vea-support-reply|Operasional|Balasan pelanggan|Buat balasan atas keterlambatan pengiriman. Nomor pelacakan sudah tersedia, tetapi tanggal tiba belum terkonfirmasi.
+vea-support-triage|Operasional|Prioritas tiket|Urutkan tiga tiket. Semua pengguna gagal login, seorang pengguna ingin mengganti foto, dan tiga orang belum menerima bukti pembayaran.
+vea-ops-handoff|Operasional|Serah terima|Rangkum serah terima tim sore. Satu kiriman tertunda, pengemudi akan dihubungi pukul 17.00, status dua pesanan belum dikonfirmasi.
+vea-ops-sop|Operasional|Prosedur kerja|Susun prosedur buka studio sebelum kelas. Cek inventaris, proyektor, dan daftar peserta. Tambahkan langkah jika alat bermasalah.
+vea-design-visual|Desain|Arahan visual|Rancang poster 1080 × 1350 untuk kelas fotografi gratis, Minggu pukul 10.00 di Aula B. Sertakan hierarki dan teks alternatif.
+vea-design-tokens|Desain|Warna & tipografi|Susun peran warna dan skala huruf untuk layar belajar di siang dan malam hari. Sertakan cara mengukur kontras.
+vea-design-ui|Desain|Desain antarmuka|Susun tata letak tabel perbandingan model AI dengan filter bidang tugas, jumlah percobaan, dan hasil seri pada layar ponsel.
+ui-audit|Desain|Audit antarmuka|Audit rancangan checkout dari deskripsi. Label hilang saat mengetik, tombol bayar hanya berupa ikon, dan pesan gagal memakai warna saja. Prioritaskan perbaikan.
+requirements|Pemrograman|Spesifikasi produk|Ubah ide ini menjadi spesifikasi singkat. Pengguna memilih satu skill, mengetik tugas, melihat pratinjau, lalu menyalin prompt tanpa akun.
+vea-code-frontend|Pemrograman|Frontend|Buat contoh HTML mandiri untuk formulir pendaftaran lokakarya dengan label, validasi dan navigasi keyboard.
+vea-quality-responsive|Pemrograman|Tampilan responsif|Susun skenario pemeriksaan tabel yang melebar pada ponsel 360 piksel dan keyboard virtual yang menutupi tombol simpan.
+vea-code-animation|Pemrograman|Animasi dengan kode|Buat contoh animasi SVG mandiri untuk tiga batang grafik. Sertakan kontrol jeda dan mode pengurangan gerakan.
+vea-code-performance|Pemrograman|Performa web|Halaman memakai gambar utama 5 MB. Usulkan eksperimen untuk mengecek dampaknya pada LCP tanpa mengarang angka pengukuran.
+code-review|Pemrograman|Review kode|Tinjau fungsi JavaScript ini untuk daftar kosong dan angka nol. function avg(a) { return a.reduce((x,y)=>x+y,0) / a.length }
+debugging|Pemrograman|Diagnosis bug|Saat pencarian diubah cepat, jawaban permintaan lama menimpa hasil baru. Ajukan hipotesis, langkah reproduksi dan tes regresi.
+codebase-map|Pemrograman|Peta repo|Susun peta awal berdasarkan tiga nama file berikut. src/routes/home.ts, src/lib/list.ts, tests/list.test.ts. Pisahkan fakta dari dugaan dan sebutkan isi berkas yang diperlukan.

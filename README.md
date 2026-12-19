@@ -1,10 +1,12 @@
 # VEA Lab
 
-[Leaderboard](https://vea.manef.dev/) · [Prompt library](https://vea.manef.dev/#prompts/Video) · [Workflow optimizer](https://vea.manef.dev/#optimize) · [Partner with us](https://vea.manef.dev/pilot.html)
+[Leaderboard](https://vea.manef.dev/) · [Studio](https://vea.manef.dev/#studio) · [Prompt library](https://vea.manef.dev/#prompts/Video) · [Workflow optimizer](https://vea.manef.dev/#optimize) · [Partner with us](https://vea.manef.dev/pilot.html)
 
 Compare matched pilot results by task, switch between charts and tables or export a CSV. Each task has its own scale. Choose from 30 English and Indonesian briefs in 10 fields. Copy a brief with its suggested skill IDs or inspect the underlying recipe.
 
-[Field 1](evals/field_v1) is a proposed, offline-prepared evaluation with 3,000 scheduled trials. It has no measured scores yet. Its private reports can be inspected in the optimizer without uploading them. Run `node site/test_lab.mjs` and `python3 evals/field_v1/test_bench.py /path/to/vea` alongside the existing tests.
+[Field 1](evals/field_v1) is a proposed evaluation with 3,000 trials per language. No Field 1 scores have been measured. The optimizer can read a private report in the current tab. The leaderboard shows published pilot results only. Switch between individual checks and files that passed every check.
+
+Follow the [study guide](evals/FIELD-STUDY.md) for the [calibration budget](evals/calibration), [file checks](evals/field_v1/VERIFIERS.md), [paired comparisons](evals/field_v1/COMPARISONS.md), [control studies](evals/controls) and [private partner sessions](evals/partner).
 
 [Use the planner](https://vea.manef.dev/#planner) · [Combine skills](https://vea.manef.dev/#skills) · [Inspect results](https://vea.manef.dev/#results) · [Set up VEA](https://vea.manef.dev/#setup)
 
@@ -61,6 +63,9 @@ python3 site/build_evidence.py site
 PYTHONDONTWRITEBYTECODE=1 python3 site/test_evidence.py
 node site/test_results_core.mjs
 node site/test_results_io.mjs
+node site/test_lab.mjs
+node site/test_rankings.mjs
+node site/test_studio.mjs
 python3 site/render.py /path/to/pinned/vea-3.3.0
 node --check site/app.js
 python3 site/package.py /path/to/pinned/vea-3.3.0 /tmp/vea-export
@@ -102,3 +107,10 @@ The legacy CLI, bundle fixtures and [v1 documentation](docs/guide.md) are retain
 ### Historical v1 artifacts
 
 [Resource list](docs/resources.md) · [Changelog](CHANGELOG.md) · [Legacy test bundle](vea.skill). For new installs use [the current product](https://github.com/rahmanef63/vea).
+
+
+## Studio
+
+Open /#studio to compose a prompt with one public guide. The chat export contains 47 verified guides and license notices. The interactive prompt omits worked examples by default. JSON and SRT checks validate syntax and layout only. The deterministic planner remains separate.
+
+Copy, download and format checks run in the browser. Online mode uses the visitor's single-use OpenRouter key after an explicit click and a zero-price check. Prompt text is sent to OpenRouter and its selected provider. Free availability, privacy and rate limits can change. Device mode starts a worker on demand and downloads a checksum-pinned WebLLM runtime plus model resources. It needs WebGPU, network access for the initial load and sufficient device memory. Model files may be cached by the browser. No deployment key is required.

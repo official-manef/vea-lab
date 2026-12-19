@@ -11,6 +11,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 VERSION = "vea-field-1"
+PROTOCOL = "field-1.1"
+TASKS_DIGEST = "618bc1d30f71318861bc60b9615d84e8be0376134752d3653db649912bc36e67"
 GRAPH = "9847b355ff79a79bc92ac2f326921ebd4c4baf40b8b3942e81b09f87cdeb9ced"
 ARMS = ("plain", "manual", "bundle", "vea")
 REPEATS = 5
@@ -22,7 +24,14 @@ def require(ok, msg):
 
 
 def load(path):
-    return json.loads(Path(path).read_text(encoding="utf8"))
+    def unique(pairs):
+        require(len(dict(pairs)) == len(pairs), "Duplicate JSON key")
+        return dict(pairs)
+
+    def invalid(value):
+        raise ValueError("Non-finite JSON number")
+
+    return json.loads(Path(path).read_text(encoding="utf8"), object_pairs_hook=unique, parse_constant=invalid)
 
 
 def write(path, data):
@@ -32,15 +41,38 @@ def write(path, data):
 
 
 def digest(data):
-    return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False, allow_nan=False).encode()).hexdigest()
 
 
 def tasks():
     rows = load(HERE / "tasks.json")
+    require(digest(rows) == TASKS_DIGEST, "Frozen tasks changed. Review and version the protocol first.")
     require(len(rows) == len({x["id"] for x in rows}) == 30, "Expected 30 unique tasks")
     for x in rows:
         require(len(x["checks"]) == 3 and all(x["checks"]) and x["en"] and x["idn"], x["id"])
     return rows
+
+
+def task_plan(engine, graph, task):
+    """Resolve the same versioned task mapping for the UI and the offline packet."""
+    selected = task.get("route_skills")
+    if selected is not None:
+        require(isinstance(selected, list) and bool(selected) and len(set(selected)) == len(selected)
+                and set(selected) <= set(graph) - {"memory"} and task.get("route_note"), "Invalid custom route")
+        plan = engine.plan(graph, recipe="custom", skills=selected)
+    else:
+        plan = engine.plan(graph, recipe=task["recipe"])
+    ids = {key for stage in plan["stages"] for key in stage}
+    require("memory" not in ids and task["manual"] in ids, "Review the routing for " + task["id"])
+    require(task["extra"] in graph and task["extra"] not in ids | {"memory"}, "Invalid bundle control")
+    return plan
+
+
+def describe(engine, graph, task):
+    plan = task_plan(engine, graph, task)
+    note = task.get("route_note", "Uses the " + task["recipe"] + " recipe with its verified prerequisites.")
+    return dict(stages=plan["stages"], plan_id=plan["plan_id"], estimated_tokens=plan["estimated_tokens"],
+                reason=note, recipe=plan["recipe"], protocol=PROTOCOL)
 
 
 def prepare(core, folder, models, language="en", seed=1901):
@@ -50,15 +82,16 @@ def prepare(core, folder, models, language="en", seed=1901):
     sys.path.insert(0, str(core.resolve()))
     import vea
     import vea_engine as engine
-    require(Path(vea.__file__).resolve().parent == core.resolve(), "Unexpected checkout")
+    require(all(Path(mod.__file__).resolve().parent == core.resolve() for mod in (vea, engine)), "Unexpected checkout")
     graph = vea.graph()
     require(vea.VERSION == "3.3.0" and engine.digest(graph) == GRAPH, "Wrong core graph")
     catalog = vea.catalog()
-    library, templates, schedule = {}, {}, []
+    library, templates, schedule, routes = {}, {}, [], {}
     rng = random.Random(seed)
     rows = tasks()
     for task in rows:
-        plan = engine.plan(graph, task["recipe"])
+        plan = describe(engine, graph, task)
+        routes[task["id"]] = plan
         ordered = [s for stage in plan["stages"] for s in stage]
         pool = sorted(set(ordered + [task["manual"], task["extra"]]))
         require("memory" not in pool, "Local-only skill")
@@ -80,7 +113,7 @@ def prepare(core, folder, models, language="en", seed=1901):
     runs = [j for group in schedule for j in group]
     for i, row in enumerate(runs):
         row["id"] = f"r{i+1:04}"
-    data = dict(version=VERSION, graph=GRAPH, tasks=digest(rows), models=models,
+    data = dict(version=VERSION, protocol=PROTOCOL, graph=GRAPH, tasks=digest(rows), models=models, routes=routes,
                 language=language, seed=seed, library=library, templates=templates, runs=runs)
     data["batch"] = digest(data)
     folder.mkdir(parents=True, exist_ok=False)
@@ -93,7 +126,17 @@ def verified(folder):
     data = load(folder / "manifest.json")
     batch = data.pop("batch")
     require(batch == digest(data) and data["version"] == VERSION and data["tasks"] == digest(tasks())
-            and data["graph"] == GRAPH, "Batch or task set changed")
+            and data["graph"] == GRAPH and data.get("protocol") == PROTOCOL, "Batch or task set changed")
+    models = data["models"]
+    require(len(models) == len(set(models)) == 5 and data["language"] in ("en", "idn"),
+            "Invalid batch models or language")
+    expected = {(t["id"], m, a, r) for t in tasks() for m in models for a in ARMS
+                for r in range(1, REPEATS + 1)}
+    runs = data["runs"]
+    require(len(runs) == len(expected) and
+            all(j["id"] == f"r{i:04}" and type(j["repeat"]) is int for i, j in enumerate(runs, 1))
+            and {(j["task"], j["model"], j["arm"], j["repeat"]) for j in runs} == expected,
+            "Incomplete schedule or duplicate attempts")
     data["batch"] = batch
     return data
 
@@ -150,19 +193,31 @@ def blind(folder, raw):
     return packet
 
 
-def summarize(folder, raw, reviews):
+def reviewed_outcomes(folder, raw, reviews):
     data, private = verified(folder), load(folder / "private.json")
     require(private["batch"] == data["batch"] and private["raw"] == digest(raw), "Inputs changed after blinding")
     out = outcomes(data, raw)
     review = index(reviews, private["mapping"].keys())
     judged = {}
+    jobs = {j["id"]: j for j in data["runs"]}
+    by_task = {t["id"]: t for t in tasks()}
     for key, rid in private["mapping"].items():
         row = review[key]
+        require(rid in jobs and rid not in judged, "Unknown or duplicated review mapping")
+        task = by_task[jobs[rid]["task"]]
+        require(row["brief"] == task[data["language"]] and row["criteria"] == task["checks"],
+                "The review brief or criteria changed")
         require(row["output"] == out[rid]["output"], "Review output mismatch")
-        require(len(row["checks"]) == 3 and all(type(c) is bool for c in row["checks"]), "Check all three criteria")
+        require(isinstance(row["checks"], list) and len(row["checks"]) == 3
+                and all(type(c) is bool for c in row["checks"]), "Check all three criteria")
         require(row["revision_minutes"] is None or number(row["revision_minutes"]), "Bad revision minutes")
         judged[rid] = row
     require(set(judged) == {k for k, r in out.items() if r["status"] == "ok"}, "Missing review")
+    return data, out, judged
+
+
+def summarize(folder, raw, reviews):
+    data, out, judged = reviewed_outcomes(folder, raw, reviews)
     grouped = {}
     for job in data["runs"]:
         k = job["model"], job["task"], job["arm"]
@@ -179,10 +234,11 @@ def summarize(folder, raw, reviews):
         cells.append(dict(model=model, task=task, arm=arm, n=REPEATS, passed=wins,
                           failed=sum(x[2] is None for x in group),
                           mean_seconds=sum(x[1]["seconds"] for x in group)/REPEATS,
+                          total_usd=sum(usd) if None not in usd else None,
                           usd_per_pass=sum(usd)/wins if wins and None not in usd else None,
                           mean_revision_minutes=sum(minutes)/len(minutes) if minutes and None not in minutes else None))
     require(len(cells) == 600, "Incomplete report")
-    return dict(version=VERSION, batch=data["batch"], language=data["language"],
+    return dict(version=VERSION, protocol=PROTOCOL, models=data["models"], batch=data["batch"], language=data["language"],
                 tasks=data["tasks"], graph=GRAPH, cells=cells)
 
 

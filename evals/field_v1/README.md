@@ -15,14 +15,16 @@ A batch has five distinct, versioned model IDs × 30 tasks × four arms × five 
 | bundle | Alphabetical union of the recipe skills, manual pick and extra reference in one block |
 | vea | Verified guides in the stage order of the preselected VEA recipe |
 
-The treatment changes both ordering and context. A recipe is supplied in advance. This experiment does not test automatic intent detection, multi-turn execution, or the isolated effect of ordering. A manual expert workflow could outperform the single manual skill. A follow-up should compare identical skills in shuffled and planned order.
+The treatment changes both ordering and context. Each route is selected in advance. This experiment does not test automatic intent detection, multi-turn execution, or the isolated effect of ordering. A manual expert workflow could outperform the single manual skill. [Separate controls](../controls) compare identical guides in two dependency-safe orders where possible.
+
+Protocol `field-1.1` freezes the 30 tasks, bilingual briefs, rubrics and five explicit route corrections. Each route includes its manual reference as a design constraint. That overlap cannot be used as evidence of search quality. The site and the packet use the same planner and store the protocol, reason, stages, plan ID and estimated guide tokens. Changes to tasks require a new digest and protocol review. Keep reports from other task sets separate.
 
 ## Freeze the protocol before use
 
 1. Review the public task set and the three checks per task. Resolve ambiguities before freezing. Record both repository SHAs, model revision, provider, sampling settings, reasoning mode, token limits, cache policy, wall timeout, concurrency, tools, seed, language and approved spend cap. Do not change them between arms. Use fresh sessions without tools or shared history.
 2. If sponsored, calibrate separately on five representative non-scored examples × five model slots × four methods, one request each. Use actual usage and rates to approve a separate hard cap. Keep calibration and partner examples out of the 3,000. Never send secrets, personal information or partner material to the public kit.
 3. Keep the manifest, outputs and review packets outside the repository. Provide reviewers only with review.json. Require all three checks for a first-pass success. Do not treat a provider error as a missing observation or replace it with a retry.
-4. Pre-register VEA versus manual as the primary contrast. Show plain and bundle comparisons separately. For each model, report the mean of the 30 task-level differences in first-pass rate. Show the underlying counts, ties, losses and failures. If publishing uncertainty, bootstrap paired tasks as clusters and state the resampling seed and interval method. The kit emits cell summaries only, without inferential statistics. Five repeats are exploratory.
+4. Pre-register VEA versus manual as the primary contrast. Show plain and bundle comparisons separately. For each model, report the mean of the 30 task-level differences in first-pass rate. Show the underlying counts, ties, losses and failures. The [comparison tool](COMPARISONS.md) resamples paired tasks with a fixed seed and reports multiplicity-adjusted intervals for the primary contrast. Five repeats are exploratory.
 5. Keep independent partner tasks held out. A second reviewer should check disputed cases and a pre-agreed random subset. Reconcile while blinded and document agreement separately. Reviewers can infer an arm from the text. Remove identity clues only under a documented policy.
 
 ## Run offline
@@ -43,11 +45,17 @@ For each job, collect one object in a UTF-8 raw.json array. Use `id`, `model` an
 python3 evals/field_v1/bench.py blind ../field-run ../field-run/raw.json
 # Give only review.json to reviewers. Save reconciled decisions in reviewed.json.
 python3 evals/field_v1/bench.py score ../field-run ../field-run/raw.json ../field-run/reviewed.json
+python3 evals/field_v1/compare.py ../field-run/report.json ../field-run/analysis
+python3 evals/field_v1/review_failures.py ../field-run ../field-run/raw.json ../field-run/reviewed.json ../field-run/failures.json
 ```
 
 Keep private.json with the coordinator. Fill the three booleans in `checks` in the same order as criteria. Record measured `revision_minutes` to correct the submitted work, zero when no correction was needed, or null when unknown. Keep IDs, outputs and task definitions unchanged. Scoring checks the raw batch and output matches. Digests detect accidental mismatches and do not authenticate a provider or reviewer.
 
 ## Interpret the report
+
+The replay tool reads the same validated packet and produces a private audit file. It counts failed deliveries separately from rejected drafts. Each case records a model slot, run ID, task, arm, repeat, elapsed seconds, recorded revision minutes and missed criteria numbered 1–3 in rubric order. Inspect those IDs privately. The file omits the submitted text, reviewer comments and model names. It still contains linkable IDs and must stay private.
+
+The [four local checks](VERIFIERS.md) supply diagnostic evidence. Inspect any `checker_error` and any human pass with a machine failure. A diagnostic cannot reverse a decision. For a repeat audit, keep the original inputs, rerun with a fresh destination and compare the resulting JSON, including input and tool digests. No new model request is needed.
 
 Open only report.json in the [optimizer](https://vea.manef.dev/#optimize). It stays in that tab. Clear it after use. The public leaderboard is independent of private imports.
 

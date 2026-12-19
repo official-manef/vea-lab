@@ -88,6 +88,9 @@ def article(path, version, studies):
         body = f"""<h1>{t('How to plan an AI agent workflow with VEA','Cara menyusun alur kerja agen AI dengan VEA')}</h1>
 <small>VEA {escape(version)}</small>
 <p>{t('VEA helps you decide which skills an AI agent needs, in what order to use them and how to verify each result. VEA Lab lets you inspect the plan before giving it to your agent.', 'VEA membantu kamu memilih keterampilan yang dibutuhkan agen AI, mengurutkan langkah kerja, dan menentukan cara memeriksa hasilnya. Di VEA Lab, kamu bisa meninjau rencana itu sebelum memberikannya ke agen.')}</p>
+<h2>{t('Can I use VEA without a terminal?', 'Bisakah saya memakai VEA tanpa terminal?')}</h2>
+<p>{t('Open Studio, pick a skill and edit your brief. Copy the prompt into a chat app. The prompt contains the guidance itself. Turn it off to compare the same brief without guidance. Check JSON or SRT structure in your browser.', 'Buka Studio, pilih skill dan tulis tugasmu. Salin prompt beserta isi panduannya ke aplikasi chat. Matikan panduan untuk membandingkan jawaban dari brief yang sama. Struktur JSON dan SRT bisa dicek di browser.')}</p>
+<p><a href="/#studio/captions/{t('en','idn')}">{t('Try a subtitle brief in Studio','Coba tugas takarir di Studio')}</a></p>
 <h2>{t('What does a plan look like?', 'Seperti apa contoh rencananya?')}</h2>
 <p>{t('Say you need a registration page for a free 45-minute workshop. What happens if someone submits the same email twice?', 'Misalnya, kamu ingin membuat halaman pendaftaran lokakarya gratis berdurasi 45 menit. Apa yang terjadi kalau peserta mendaftar dua kali dengan alamat email yang sama?')}</p>
 <ol>
@@ -149,7 +152,7 @@ def write_public(out, version, studies):
     (out / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {BASE}sitemap.xml\n', encoding='utf8')
     (out / 'llms.txt').write_text(
         f'# VEA Lab\n\n> AI skill evaluations and workflow planning by {AUTHOR}. VEA selects and orders skills. Compare measured pilots separately from the proposed Field 1 study. The user or agent performs the work.\n\n'
-        f'## Explore\n\n- [Task leaderboards]({BASE}#leaderboard)\n- [Workflow optimizer]({BASE}#optimize)\n- [30 bilingual prompts]({BASE}#prompts)\n- [Field 1 protocol and rubrics](https://github.com/official-manef/vea-lab/tree/main/evals/field_v1)\n\n'
+        f'## Explore\n\n- [Task leaderboards]({BASE}#leaderboard)\n- [Studio for chat prompts and local JSON or SRT checks]({BASE}#studio)\n- [Workflow optimizer]({BASE}#optimize)\n- [30 bilingual prompts]({BASE}#prompts)\n- [Field 1 protocol and rubrics](https://github.com/official-manef/vea-lab/tree/main/evals/field_v1)\n\n'
         f'## Guides\n\n- [Getting started]({BASE}guide.html)\n- [Panduan Indonesia]({BASE}panduan.html)\n'
         f'- [Benchmarks and limitations]({BASE}benchmarks.html)\n- [Independent pilot proposal]({BASE}pilot.html)\n'
         f'- [VEA source and CLI]({CORE})\n- [Worked examples]({CORE}/blob/main/docs/examples.md)\n'
@@ -164,6 +167,22 @@ CONTACT = 'https://rahmanef.com/en/contact'
 def benchmark_body(studies):
     """Use the same validated data as the interactive boards."""
     planner = studies['planner']['summary']
+    pilot = studies['three-files']
+
+    def totals(arm):
+        files = []
+        for pair in pilot['derived']['pairRows']:
+            for task in pilot['tasks']:
+                item, = [r for r in pilot['observations']
+                         if r['variantId'] == pair[arm]['variantId'] and r['taskId'] == task['id']]
+                files.append(item)
+        points = sum(r['checksPassed'] for r in files)
+        possible = sum(r['checksTotal'] for r in files)
+        complete = sum(r['checksPassed'] == r['checksTotal'] for r in files)
+        return f'{points}/{possible}', f'{complete}/{len(files)}'
+
+    baseline, guided = totals('plain'), totals('guide')
+
     def rows(study, metric):
         lines = []
         for pair in studies[study]['derived']['pairRows']:
@@ -180,6 +199,9 @@ def benchmark_body(studies):
 <p>Each model produced an HTML form, a JSON funnel calculation and timed subtitles once per condition. Each file had five checks. We added the task guide directly, so this test says nothing about automatic skill selection.</p>
 <table><caption>Static checks passed across three files</caption><thead><tr><th scope="col">Model</th><th scope="col">No guide</th><th scope="col">With guide</th></tr></thead>
 <tbody>{rows('three-files','points')}</tbody></table>
+<p>Across all models, individual checks rose from <strong>{baseline[0]} to {guided[0]}</strong>.
+Files passing every check fell from <strong>{baseline[1]} to {guided[1]}</strong>.
+For work you need to publish without edits, look at complete files first.</p>
 <p>DeepSeek 1017 corrected a counting error. Both DeepSeek versions wrapped the guided HTML in Markdown, which failed a format check.</p>
 <p><a href="{EVAL}/tree/main/evals/v3_3">Inspect the prompts, answers and scoring code</a></p>
 <h2>Was the booking page faster to build?</h2>
@@ -193,6 +215,10 @@ def benchmark_body(studies):
 <p><a href="{EVAL}/blob/main/evals/v3_3/results.json">Read the planner results</a> · <a href="/#results">Explore all studies</a></p>
 <h2>What is still unknown?</h2>
 <p>Does a team finish more real tasks without corrections when VEA chooses and orders the skills? We need independent tests against the same skills selected manually.</p>
+<p>Field 1.1 uses 30 public tasks with preselected routes. It measures draft quality under four methods.
+Partner cases stay separate. Inspect the <a href="{EVAL}/tree/main/evals/field_v1">frozen tasks</a>,
+<a href="{EVAL}/blob/main/evals/field_v1/COMPARISONS.md">paired comparison</a> and
+<a href="{EVAL}/blob/main/evals/field_v1/review_failures.py">failure report code</a>.</p>
 <p><a class="cta" href="/pilot.html">Propose an independent test →</a></p>"""
 
 
@@ -205,10 +231,16 @@ def pilot_body():
 <ol><li>Give the model the brief alone.</li><li>Add one skill selected by a person.</li><li>Add a fixed bundle of relevant skills in one pass.</li><li>Use the ordered skills from a VEA recipe.</li></ol>
 <p>Five model versions × 30 tasks × four methods × five repetitions gives 3,000 planned trials in one language. We choose the recipe in advance. This comparison does not isolate ordering from the number of skills.</p>
 <h2>For API providers and sponsors</h2>
-<p>Start with a capped calibration of 100 requests across five sample tasks, five models and four methods. One provider can cover a single model slot. We will use measured tokens and actual rates to agree on a separate cap for the main study. Calibration results stay out of the scores.</p>
-<p>Partners receive a methods note, an aggregate scorecard with failures and ties, and a cost breakdown. A contribution cannot buy a ranking or a veto over results.</p>
+<p>Start with <strong>20 requests per model</strong> across five sample tasks and four methods.
+The <a href="{EVAL}/tree/main/evals/calibration">calibration</a> has a ceiling of 100 requests.
+We will use measured tokens and actual rates to agree on a separate cap for the main study. Calibration results stay out of the scores.</p>
+<p>We share methods, costs and permitted aggregate scores, including failures and ties. A contribution cannot buy a ranking or a veto over results.</p>
 <h2>For testing teams and investors</h2>
-<p>Bring one recurring task, an anonymized example and a reviewer, or introduce us to a team. Allow about 60–90 minutes for a first session. We will agree on the checks first, then hide method labels while the reviewer compares four outputs. Partner cases stay separate from the public study.</p>
+<p>Bring one recurring task, a rights-cleared example and two independent reviewers, or introduce us to a team.
+Allow 75 minutes. Agree on three checks before the session, compare four drafts with method labels hidden
+and time the corrections. Keep original files private. Sharing a summary requires separate permission.</p>
+<p>Read the <a href="{EVAL}/blob/main/evals/partner/SESSION.md">session plan</a> and
+<a href="{EVAL}/blob/main/evals/partner/CONSENT.md">consent options</a>. Partner cases stay separate from the public study.</p>
 <h2>How will we decide?</h2>
 <p>Count a first-pass success only when all three checks pass. Keep failures in the denominator. Report correction time, elapsed time and cost per accepted output. Confirm promising choices on new tasks. <a href="/benchmarks.html">Earlier pilot results</a> do not establish savings for a team.</p>
 <p>Use <strong>VEA pilot</strong> in your message and mention the model or task you can help test. Please leave out API keys, customer data and private files. We will agree on permissions before any test.</p>

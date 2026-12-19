@@ -106,10 +106,12 @@ for path, lang in paths.items():
             if path == 'pilot.html':
                 assert page.find('a', href='https://rahmanef.com/en/contact')
                 assert 'proposed test' in src
+                assert '20 requests per model' in src and 'partner/CONSENT.md' in src
             else:
                 assert len(page.find('table')) == 2 and '14,000-character' in src
                 assert page.find('a', href='/pilot.html')
                 assert '130 checks' in src and '11/15' in src and '82.7 s' in src
+                assert '41/45 to 43/45' in src and '8/9 to 7/9' in src
             continue
         for code, target in [('en', 'guide.html'), ('id', 'panduan.html'), ('x-default', 'guide.html')]:
             assert page.one('link', rel='alternate', hreflang=code)['href'] == origin + target

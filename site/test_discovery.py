@@ -12,7 +12,7 @@ from urllib.robotparser import RobotFileParser
 out = Path(sys.argv[1])
 origin = 'https://vea.manef.dev/'
 author = 'Rahman Fakhru'
-paths = {'': 'en', 'guide.html': 'en', 'panduan.html': 'id'}
+paths = {'': 'en', 'guide.html': 'en', 'panduan.html': 'id', 'benchmarks.html': 'en', 'pilot.html': 'en'}
 
 
 class Page(HTMLParser):
@@ -75,7 +75,7 @@ for path, lang in paths.items():
     assert image == page.one('meta', name='twitter:image')['content'] == origin + 'vea-lab.png'
     graph = {node['@type']: node for node in page.ld[0]['@graph']}
     person = graph['Person']
-    doc = graph['TechArticle' if path else 'WebPage']
+    doc = graph['TechArticle' if path and path != 'pilot.html' else 'WebPage']
     assert person['name'] == author and doc['author']['@id'] == person['@id']
     assert doc['url'] == origin + path and doc['inLanguage'] == lang
     assert doc['name'] == page.one('meta', property='og:title')['content']
@@ -100,13 +100,24 @@ for path, lang in paths.items():
             assert (out / (dest[1:] or 'index.html')).is_file(), dest
     if path:
         assert len(page.find('script')) == 1 and 'src' not in page.one('script')
+        assert origin + path in read('llms.txt')
+        if path in ('benchmarks.html', 'pilot.html'):
+            assert not page.find('link', rel='alternate')
+            if path == 'pilot.html':
+                assert page.find('a', href='https://rahmanef.com/en/contact')
+                assert 'proposed test' in src
+            else:
+                assert len(page.find('table')) == 2 and '14,000-character' in src
+                assert page.find('a', href='/pilot.html')
+                assert '130 checks' in src and '11/15' in src and '82.7 s' in src
+            continue
         for code, target in [('en', 'guide.html'), ('id', 'panduan.html'), ('x-default', 'guide.html')]:
             assert page.one('link', rel='alternate', hreflang=code)['href'] == origin + target
         assert origin + path in read('llms.txt')
         assert 'python3 vea.py start website --profile core --skill growth-seo' in src
     else:
         page.one('section', id='planner-help')
-        for target in ('/guide.html', '/panduan.html'):
+        for target in ('/guide.html', '/panduan.html', '/benchmarks.html', '/pilot.html'):
             assert page.find('a', href=target)
 assert len(titles) == len(descriptions) == len(paths)
 png = (out / 'vea-lab.png').read_bytes()

@@ -96,6 +96,25 @@ directory: `python3 site/browser_check.py "$PREVIEW_URL"`. Set `PLAYWRIGHT_NODE_
 `node_modules` directory that contains Playwright; no machine-specific paths are embedded in the repo.
 See `docs/evidence-ui-contract.md` and `site/evidence/CONTRACT.md` for the module and data contracts.
 
+## Production builds
+
+Use the existing Vercel project `vea-lab` for `vea.manef.dev`. A Git deployment requires
+that project to be connected to `official-manef/vea-lab` with production branch `main`
+and the repository root as its root directory. The build configuration alone cannot grant
+the Vercel GitHub App access or establish the connection.
+
+Run `python3 -B site/vercel_build.py` in a fresh checkout with Git, Python 3.12 and Node.
+It fetches the exact public core revision above, renders the site and runs the evidence,
+JavaScript, HTTP, export and discovery checks. The 15 static files land in `public/`.
+Only the API handlers use the generated `_vea/` library. A dedicated dependency-free uv
+workspace under `api/` keeps Python function builds separate from the historical CLI.
+Never use the source tree itself as the public output directory.
+
+After a release, verify the production alias, the moving sources at `/`, the original
+`/#planner/website` link, and both read-only endpoints. GET returns 405 with
+`Allow: POST`. A JSON-RPC `tools/list` request returns five tools on `/api/mcp`
+and two on `/api/compact`.
+
 ## Reproduce offline checks
 
 Python 3.10+ with the standard library. Run from the repo root.

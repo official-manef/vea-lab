@@ -963,9 +963,21 @@ function test(name, fn) {
 
 async function runSuite() {
   await test('Production home and historical deep links', async () => {
-    await withPage('Overview home',{viewport:{width:390,height:920}},async ({page}) => {
+    await withPage('Overview home',{viewport:{width:390,height:920},reducedMotion:'no-preference'},async ({page}) => {
+      await page.addInitScript(() => {
+        const frame = window.requestAnimationFrame.bind(window);
+        window.counts = [];
+        window.requestAnimationFrame = callback => frame(t => {
+          // Exercise a slow first render, where the frame predates performance.now().
+          callback(t - 120);
+          const counter = document.querySelector('#odometer');
+          if (counter) window.counts.push(Number(counter.textContent));
+        });
+      });
       await page.goto(baseUrl + '/');
       await page.locator('.hero h1').waitFor();
+      await page.waitForFunction(() => window.counts.includes(90), null, {timeout:5000});
+      ok(await page.evaluate(() => window.counts.every(n => n >= 0 && n <= 90)), 'invalid animated total');
       ok(await page.evaluate(()=>getComputedStyle(document.documentElement).backgroundColor==='rgb(252, 250, 248)'), 'Overview paper color');
       ok(await page.locator('vea-sources').count()===1,'missing home sources');
       await page.goto(baseUrl + '/#results/board/rona?metric=time');

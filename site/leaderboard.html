@@ -385,7 +385,13 @@ function overview(){
  const stop=e=>{hold=rel.matches(':hover,:focus-within');manageMotion()}
  ;['pointerenter','pointerleave','focusin','focusout'].forEach(k=>rel.addEventListener(k,()=>requestAnimationFrame(stop)))
  let od=$('#odometer'),start=performance.now(),total=rawScore(runs,'checksTotal')
- if(!motion.matches)requestAnimationFrame(function tick(t){let p=Math.min(1,(t-start)/980);od.textContent=Math.round(total*(1-(1-p)**3));if(p<1&&od.isConnected)requestAnimationFrame(tick)})
+ od.textContent=motion.matches?total:0
+ if(!motion.matches)requestAnimationFrame(function tick(t){
+   // A frame's timestamp may precede this element's creation during a long render.
+   let p=Math.max(0,Math.min(1,(t-start)/980))
+   od.textContent=Math.round(total*(1-(1-p)**3))
+   if(p<1&&od.isConnected)requestAnimationFrame(tick)
+ })
  renderPrimary();renderSessions();renderStories();manageMotion()
  $('.rail').addEventListener('scroll',arrows,{passive:true});requestAnimationFrame(()=>{arrows();pin();let r=$('.rail'),b=$('[aria-pressed=true]',r);if(b.offsetLeft+b.offsetWidth>r.clientWidth)r.scrollLeft=b.offsetLeft-10})
 }

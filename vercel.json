@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "python3 -B site/vercel_build.py",
+  "outputDirectory": "public",
+  "functions": {
+    "api/*.py": {
+      "includeFiles": "_vea/**",
+      "excludeFiles": "{.git,evals,registry,site,public,qa,docs,ops,research,skills,agents,tools}/**"
+    }
+  }
+}

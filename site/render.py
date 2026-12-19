@@ -50,6 +50,7 @@ for key,value in {
     '%%NCASES%%':str(len(cases)),
     '%%NSKILLS%%':str(len(catalog)),
     '%%BYLINE%%':discovery.BYLINE,
+    '%%SUPPORT%%':discovery.support_link(),
     '%%CSS%%':read('style.css'),
     '%%RESULTS_CSS%%':read('results.css'),
     '%%APP%%':script('app.js'),

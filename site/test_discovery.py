@@ -6,6 +6,7 @@ import sys
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
+import discovery
 from urllib.robotparser import RobotFileParser
 
 out = Path(sys.argv[1])
@@ -80,8 +81,17 @@ for path, lang in paths.items():
     assert doc['name'] == page.one('meta', property='og:title')['content']
     assert doc['description'] == page.one('meta', name='description')['content']
     assert '<title>' + doc['name'] + '</title>' in src
-    assert author in src.split('<main', 1)[1].split('</main>', 1)[0]
+    page.one('footer')
+    assert author not in src.split('<body>', 1)[1].split('<footer', 1)[0]
+    assert author in src.split('<footer', 1)[1].split('</footer>', 1)[0]
     assert page.find('a', rel='author', href='https://github.com/rahmanef63')
+    footer = src.split('<footer', 1)[1].split('</footer>', 1)[0]
+    support = [a['href'] for a in page.find('a') if 'buymeacoffee.com' in a.get('href', '')]
+    if discovery.COFFEE_HANDLE:
+        assert support == ['https://buymeacoffee.com/' + discovery.COFFEE_HANDLE]
+        assert support[0] in footer
+    else:
+        assert not support
     titles.add(doc['name'])
     descriptions.add(doc['description'])
     for link in page.find('a'):

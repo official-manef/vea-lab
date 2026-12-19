@@ -22,3 +22,7 @@ mso.md
 *.swp
 *.tmp
 *.bak
+
+# Generated Vercel static output and Python runtime
+/public/
+/_vea/

@@ -77,8 +77,42 @@ def reference_rows(core):
     return rows
 
 
+def skill_sources(core):
+    registry = {r['id']: r for r in load(core / 'registry/sources.json')['sources']}
+    adapters = load(core / 'registry/adaptations.json')
+    catalog = load(core / 'catalog.json')
+    if adapters.keys() != catalog.keys():
+        raise ValueError('Incomplete skill attribution')
+    refs, owners = {}, set()
+    for key, adapter in sorted(adapters.items()):
+        rows = []
+        for ref in adapter['sources']:
+            source = registry[ref]
+            url = source['canonical_url']
+            rev = source['revision']
+            import re
+            match = re.fullmatch(r'https://github\.com/([A-Za-z0-9-]{1,39})/([A-Za-z0-9_.-]+)', url)
+            if not match or not re.fullmatch('[0-9a-f]{40}', rev) or source['rights_status'] != 'permitted_adapt':
+                raise ValueError('Invalid adaptation reference: ' + ref)
+            owner, repo = match.groups()
+            owners.add(owner)
+            rows.append([owner, repo, rev])
+        if not rows:
+            raise ValueError('Missing adaptation reference: ' + key)
+        refs[key] = rows
+    avatars = load(HERE / 'owner_avatars.json')
+    photos = {}
+    for owner in sorted(owners & avatars.keys()):
+        content = base64.b64decode(avatars[owner], validate=True)
+        if len(content) > 12000 or content[:4] != b'RIFF' or content[8:12] != b'WEBP':
+            raise ValueError('Invalid GitHub owner thumbnail')
+        photos[owner.lower()] = avatars[owner]
+    return {'skills': refs, 'avatars': photos}
+
+
 def source_script(core):
-    return read(HERE / 'source-strip.js').replace('/*__REFERENCES__*/[]', inline(reference_rows(core)))
+    return (read(HERE / 'source-strip.js').replace('/*__REFERENCES__*/[]', inline(reference_rows(core)))
+            .replace('/*__CREDITS__*/{}', inline(skill_sources(core))))
 
 
 def prompt_studio(core, vea, strip):

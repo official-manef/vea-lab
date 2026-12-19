@@ -262,6 +262,7 @@
         const planId=route.plan_id?' · Plan <code title="'+esc(route.plan_id)+'">'+esc(route.plan_id.slice(0,10))+'</code>':''
         const reason=route.reason||'This snapshot uses the example recipe for this field.'
         return '<article class="prompt-card" id="prompt-'+t.id+'"><small>'+esc(t.field)+' · '+stages.length+(stages.length===1?' stage':' stages')+' · Est. '+route.estimated_tokens.toLocaleString('en-US')+' tokens'+planId+'</small><h2>'+esc(t.title)+'</h2><p lang="'+(language==='en'?'en':'id')+'">'+esc(t[language])+'</p>'+
+          (window.VEASourceRefs?.render(t.manual,language==='idn')||'')+
           '<details><summary>Skills & checks</summary><p class="route-why"><b>Why these skills?</b> '+esc(reason)+(route.protocol?' <small>'+esc(route.protocol)+'</small>':'')+'</p>'+
           '<b>Suggested sequence</b><ol>'+stages.map(stage=>'<li>'+stage.map(k=>'<a href="#skills/'+esc(k)+'">'+esc(title(k))+'</a>').join(' + ')+'</li>').join('')+'</ol>'+
           '<b>Acceptance checks</b><ul>'+t.checks.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul>'+

@@ -95,6 +95,7 @@ function skillDetail(k,plan){
    '<p class="sub">'+esc(item.id)+' · ~'+fmt(item.cost)+' tokens</p>'+
    (!plan?'<p class="sub">'+item.packs.map(title).join(' / ')+(item.aliases.length?' · '+item.aliases.join(', '):'')+'</p>':'')+
    (k==='memory'?'<p>Local only. Get human permission before loading private context.</p>':'')+
+   window.VEASourceRefs.render(k)+
    '<div class="buttons">'+(k==='memory'?'':copy('vea load --skill '+k,'Copy load command'))+
    link(repo+'/tree/main/skills/'+k,'Read skill')+'</div>'+
    (!plan&&related.length?'<div class="buttons">'+related.map(i=>'<a class="quiet" href="#planner/'+i+'">'+cases[i].field+' example →</a>').join('')+'</div>':'')+
@@ -219,7 +220,7 @@ function editor(){
 function catalog(key){
   const packs=Array.from(new Set(ids.flatMap(k=>skills[k].packs))).sort()
   main.innerHTML=intro('Skill','library','Search by alias or task in English or Indonesian. Open a skill to see its output or add several to a custom plan.')+
-   '<div class="filters"><label class="field">Search skills<input type="search" id="query" placeholder="Try konversi, support or vea-code-ui"></label><label class="field">Field<select id="pack">'+pairs([['','All fields'],...packs.map(x=>[x,title(x)])],'')+'</select></label><button class="outline" id="clear">Clear</button></div>'+
+   '<div class="filters"><label class="field">Search skills or sources<input type="search" id="query" placeholder="Try konversi, support or @anthropics"></label><label class="field">Field<select id="pack">'+pairs([['','All fields'],...packs.map(x=>[x,title(x)])],'')+'</select></label><button class="outline" id="clear">Clear</button></div>'+
    '<div id="basket" tabindex="-1"></div><div id="custom"></div><div class="line"><span id="matches" class="kicker" role="status"></span><small>Open any row for details</small></div><div id="catalog" class="catalog"></div>'
   const picked=new Set()
   function basket(){
@@ -243,7 +244,7 @@ function catalog(key){
     const candidates=ids.filter(k=>!pack||skills[k].packs.includes(pack))
     const exact=candidates.find(k=>[k,skills[k].id,...skills[k].aliases].includes(q))
     const rows=exact?[exact]:candidates.filter(k=>{
-      const r=skills[k],terms=[k,r.id,r.description,...r.tags,...r.aliases,...r.packs,r.output].join(' ').toLowerCase()
+      const r=skills[k],terms=[k,r.id,r.description,...r.tags,...r.aliases,...r.packs,r.output,window.VEASourceRefs.terms(k)].join(' ').toLowerCase()
       return q.split(/\s+/).every(t=>terms.includes(t))
     })
     $('matches').textContent=rows.length+' of '+ids.length+' skills'

@@ -78,7 +78,7 @@
       '<div class="seg"><button id="st-en" aria-pressed="'+!id+'">EN</button><button id="st-id" aria-pressed="'+id+'">ID</button></div></div>'+
       '<nav class="st-nav" aria-label="Studio">'+buttons.map((label,i)=>'<button data-st-mode="'+modes[i]+'" aria-pressed="'+(i===0)+'">'+label+'</button>').join('')+'</nav>'+
       '<div class="st-grid"><section class="st-editor"><label for="st-skill">Skill <small>47</small></label><select id="st-skill">'+pairs(items,start)+'</select>'+
-      '<p id="st-desc"></p><div class="st-between"><label for="st-brief">'+text+'</label><button class="quiet" id="st-example">'+say('Use example','Pakai contoh')+'</button></div>'+
+      '<p id="st-desc"></p><div id="st-references"></div><div class="st-between"><label for="st-brief">'+text+'</label><button class="quiet" id="st-example">'+say('Use example','Pakai contoh')+'</button></div>'+
       '<textarea rows="8" id="st-brief" maxlength="10000" spellcheck="false" autocomplete="off"></textarea>'+
       '<div class="st-between"><label class="st-switch"><input type="checkbox" id="st-include" checked> '+full+'</label><small id="st-size"></small></div>'+
       '<p class="st-fine" id="st-status" role="status"></p></section>'+
@@ -134,6 +134,7 @@
       const k=select.value,g=guides[k],b=brief.value.trim()
       preview.value=!b?'':include.checked?compose(b,g.text,k,language):b
       $('st-desc').textContent=id?g.label+' · '+k:skills[k].description
+      if($('st-references').dataset.skill!==k){$('st-references').innerHTML=window.VEASourceRefs.render(k,id);$('st-references').dataset.skill=k}
       $('st-size').textContent=fmt(preview.value.length)+say(' characters',' karakter')
       status.textContent=include.checked?say('One guide included. Worked examples are removed.','Satu panduan disertakan. Contoh pengerjaan dihapus.'):say('Control · Your brief only.','Kontrol · Hanya brief kamu.')
       for(const k of ['st-copy','st-file','st-run'])if($(k))$(k).disabled=!b

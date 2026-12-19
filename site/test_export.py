@@ -67,3 +67,27 @@ for key, study in overview['study'].items():
             if key!='three-files':
                 assert 'text' not in showing
 print('All 94 sources, six published studies and 47 public prompt skills verified')
+
+# Keep upstream adaptation links and the reviewed source list distinct.
+import base64
+credits = embedded(html, 'const credits = ')
+assert set(credits['skills']) == set(embedded(html, 'const DATA=')['skills'])
+assert all(rows and len(rows) == len({tuple(row) for row in rows}) for rows in credits['skills'].values())
+owners = set()
+for rows in credits['skills'].values():
+    for owner, repo, revision in rows:
+        assert re.fullmatch('[A-Za-z0-9-]{1,39}', owner)
+        assert re.fullmatch('[A-Za-z0-9_.-]+', repo)
+        assert re.fullmatch('[0-9a-f]{40}', revision)
+        assert any(r[2] == 'https://github.com/' + owner + '/' + repo for r in refs)
+        owners.add(owner.lower())
+assert set(credits['avatars']) <= owners and credits['avatars']
+for owner, encoded in credits['avatars'].items():
+    image = base64.b64decode(encoded, validate=True)
+    assert image[:4] == b'RIFF' and image[8:12] == b'WEBP' and len(image) <= 12000
+for name in ('leaderboard.html','prompt-studio.html'):
+    view = (out/name).read_text(encoding='utf8')
+    assert embedded(view, 'const credits = ') == credits
+    assert 'Rahman Fakhru' in view
+assert 'data:image/webp;base64,' in html and 'prefers-reduced-motion:reduce' in html
+print('Skill source pins, local thumbnails and bylines verified')

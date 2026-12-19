@@ -1,6 +1,19 @@
 // Local, editorial references. Remote sites are contacted only by following a link.
 (() => {
   const sources = /*__REFERENCES__*/[]
+  const credits = /*__CREDITS__*/{}
+  const asRefs = key => (credits.skills[key] || [])
+  const sourceHtml = (key, id=false) => {
+    const label = id ? 'Repo rujukan skill' : 'Skill repository sources'
+    return '<p class="skill-references"><strong>'+label+'</strong> · '+asRefs(key).map(([owner,repo,rev])=>
+      '<a target="_blank" rel="noopener noreferrer" href="https://github.com/'+owner+'/'+repo+'/tree/'+rev+'" title="Revision '+rev+'">@'+owner+'/'+repo+' ↗</a>').join(' · ')+'</p>'
+  }
+  window.VEASourceRefs = {render:sourceHtml, terms:key=>asRefs(key).map(([owner,repo])=>'@'+owner+'/'+repo).join(' ')}
+  const style=document.createElement('style')
+  style.textContent='.skill-references{font-size:13px!important;line-height:1.65;overflow-wrap:anywhere;margin:8px 0 14px;color:var(--muted,#5d6268)}.skill-references a{color:var(--accent,#2458b0);text-decoration:underline;text-underline-offset:2px}.skill-references strong{font-size:inherit}'
+  document.head.append(style)
+  const ownerOf = url => /^https:\/\/github\.com\/([a-z0-9-]+)\//i.exec(url)?.[1]?.toLowerCase()
+
   const icons = {
     skill:'M8 7 3 12l5 5m8-10 5 5-5 5m-3-13-2 16',
     method:'M5 3h10l4 4v14H5zM9 11h6m-6 4h4M14 3v5h5',
@@ -29,6 +42,8 @@
     .copy{gap:10px;padding-right:10px}
     .item{gap:9px;min-height:44px;border:1px solid var(--line,#ddd9d6);border-radius:11px;padding:9px 14px;white-space:nowrap;color:inherit;text-decoration:none;font-size:14px;font-weight:500;letter-spacing:-.18px;line-height:1.4}
     .item:hover{border-color:currentColor}.item svg{flex:none;color:#4674cf}
+    .item .owner-avatar{width:28px;height:28px;flex:none;border-radius:50%;object-fit:cover;background:var(--soft,#eee)}
+
     .item.method svg{color:#11836c}.item.prompt svg{color:#cb572b}
     .filter{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 7px}
     input{flex:3 1 196px}select{flex:1 1 124px}
@@ -72,7 +87,16 @@
         link.href=url
         link.target='_blank'
         link.rel='noopener noreferrer'
-        link.innerHTML=svg(kind)
+        const avatar=credits.avatars[ownerOf(url)]
+        if(avatar){
+          const image=document.createElement('img')
+          image.className='owner-avatar'
+          image.alt=''
+          image.width=image.height=28
+          image.decoding='async'
+          image.src='data:image/webp;base64,'+avatar
+          link.append(image)
+        }else link.innerHTML=svg(kind)
         const text=document.createElement('span')
         text.textContent=name
         link.append(text)

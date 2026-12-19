@@ -1,0 +1,21 @@
+{
+  "profiles": [
+    {"owner": "t3dotgg", "name": "Theo Browne", "repo": "tstack"},
+    {"owner": "poteto", "name": "Lauren", "repo": "how"},
+    {"owner": "karpathy", "name": "Andrej Karpathy", "repo": "autoresearch"}
+  ],
+  "upstream": {
+    "isTurn/REA": "morluto/rea",
+    "felipotr/i-have-adhd-skill": "ayghri/i-have-adhd"
+  },
+  "related": [
+    "poteto/noodle",
+    "poteto/brainmaxxing",
+    "poteto/verification-skill-example",
+    "nexu-io/openmotion",
+    "cth9191/animate",
+    "NiazMorshed2007/reanimate",
+    "brianrhea/skills"
+  ],
+  "wiki": "https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f"
+}

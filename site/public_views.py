@@ -2,6 +2,7 @@
 import base64
 import discovery
 import json
+import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -84,31 +85,54 @@ def skill_sources(core):
     catalog = load(core / 'catalog.json')
     if adapters.keys() != catalog.keys():
         raise ValueError('Incomplete skill attribution')
-    refs, owners = {}, set()
+    refs = {}
     for key, adapter in sorted(adapters.items()):
         rows = []
         for ref in adapter['sources']:
             source = registry[ref]
             url = source['canonical_url']
             rev = source['revision']
-            import re
             match = re.fullmatch(r'https://github\.com/([A-Za-z0-9-]{1,39})/([A-Za-z0-9_.-]+)', url)
             if not match or not re.fullmatch('[0-9a-f]{40}', rev) or source['rights_status'] != 'permitted_adapt':
                 raise ValueError('Invalid adaptation reference: ' + ref)
             owner, repo = match.groups()
-            owners.add(owner)
             rows.append([owner, repo, rev])
         if not rows:
             raise ValueError('Missing adaptation reference: ' + key)
         refs[key] = rows
+    # Profiles and external projects are navigation only. Never fold them into
+    # the reviewed registry or treat a project as an adaptation by association.
+    projects = load(HERE / 'github_projects.json')
+    repos = {r['canonical_url'].removeprefix('https://github.com/')
+             for r in registry.values() if r['canonical_url'].startswith('https://github.com/')}
+    if not projects['upstream'].keys() <= repos:
+        raise ValueError('Upstream mapping without a reviewed fork')
+    more = [*projects['related'], *projects['upstream'].values()]
+    for person in projects['profiles']:
+        if not re.fullmatch(r'[A-Za-z .-]+', person['name']):
+            raise ValueError('Invalid GitHub display name')
+        more.append(person['owner'] + '/' + person['repo'])
+    if len(set(more)) != len(more) or repos.intersection(more):
+        raise ValueError('Duplicate GitHub project')
+    if not re.fullmatch(r'https://gist[.]github[.]com/karpathy/[a-f0-9]{32}', projects['wiki']):
+        raise ValueError('Unexpected project note URL')
+    repos.update(more)
+    if any(not re.fullmatch(r'[A-Za-z0-9-]{1,39}/[A-Za-z0-9_.-]+', repo) for repo in repos):
+        raise ValueError('Invalid public GitHub path')
+    owners = {name.split('/')[0] for name in repos}
     avatars = load(HERE / 'owner_avatars.json')
+    if set(avatars) != owners:
+        raise ValueError('Missing or unused GitHub portraits')
     photos = {}
-    for owner in sorted(owners & avatars.keys()):
-        content = base64.b64decode(avatars[owner], validate=True)
-        if len(content) > 12000 or content[:4] != b'RIFF' or content[8:12] != b'WEBP':
+    for owner, photo in avatars.items():
+        content = base64.b64decode(photo['image'], validate=True)
+        mime = ('png' if content.startswith(b'\x89PNG\r\n\x1a\n') else
+                'jpeg' if content.startswith(b'\xff\xd8\xff') else None)
+        if (not mime or len(content) > 24576 or photo['size'] not in (40, 48, 64, 96)
+                or not isinstance(photo['id'], int) or photo['id'] <= 0):
             raise ValueError('Invalid GitHub owner thumbnail')
-        photos[owner.lower()] = avatars[owner]
-    return {'skills': refs, 'avatars': photos}
+        photos[owner.lower()] = f"data:image/{mime};base64," + photo['image']
+    return {'skills': refs, 'avatars': photos, **projects}
 
 
 def source_script(core):

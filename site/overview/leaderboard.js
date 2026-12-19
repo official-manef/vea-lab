@@ -364,7 +364,7 @@ function runCommand(cmd,el){
  case'menu':{
    let active=el.getAttribute('aria-expanded')==='true';closeDrop()
    if(!active){let menu=$('#drop')
-   menu.innerHTML=key==='nav'?menuLinks():`<a href="#overview">${icon('overall')} Leaderboard</a>${action('compare',icon('columns-2')+' Compare outputs')}${action('allruns',icon('files')+' Pilot sessions')}<a href="./index.html#planner">Workflow planner</a><a href="./prompt-studio.html">Prompt Studio</a>${outside('https://github.com/official-manef/vea-lab','GitHub repository')}`
+   menu.innerHTML=key==='nav'?menuLinks():`<a href="#overview">${icon('overall')} Leaderboard</a>${action('compare',icon('columns-2')+' Compare outputs')}${action('allruns',icon('files')+' Pilot sessions')}<a href="./index.html#planner">Workflow planner</a><a href="./prompt-studio.html">Prompt Studio</a><a href="#sources">Sources &amp; profiles</a>${outside('https://github.com/official-manef/vea-lab','GitHub repository')}`
    menu.hidden=false;el.setAttribute('aria-expanded','true');$('a',menu).focus({preventScroll:true})}
    break
  }
@@ -422,7 +422,18 @@ function route(){
  if(page==='all')allBoards()
  if(page==='board')resultBoard()
  document.title=(page==='board'?dict[current].title:page==='overview'?'Leaderboard':pageNames[page])+' · VEA Lab'
- main.focus({preventScroll:true});window.scrollTo(0,0)
+ if(name==='sources'){
+   const strip=main.querySelector('vea-sources')
+   const expanded=strip.offsetHeight>innerHeight-90
+   const heading=strip.shadowRoot.querySelector(expanded?'#github-title':'#heading')
+   heading.tabIndex=-1
+   heading.focus({preventScroll:true})
+   const target=expanded?strip.shadowRoot.querySelector('.github'):strip
+   target.scrollIntoView({block:'center',behavior:'instant'})
+   return
+ }
+ if(name)main.focus({preventScroll:true})
+ window.scrollTo(0,0)
 }
 document.addEventListener('click',e=>{
  let el=e.target.closest('[data-do]')

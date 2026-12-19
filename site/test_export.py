@@ -93,13 +93,24 @@ for rows in credits['skills'].values():
         assert re.fullmatch('[0-9a-f]{40}', revision)
         assert any(r[2] == 'https://github.com/' + owner + '/' + repo for r in refs)
         owners.add(owner.lower())
-assert set(credits['avatars']) <= owners and credits['avatars']
-for owner, encoded in credits['avatars'].items():
+repos = {row[2].split('github.com/')[1] for row in refs if row[2].startswith('https://github.com/')}
+assert len(repos) == 58 and {k.split('/')[0].lower() for k in repos} >= owners
+assert credits['upstream'] == {'isTurn/REA':'morluto/rea','felipotr/i-have-adhd-skill':'ayghri/i-have-adhd'}
+assert credits['upstream'].keys() <= repos
+profiles = {p['owner'] + '/' + p['repo'] for p in credits['profiles']}
+assert profiles == {'t3dotgg/tstack','poteto/how','karpathy/autoresearch'}
+assert 'multica-ai/andrej-karpathy-skills' in repos and not profiles.intersection(repos)
+repos.update(profiles, credits['related'], credits['upstream'].values())
+assert set(credits['avatars']) == {path.split('/')[0].lower() for path in repos}
+for owner, uri in credits['avatars'].items():
+    mime, encoded = uri.split(',',1)
     image = base64.b64decode(encoded, validate=True)
-    assert image[:4] == b'RIFF' and image[8:12] == b'WEBP' and len(image) <= 12000
+    assert len(image) <= 24576 and (
+        (mime == 'data:image/jpeg;base64' and image.startswith(b'\xff\xd8\xff')) or
+        (mime == 'data:image/png;base64' and image.startswith(b'\x89PNG\r\n\x1a\n')))
 for name in ('index.html','leaderboard.html','prompt-studio.html'):
     view = (out/name).read_text(encoding='utf8')
     assert embedded(view, 'const credits = ') == credits
     assert 'Rahman Fakhru' in view
-assert 'data:image/webp;base64,' in html and 'prefers-reduced-motion:reduce' in html
+assert 'data:image/jpeg;base64,' in html and 'prefers-reduced-motion:reduce' in html
 print('Skill source pins, local thumbnails and bylines verified')

@@ -238,10 +238,26 @@ async function fallbackNotice(page) {
   const warn = await findVisible(page, ['#results-view .notice-warn', '.results-shell .notice-warn']);
   return warn ? compactText(await warn.innerText().catch(() => '')) : '';
 }
+async function openRail(page) {
+  const toggle = page.locator('#nav-toggle');
+  if (await toggle.isVisible() && await toggle.getAttribute('aria-expanded') !== 'true') {
+    await toggle.click();
+    return true;
+  }
+  return false;
+}
+
+async function followRailLink(page, hash) {
+  await openRail(page);
+  await page.locator(`#rail nav a[href="${hash}"]`).click();
+}
+
 async function ensureTheme(page, theme) {
   const current = await page.evaluate(() => document.documentElement.dataset.theme || 'light');
   if (current !== theme) {
+    const opened = await openRail(page);
     await page.locator('#theme').click();
+    if (opened) await page.keyboard.press('Escape');
     await page.waitForTimeout(90);
   }
   const now = await page.evaluate(() => document.documentElement.dataset.theme || 'light');
@@ -951,12 +967,12 @@ async function runSuite() {
     await test(`legacy planner/skills/setup @${width}`, async () => {
       await withPage(`legacy @${width}`, { viewport: { width, height: 850 }, hasTouch: width < 800 }, async ({ page }) => {
         await goto(page, '');
+        ok(await page.locator('body').getAttribute('data-view') === 'leaderboard', 'expected default leaderboard');
+        await assertNoOverflow(page, `leaderboard @${width}`);
+        await followRailLink(page, '#planner');
         await page.waitForFunction(() => document.querySelectorAll('.step').length === 9, null, { timeout: 6000 });
         await assertNoOverflow(page, `planner default @${width}`);
         ok((await page.locator('.step').count()) === 9, `planner @${width}: expected 9 steps`);
-        await page.locator('nav a[href="#planner"]').click();
-        await page.waitForTimeout(100);
-        await page.waitForFunction(() => document.querySelectorAll('.step').length === 9, null, { timeout: 6000 });
         await page.locator('#id').click();
         ok((await page.locator('#brief').innerText()).includes('pendaftaran'), `planner @${width}: ID language toggle failed`);
         await page.locator('#en').click();
@@ -980,7 +996,7 @@ async function runSuite() {
         ok((await page.locator('[data-key="vea-video-voice"]').count()) === 0, `planner @${width}: video voice skill should be excluded`);
         await assertNoOverflow(page, `planner video @${width}`);
 
-        await page.locator('nav a[href="#skills"]').click();
+        await followRailLink(page, '#skills');
         await page.waitForSelector('#query', { timeout: 5000 });
         ok((await page.locator('.catalog details').count()) === 48, `skills @${width}: expected 48 skills`);
         await page.fill('#query', 'vea-code-ui');
@@ -1003,11 +1019,11 @@ async function runSuite() {
         ok((await page.locator('[data-remove]').count()) === 2, `skills @${width}: basket should contain 2 selected skills`);
         await assertNoOverflow(page, `skills @${width}`);
 
-        await page.locator('nav a[href="#results"]').click();
+        await followRailLink(page, '#results');
         await page.waitForSelector('.results-shell', { timeout: 6000 });
         await waitForResults(page);
         await assertNoOverflow(page, `results nav @${width}`);
-        await page.locator('nav a[href="#setup"]').click();
+        await followRailLink(page, '#setup');
         await page.waitForSelector('main h2', { timeout: 5000 });
         await assertNoOverflow(page, `setup @${width}`);
       });

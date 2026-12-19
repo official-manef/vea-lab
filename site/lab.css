@@ -29,7 +29,7 @@ main:focus{outline:0}
 #rail nav{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:3px;order:0}
 #rail nav small{font:600 12px/1.5 var(--sans);color:var(--muted);padding:18px 13px 6px}
 #rail nav small:first-child{padding-top:6px}
-#rail nav a{padding:0 13px;gap:13px;height:auto;min-height:42px;justify-content:flex-start;border-radius:9px;color:var(--ink);letter-spacing:-.012em;font-size:15px}
+#rail nav a{padding:0 13px;gap:13px;height:auto;min-height:44px;justify-content:flex-start;border-radius:9px;color:var(--ink);letter-spacing:-.012em;font-size:15px}
 #rail nav svg{color:var(--muted)}
 #rail nav a:hover{background:var(--soft);color:var(--accent)}
 #rail nav a[aria-current]{background:var(--wash);color:var(--accent)}

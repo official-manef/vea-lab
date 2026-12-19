@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 import shutil
 import discovery
+import build_evidence
 
 root=Path(sys.argv[1]).resolve()
 out=Path(sys.argv[2]).resolve()
@@ -23,14 +24,14 @@ for name in ['vea_rank.py','vea_engine.py','vea_mcp.py','vea_cases.py']:
 shutil.copyfile(site/'api/mcp.py',out/'api/mcp.py')
 shutil.copyfile(site/'index.html',out/'index.html')
 shutil.copyfile(site/'vea-lab.png',out/'vea-lab.png')
-discovery.write_public(out,vea.VERSION)
+discovery.write_public(out,vea.VERSION,build_evidence.build(site)['studies'])
 for name in ('LICENSE','NOTICE','LICENSE-APACHE-2.0'):
     shutil.copyfile(root/name,out/(name+'.txt'))
 transport=(site/'api/mcp.py').read_text()
 assert transport.count('compact=False')==1
 (out/'api/compact.py').write_text(transport.replace('compact=False','compact=True'))
 expected={
-    'guide.html', 'panduan.html', 'sitemap.xml', 'robots.txt', 'llms.txt', 'vea-lab.png',
+    'benchmarks.html', 'pilot.html', 'guide.html', 'panduan.html', 'sitemap.xml', 'robots.txt', 'llms.txt', 'vea-lab.png',
     'index.html','LICENSE.txt','NOTICE.txt','LICENSE-APACHE-2.0.txt',
     'api/mcp.py','api/compact.py',
     '_vea/__init__.py','_vea/data.py','_vea/vea_rank.py','_vea/vea_engine.py',

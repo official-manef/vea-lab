@@ -968,6 +968,8 @@ async function runSuite() {
       await page.locator('.hero h1').waitFor();
       ok(await page.evaluate(()=>getComputedStyle(document.documentElement).backgroundColor==='rgb(252, 250, 248)'), 'Overview paper color');
       ok(await page.locator('vea-sources').count()===1,'missing home sources');
+      ok(await page.locator('.hero + #dashboard').count()===1,'results must follow the introduction');
+      ok(await page.locator('#stories + vea-sources').count()===1,'sources must follow the studies');
       await page.goto(baseUrl + '/#results/board/rona?metric=time');
       await waitForResults(page);
       ok(page.url()===baseUrl+'/lab.html#results/board/rona?metric=time','lost shared RONA URL');

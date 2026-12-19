@@ -60,6 +60,11 @@ for row in studio['db'].values():
     assert row['templates'].keys()==studio['names'].keys()
     assert all(set(v)=={'','json','html','srt'} for v in row['templates'].values())
 overview=embedded(page('leaderboard.html'),'const RAW=')
+# Reserve the space immediately after the introduction for the results.
+for view in (home, page('leaderboard.html')):
+    assert view.count('<vea-sources>') == 1
+    assert '</section><div id="dashboard">' in view
+    assert '<div id="stories"></div><vea-sources>' in view
 assert embedded(home, 'const RAW=') == overview
 assert embedded(home, '(() => {\n  const sources = ') == refs
 assert home.split('<style>',1)[1].split('</style>',1)[0] == page('leaderboard.html').split('<style>',1)[1].split('</style>',1)[0]

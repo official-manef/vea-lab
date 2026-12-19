@@ -1,11 +1,12 @@
 """Check the public Vercel export from site/package.py without network access."""
+import json
 import re
 import sys
 from pathlib import Path
 
 out = Path(sys.argv[1]).resolve()
 required = {
-    'benchmarks.html', 'pilot.html', 'guide.html', 'panduan.html', 'sitemap.xml', 'robots.txt', 'llms.txt', 'vea-lab.png',
+    'leaderboard.html', 'prompt-studio.html', 'benchmarks.html', 'pilot.html', 'guide.html', 'panduan.html', 'sitemap.xml', 'robots.txt', 'llms.txt', 'vea-lab.png',
     'index.html', 'LICENSE.txt', 'NOTICE.txt', 'LICENSE-APACHE-2.0.txt',
     'api/mcp.py', 'api/compact.py',
     '_vea/__init__.py', '_vea/data.py', '_vea/vea_rank.py', '_vea/vea_engine.py',
@@ -31,3 +32,38 @@ for name in ('api/mcp.py', 'api/compact.py'):
 assert (out / 'api/compact.py').read_text(encoding='utf8').count('compact=True') == 1
 assert (out / 'api/mcp.py').read_text(encoding='utf8').count('compact=False') == 1
 print('Export checks passed: %d files, standalone index.html' % len(actual))
+
+# The new views share the same sources, guides and original study measurements.
+def embedded(source, prefix):
+    return json.JSONDecoder().raw_decode(source.split(prefix,1)[1])[0]
+
+def page(name):
+    assert './'+name in html, 'missing Lab navigation link'
+    content=(out/name).read_text(encoding='utf8')
+    assert '%%' not in content and '<vea-sources>' in content
+    assert not re.search(r'<script[^>]+\bsrc\s*=', content, re.I)
+    assert embedded(content, '(() => {\n  const sources = ') == refs
+    return content
+
+refs=embedded(html, '(() => {\n  const sources = ')
+assert len(refs)==len({r[2] for r in refs})==94
+assert all(r[2].startswith('https://') for r in refs)
+assert {k:sum(row[0]==k for row in refs) for k in ('method','skill','prompt')}=={'method':22,'skill':49,'prompt':23}
+studio=embedded(page('prompt-studio.html'),'<script type="application/json" id="veadata">')
+assert set(studio['db'])==set(embedded(html,'const DATA=')['skills'])-{'memory'}
+assert len(studio['db'])==47 and len(studio['names'])==14
+for row in studio['db'].values():
+    assert row['templates'].keys()==studio['names'].keys()
+    assert all(set(v)=={'','json','html','srt'} for v in row['templates'].values())
+overview=embedded(page('leaderboard.html'),'const RAW=')
+evidence=embedded(html,'const DATA=')['evidence']
+assert set(overview['study'])==set(evidence['studies'])
+for key, study in overview['study'].items():
+    source=evidence['studies'][key]
+    for field, archive in [('variants','variants'),('obs','observations'),('agg','aggregates')]:
+        assert len(study[field])==len(source[archive])
+        for showing, measured in zip(study[field],source[archive]):
+            assert all(v==measured[k] for k,v in showing.items() if k!='text')
+            if key!='three-files':
+                assert 'text' not in showing
+print('All 94 sources, six published studies and 47 public prompt skills verified')

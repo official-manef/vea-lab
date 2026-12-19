@@ -1,0 +1,190 @@
+{
+  "clear-writing": {
+    "title": "Menyunting naskah",
+    "context": "Pembaca, tujuan, draf, dan sumber tiap janji"
+  },
+  "code-review": {
+    "title": "Meninjau kode",
+    "context": "Revisi awal dan akhir, file, perilaku yang diharapkan, dan perintah uji"
+  },
+  "codebase-map": {
+    "title": "Memetakan basis kode",
+    "context": "Revisi, titik masuk, tindakan pengguna, dan hasil yang dituju"
+  },
+  "concise-output": {
+    "title": "Meringkas jawaban",
+    "context": "Pembaca, batas panjang, fakta wajib, dan format hasil"
+  },
+  "debugging": {
+    "title": "Menelusuri bug",
+    "context": "Input pemicu, hasil yang diharapkan dan diamati, serta lingkungan uji"
+  },
+  "requirements": {
+    "title": "Menulis spesifikasi",
+    "context": "Tujuan, pengguna terdampak, batasan, dan bukti keberhasilan"
+  },
+  "ui-audit": {
+    "title": "Mengaudit UI dan UX",
+    "context": "Halaman, tindakan utama, lebar layar, dan metode input"
+  },
+  "vea-audio-sfx": {
+    "title": "Merancang efek suara",
+    "context": "Video final, frame rate, dialog, dan efek suara yang diizinkan"
+  },
+  "vea-code-animation": {
+    "title": "Memprogram animasi",
+    "context": "Geometri adegan, durasi, frame rate, dan pose akhir"
+  },
+  "vea-code-frontend": {
+    "title": "Membangun frontend",
+    "context": "Rute, isi yang disetujui, aturan formulir, dan kondisi antarmuka"
+  },
+  "vea-code-performance": {
+    "title": "Mengukur performa web",
+    "context": "Halaman, interaksi, perangkat, jaringan, dan hasil pengukuran awal"
+  },
+  "vea-data-chart": {
+    "title": "Membuat grafik data",
+    "context": "Tabel terverifikasi, keputusan, pembanding, satuan, dan audiens"
+  },
+  "vea-data-funnel": {
+    "title": "Menganalisis funnel",
+    "context": "Urutan peristiwa, kunci identitas, syarat peserta, periode, dan kolom hasil"
+  },
+  "vea-data-quality": {
+    "title": "Memeriksa kualitas data",
+    "context": "Cuplikan data, skema, kunci, satuan baris, dan nilai kosong yang diizinkan"
+  },
+  "vea-design-tokens": {
+    "title": "Menyusun token desain",
+    "context": "Gaya, contoh layar, tema, makna tiap token, dan pasangan status"
+  },
+  "vea-design-ui": {
+    "title": "Merancang antarmuka",
+    "context": "Tugas utama, isi, fungsi tiap referensi, dan target lebar layar"
+  },
+  "vea-design-visual": {
+    "title": "Mengarahkan visual",
+    "context": "Referensi yang disetujui, peran masing-masing, dan detail yang harus tetap sama"
+  },
+  "vea-education-assessment": {
+    "title": "Menyusun penilaian",
+    "context": "Tujuan belajar, tingkat peserta, alat bantu, skor, dan format jawaban"
+  },
+  "vea-education-lesson": {
+    "title": "Merencanakan pelajaran",
+    "context": "Tingkat peserta, prasyarat, tujuan, durasi, bahan, dan kriteria sukses"
+  },
+  "vea-growth-seo": {
+    "title": "Meninjau SEO",
+    "context": "URL, maksud pencarian, bahasa atau wilayah, dan klaim terverifikasi"
+  },
+  "vea-localize-interface": {
+    "title": "Melokalkan antarmuka",
+    "context": "Lokal tujuan, kunci teks, istilah, variabel tetap, dan UI sekitarnya"
+  },
+  "vea-ops-handoff": {
+    "title": "Serah terima tugas",
+    "context": "Batas waktu, zona waktu, tugas terbuka, bukti terbaru, dan keputusan berikut"
+  },
+  "vea-ops-sop": {
+    "title": "Menulis SOP",
+    "context": "Pemicu, operator, syarat awal, alat yang diizinkan, pemulihan, dan kriteria selesai"
+  },
+  "vea-quality-responsive": {
+    "title": "Menguji tampilan responsif",
+    "context": "Halaman aktif, alur utama, ukuran layar, zoom, teks panjang, dan alat input"
+  },
+  "vea-research-facts": {
+    "title": "Memeriksa fakta",
+    "context": "Klaim, tanggal batas, sumber primer, dan format kutipan"
+  },
+  "vea-research-interview": {
+    "title": "Menyusun wawancara",
+    "context": "Keputusan, pertanyaan riset, batas persetujuan, peserta, dan waktu"
+  },
+  "vea-research-synthesis": {
+    "title": "Menyintesis riset",
+    "context": "Catatan berizin beserta ID, pertanyaan, populasi, dan keputusan yang didukung"
+  },
+  "vea-sales-discovery": {
+    "title": "Menggali kebutuhan pembeli",
+    "context": "Tujuan dan peran pembeli, ruang lingkup, catatan, serta asumsi terbuka"
+  },
+  "vea-sales-proposal": {
+    "title": "Menulis proposal",
+    "context": "Kebutuhan, syarat, mata uang, jumlah, sumber harga, dan pengecualian"
+  },
+  "vea-support-reply": {
+    "title": "Membalas pelanggan",
+    "context": "Tujuan pelanggan, status terverifikasi, kebijakan, kanal, dan langkah lanjut"
+  },
+  "vea-support-triage": {
+    "title": "Memilah tiket bantuan",
+    "context": "Laporan anonim, gejala, kebijakan, kriteria keparahan, dampak, dan rute resmi"
+  },
+  "vea-video-analyze": {
+    "title": "Menganalisis video",
+    "context": "Potongan video, penanda waktu, rasio aspek, dan pertanyaan analisis"
+  },
+  "vea-video-audit": {
+    "title": "Memeriksa ekspor video",
+    "context": "Ekspor akhir, spesifikasi, video rujukan, dan perangkat pemutaran"
+  },
+  "vea-video-caption": {
+    "title": "Menyiapkan takarir",
+    "context": "Audio final, bahasa, pergeseran waktu, batas teks, dan format tujuan"
+  },
+  "vea-video-clip": {
+    "title": "Memilih cuplikan",
+    "context": "Rekaman yang disetujui, waktu masuk dan keluar, dan audiens"
+  },
+  "vea-video-edit": {
+    "title": "Menyunting video",
+    "context": "ID sumber, bagian yang dikunci, kecepatan, dan satuan waktu"
+  },
+  "vea-video-ffmpeg": {
+    "title": "Mengekspor lewat FFmpeg",
+    "context": "Stream awal dan tujuan, batas encoding, dan tujuan ekspor baru"
+  },
+  "vea-video-generate": {
+    "title": "Menyusun prompt video",
+    "context": "Alat, gambar awal, aksi, kamera, bingkai akhir, dan batas biaya"
+  },
+  "vea-video-motion": {
+    "title": "Merancang gerak",
+    "context": "Frame rate, pose awal dan akhir, percepatan, dan waktu baca"
+  },
+  "vea-video-product": {
+    "title": "Membuat demo produk",
+    "context": "Kondisi produk, klaim yang disetujui, bukti visual, dan tindakan akhir"
+  },
+  "vea-video-script": {
+    "title": "Menulis naskah video",
+    "context": "Audiens, durasi, sumber klaim, dan batasan audio"
+  },
+  "vea-video-storyboard": {
+    "title": "Menyusun storyboard",
+    "context": "Urutan adegan, frame rate, komposisi, dan elemen yang harus konsisten"
+  },
+  "vea-video-style": {
+    "title": "Menentukan gaya video",
+    "context": "Referensi berizin, peran masing-masing, suasana, dan detail yang dikunci"
+  },
+  "vea-video-voice": {
+    "title": "Mengarahkan suara",
+    "context": "Suara yang diizinkan, naskah, panduan pengucapan, bahasa, dan durasi"
+  },
+  "vea-write-copy": {
+    "title": "Menulis copy",
+    "context": "Audiens, manfaat yang terbukti, batas penawaran, dan tujuan"
+  },
+  "vea-write-humanize": {
+    "title": "Menyelaraskan gaya bahasa",
+    "context": "Naskah asli, pembaca, contoh gaya, dan fakta yang harus dipertahankan"
+  },
+  "vea-write-storytelling": {
+    "title": "Merancang alur cerita",
+    "context": "Audiens, kondisi awal, titik balik, hasil, dan bahan cerita"
+  }
+}

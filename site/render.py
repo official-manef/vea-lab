@@ -10,15 +10,18 @@ import vea, vea_engine as e, vea_cases
 import build_evidence
 import discovery
 import chat
+import public_views
 
 graph=vea.graph()
 results=json.loads((site.parent/'evals/v3_3/results.json').read_text())
 assert vea.VERSION=='3.3.0',vea.VERSION
-assert results['graph']==e.digest(graph),(results['graph'],e.digest(graph))
+published=public_views.evidence_graph(graph,e,results['graph'])
 cases={}
 for key,item in vea_cases.CASES.items():
     plan=e.plan(graph,key,**item.get('options',{}))
-    assert plan['plan_id']==results['cases'][key]['plan_id']
+    archived=e.plan(published,key,**item.get('options',{}))
+    assert archived['plan_id']==results['cases'][key]['plan_id']
+    assert archived['stages']==plan['stages'], 'Review changed stages for '+key
     optional=[e.resolve(graph,k) for k in e.RECIPES[key][1] if e.resolve(graph,k) not in plan['excluded']]
     cases[key]=dict(item,optional=optional,plan={k:plan[k] for k in ('stages','dependencies','reasons','estimated_tokens')})
 catalog={k:{key:r[key] for key in ('id','description','tags','output','aliases','packs','cost')} for k,r in graph.items()}
@@ -29,12 +32,12 @@ evidence=build_evidence.build(site)
 sys.path.insert(0, str(site.parent/'evals/field_v1'))
 import bench
 prompts=bench.tasks()
-assert bench.GRAPH == e.digest(graph)
+assert bench.GRAPH == e.digest(published)
 assert len(prompts)==len({p['id'] for p in prompts})==30
 assert all(p['recipe'] in cases and {p['manual'],p['extra']}<=set(catalog)-{'memory'} for p in prompts)
 field_digest=bench.digest(prompts)
-prompts=[dict(t,route=bench.describe(e,graph,t)) for t in prompts]
-data=dict(chat=chat.build(vea,graph),cases=cases,skills=catalog,stats=stats,evidence=evidence,prompts=prompts,fieldDigest=field_digest)
+prompts=[dict(t,route=bench.describe(e,published,t)) for t in prompts]
+data=dict(currentGraph=e.digest(graph),chat=chat.build(vea,graph),cases=cases,skills=catalog,stats=stats,evidence=evidence,prompts=prompts,fieldDigest=field_digest)
 js=json.dumps(data,ensure_ascii=False,separators=(',',':'),sort_keys=True)
 js=js.replace('<',r'\u003c').replace('>',r'\u003e').replace('&',r'\u0026').replace('\u2028',r'\u2028').replace('\u2029',r'\u2029')
 
@@ -63,6 +66,7 @@ for key,value in {
     '%%CSS%%':read('style.css'),
     '%%RESULTS_CSS%%':read('results.css'),
     '%%LAB_CSS%%':read('lab.css')+'\n'+read('studio.css'),
+    '%%STRIP%%':public_views.source_script(root),
     '%%LAB%%':script('lab.js'),
     '%%STUDIO%%':script('studio.js'),
     '%%APP%%':script('app.js'),
@@ -79,4 +83,7 @@ for key,value in {
 }.items():
     html=html.replace(key,value)
 assert '%%' not in html, 'unreplaced template placeholder'
-(site/'index.html').write_text(html,encoding='utf8')
+views=public_views.compile_views(root,vea,evidence)
+views['index.html']=html
+for filename,content in views.items():
+    (site/filename).write_text(content,encoding='utf8')

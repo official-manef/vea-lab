@@ -194,7 +194,7 @@
       '<button id="csv" class="outline" title="Export filtered data" aria-label="Export CSV">'+icon('export')+'<span>CSV</span></button></div>'+
       '<div id="grid-host"></div><div class="bench-note"><p><b>Pilot study.</b> '+caption+' Equal guided scores share a rank.</p>'+
       '<a href="#results/board/'+study+'">Study details '+icon('arrow')+'</a></div>'+
-      tasksTeaser()+'<div class="callout"><div><b>Field 1 · 3,000 planned trials</b><p>No Field 1 results are published here. Contribute API credits or help review tasks.</p></div><a class="solid" href="/pilot.html">Partner with VEA '+icon('arrow')+'</a></div>'+plannerHelp
+      '<vea-sources></vea-sources>'+tasksTeaser()+'<div class="callout"><div><b>Field 1 · 3,000 planned trials</b><p>No Field 1 results are published here. Contribute API credits or help review tasks.</p></div><a class="solid" href="/pilot.html">Partner with VEA '+icon('arrow')+'</a></div>'+plannerHelp
     const display=()=>rows.filter(r=>r.name.toLowerCase().includes($('model-query').value.toLowerCase().trim()))
       .sort((a,b)=>(ascending?1:-1)*(sort==='name'?a.name.localeCompare(b.name):a[sort]-b[sort]))
     const score=(v,r)=>number(v,sec)+(sec?'':'<span class="den"> / '+r.total+'</span>')

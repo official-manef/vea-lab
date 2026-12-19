@@ -1,0 +1,169 @@
+"""Build the client-only views from approved, local VEA sources."""
+import base64
+import json
+from pathlib import Path
+from urllib.parse import urlsplit
+
+HERE = Path(__file__).resolve().parent
+PUBLIC_CORE_GRAPH = '87fb9704e13878661528787b7d3bc355062e749470a753aa9ea916493b84e53e'
+EVIDENCE_REF = '5e5fe57f5e9f2c4ac1e7e06abdb46d505d3bd579'
+HOSTS = {
+    '': 'Universal', 'openai': 'OpenAI', 'claude': 'Claude', 'gemini': 'Gemini',
+    'azure': 'Azure OpenAI', 'bedrock': 'AWS Bedrock', 'cohere': 'Cohere',
+    'copilot': 'GitHub Copilot', 'deepseek': 'DeepSeek', 'grok': 'Grok',
+    'huggingface': 'Hugging Face', 'llama': 'Llama', 'mistral': 'Mistral', 'qwen': 'Qwen',
+}
+
+
+def read(path):
+    return path.read_text(encoding='utf8')
+
+
+def load(path):
+    return json.loads(read(path))
+
+
+def inline(data):
+    return (json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
+            .replace('>', r'\u003e').replace('&', r'\u0026')
+            .replace('\u2028', r'\u2028').replace('\u2029', r'\u2029'))
+
+
+def evidence_graph(graph, engine, expected):
+    """Keep the old field protocol and plan IDs pinned. Only guide bodies changed."""
+    if engine.digest(graph) != PUBLIC_CORE_GRAPH:
+        raise ValueError('Use the reviewed VEA prompt-guidance checkout documented in README')
+    old = load(HERE / 'published-guides.json')
+    if old.keys() != graph.keys() or any(set(v) != {'cost', 'sha256'} for v in old.values()):
+        raise ValueError('Unexpected guide snapshot')
+    archived = {key: dict(row, **old[key]) for key, row in graph.items()}
+    if engine.digest(archived) != expected:
+        raise ValueError('Historical graph does not match the published evidence')
+    return archived
+
+
+def reference_rows(core):
+    registry = load(core / 'registry/sources.json')
+    if registry != load(HERE.parent / 'registry/sources.json'):
+        raise ValueError('The public source registers differ')
+    docs = load(core / 'registry/prompt-sources.json')
+    if docs['use'] != 'reference_only':
+        raise ValueError('Review the documentation usage policy')
+    allowed = {'permitted_adapt', 'permitted_reference_only', 'blocked_unclear_rights', 'blocked_restrictive'}
+    groups = {'skill': [], 'method': [], 'prompt': []}
+    for record in registry['sources']:
+        url = record['canonical_url']
+        kind = 'skill' if record['kind'] == 'skill_repo' else 'method'
+        name = (urlsplit(url).path.strip('/') if urlsplit(url).hostname == 'github.com'
+                else record['id'].replace('-', ' ').title())
+        groups[kind].append([kind, name, url, record['rights_status']])
+    for record in docs['sources'].values():
+        groups['prompt'].append(['prompt', record['source'], record['url'], 'permitted_reference_only'])
+    # Interleave the three groups without dropping the longer repository list.
+    rows = []
+    for i in range(max(map(len, groups.values()))):
+        for kind in ('prompt', 'method', 'skill'):
+            if i < len(groups[kind]):
+                rows.append(groups[kind][i])
+    urls = set()
+    for _, label, url, rights in rows:
+        parts = urlsplit(url)
+        if (not label or rights not in allowed or url in urls or parts.scheme != 'https'
+                or not parts.hostname or parts.username is not None or any(c.isspace() for c in url)):
+            raise ValueError('Invalid or duplicate reference')
+        urls.add(url)
+    if len(urls) != registry['counts']['total'] + len(docs['sources']):
+        raise ValueError('Incomplete source list')
+    return rows
+
+
+def source_script(core):
+    return read(HERE / 'source-strip.js').replace('/*__REFERENCES__*/[]', inline(reference_rows(core)))
+
+
+def prompt_studio(core, vea, strip):
+    import vea_prompt
+    folder = HERE / 'prompt_studio'
+    labels = load(folder / 'id.json')
+    reg = load(core / 'registry/prompt-sources.json')
+    graph = vea.graph()
+    if set(labels) != set(graph) - {'memory'} or set(HOSTS) - {''} != set(vea_prompt.GUIDANCE):
+        raise ValueError('Public prompts or host labels need review')
+    legal = {}
+    for name in ('LICENSE', 'NOTICE', 'LICENSE-APACHE-2.0'):
+        legal[name] = read(core / name)
+    for path in sorted((core / 'skills').glob('*/*')):
+        if path.parent.name in labels and path.name in ('LICENSE', 'NOTICE'):
+            legal[path.relative_to(core).as_posix()] = read(path)
+    # Intern repeated sections so all combinations can be used with no server.
+    strings = {}
+    def intern(s):
+        return strings.setdefault(s, len(strings))
+    db = {}
+    for key, label in labels.items():
+        templates = {}
+        for host in HOSTS:
+            row = vea.materialize([key], '', [], host)[0]
+            variants = {}
+            for fmt in ('', 'json', 'html', 'srt'):
+                result = vea_prompt.template(row, graph[key]['output'], host, fmt)
+                sections = result['instructions'].split('\n\n')
+                variants[fmt] = [[intern(t) for t in sections], intern(result['input'])]
+            templates[host] = variants
+        db[key] = dict(label, refs=reg['skills'][key], templates=templates)
+    data = dict(db=db, names=HOSTS, sources=reg['sources'], refs=reg['profiles'],
+                common=reg['common'], strings=list(strings), legal=legal)
+    return (read(folder / 'template.html').replace('/*__DATA__*/', inline(data))
+            .replace('%%STRIP%%', strip))
+
+
+def public_results(evidence):
+    """Use the same published observations and aggregates as the existing results explorer."""
+    def pick(row, keys):
+        return {k: row[k] for k in keys.split()}
+    base = HERE.parent / 'evals/v3_3'
+    texts = {}
+    for key, treatment, task, text in load(base / 'outputs.json'):
+        model = 'deepseek-' + key if key in ('1017', '1214') else key
+        arm = {'guide': 'guide', 'none': 'plain'}[treatment]
+        texts[(model + '-' + arm, task)] = text
+    result = {}
+    for key in ('three-files', 'guides', 'rona', 'mcp', 'routing', 'planner'):
+        study = evidence['studies'][key]
+        view = pick(study, 'id title kind question summary publishedAt notes limits')
+        view['sources'] = [dict(s, url=s['url'].replace('/main/', '/' + EVIDENCE_REF + '/'))
+                           for s in study['sources']]
+        view['variants'] = [pick(r, 'id label modelKey condition modelLabel') for r in study['variants']]
+        view['obs'] = []
+        for record in study['observations']:
+            obs = pick(record, 'variantId taskId elapsedMs volume checksPassed checksTotal checks')
+            if key == 'three-files':
+                obs['text'] = texts.pop((obs['variantId'], obs['taskId']))
+            view['obs'].append(obs)
+        view['agg'] = [pick(r, 'id variantId taskId n values missingReasons') for r in study['aggregates']]
+        view['tasks'] = study['tasks']
+        result[key] = view
+    if texts:
+        raise ValueError('Unexpected public output outside the three-file pilot')
+    return dict(study=result, tasks=load(base / 'tasks.json'), news=evidence['changes'][:7])
+
+
+def overview(evidence, strip):
+    folder = HERE / 'overview'
+    css = read(folder / 'leaderboard.css')
+    for name in ('newsreader', 'newsreader-italic', 'dm-sans'):
+        encoded = base64.b64encode((folder / (name + '.woff2')).read_bytes()).decode('ascii')
+        css = css.replace('%%' + name + '%%', encoded)
+    script = read(folder / 'leaderboard.js').replace('/*__DATA__*/{}', inline(public_results(evidence)))
+    return (read(folder / 'template.html').replace('%%CSS%%', css)
+            .replace('%%STRIP%%', strip).replace('%%OVERVIEW%%', script))
+
+
+def compile_views(core, vea, evidence):
+    strip = source_script(core)
+    views = {'leaderboard.html': overview(evidence, strip),
+             'prompt-studio.html': prompt_studio(core, vea, strip)}
+    for name, html in views.items():
+        if '%%' in html or '<vea-sources>' not in html:
+            raise ValueError('Incomplete view ' + name)
+    return views

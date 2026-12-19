@@ -962,6 +962,51 @@ function test(name, fn) {
 // ---------------------------------------------------------------------------
 
 async function runSuite() {
+  for (const width of [390,1440]) {
+    const title='Source marquee and searchable references @'+width;
+    await test(title, async () => {
+      await withPage(title,{viewport:{width,height:920},reducedMotion:'no-preference'},async ({page}) => {
+        for(const path of ['index.html','leaderboard.html','prompt-studio.html']){
+          await page.goto(new URL(path,baseUrl).href);
+          const strip=page.locator('vea-sources');
+          const tracks=strip.locator('.track');
+          await tracks.first().waitFor({state:'visible'});
+          await strip.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+          await page.mouse.move(0,0);
+          await page.locator('vea-sources:not([offscreen])').waitFor({state:'visible'});
+          await page.evaluate(()=>document.fonts.ready);
+          await assertNoOverflow(page,path);
+          const positions=()=>tracks.evaluateAll(els=>els.map(el=>new DOMMatrixReadOnly(getComputedStyle(el).transform).m41));
+          const before=await positions();
+          await page.waitForTimeout(350);
+          const after=await positions();
+          ok(before[0]>after[0] && before[1]<after[1],path+' must move in opposite directions');
+          const pause=strip.locator('#pause'), toggle=strip.locator('#toggle');
+          await pause.click();
+          ok(await tracks.evaluateAll(els=>els.every(el=>getComputedStyle(el).animationPlayState==='paused')),path+' did not pause');
+          await pause.click();
+          await toggle.focus();
+          await page.keyboard.press('Enter');
+          const list=strip.locator('ul a'), query=strip.locator('input');
+          const links=await list.evaluateAll(els=>els.map(el=>el.href));
+          ok(links.length===94 && new Set(links).size===94,path+' should expose 94 unique references');
+          ok(await query.evaluate(el=>el.getRootNode().activeElement===el),path+' search should have focus');
+          await strip.locator('select').selectOption('prompt');
+          ok(await list.count()===23,'missing documentation');
+          await query.fill('Gemini');
+          ok(await list.count()===2,'unexpected Gemini results');
+          await query.fill('');
+          await page.keyboard.press('Escape');
+          ok(await toggle.evaluate(el=>el.getRootNode().activeElement===el),path+' should return focus');
+          await page.emulateMedia({reducedMotion:'reduce'});
+          await strip.locator('#directory').waitFor({state:'visible'});
+          ok(await pause.isHidden() && await tracks.first().evaluate(el=>getComputedStyle(el).animationName==='none'),path+' should respect reduced motion');
+          await page.emulateMedia({reducedMotion:'no-preference'});
+        }
+      });
+    });
+  }
+
   // 1. Legacy planner / skills / setup regression at every required width.
   for (const width of [320, 375, 768, 820, 1024, 1366, 1440]) {
     await test(`legacy planner/skills/setup @${width}`, async () => {

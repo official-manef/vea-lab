@@ -1,5 +1,11 @@
 # VEA Lab
 
+[Leaderboard](https://vea.manef.dev/) · [Prompt library](https://vea.manef.dev/#prompts/Video) · [Workflow optimizer](https://vea.manef.dev/#optimize) · [Partner with us](https://vea.manef.dev/pilot.html)
+
+Compare matched pilot results by task, switch between charts and tables or export a CSV. Each task has its own scale. Choose from 30 English and Indonesian briefs in 10 fields. Copy a brief with its suggested skill IDs or inspect the underlying recipe.
+
+[Field 1](evals/field_v1) is a proposed, offline-prepared evaluation with 3,000 scheduled trials. It has no measured scores yet. Its private reports can be inspected in the optimizer without uploading them. Run `node site/test_lab.mjs` and `python3 evals/field_v1/test_bench.py /path/to/vea` alongside the existing tests.
+
 [Use the planner](https://vea.manef.dev/#planner) · [Combine skills](https://vea.manef.dev/#skills) · [Inspect results](https://vea.manef.dev/#results) · [Set up VEA](https://vea.manef.dev/#setup)
 
 VEA 3.3 includes 48 workflows and 13 example briefs in English and Indonesian. The public planner takes skill IDs and settings. Memory stays local. The [current checks](evals/v3_3) compare CLI and MCP plans, replay 13 examples ten times each and verify six invalid requests. See the [3.0 checks](evals/v3) for the earlier release.

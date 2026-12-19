@@ -8,20 +8,38 @@
 <style>%%CSS%%</style>
 <style>%%RESULTS_CSS%%</style>
 <style>%%RANKINGS_CSS%%</style>
+<style>%%LAB_CSS%%</style>
 </head>
 <body>
 <a href="#main" id="skip">Skip to content</a>
-<header><div class="wrap mast">
-<a class="logo" href="#planner" aria-label="VEA Lab home"><svg viewBox="0 0 44 34" width="43" height="34" aria-hidden="true"><path fill="currentColor" d="M0 2h10l12 23L33 2h10L27 33H17zm14 0h15l-7 15z"/></svg>VEA <em>Lab</em></a>
-<nav aria-label="Main"><a href="#planner">Planner</a><a href="#skills">Skills</a><a href="#results">Results</a><a href="#setup">Setup</a></nav>
+<header class="mobile-head"><button id="nav-toggle" aria-controls="rail" aria-expanded="false" aria-label="Navigation" data-icon="menu"></button><a class="logo" href="#leaderboard" aria-label="VEA Lab home"><svg viewBox="0 0 44 34" width="43" height="34" aria-hidden="true"><path fill="currentColor" d="M0 2h10l12 23L33 2h10L27 33H17zm14 0h15l-7 15z"/></svg>VEA <em>Lab</em></a>
+<a class="mobile-action" href="#prompts">Prompts</a></header>
+<button hidden id="cover" aria-label="Close navigation" tabindex="-1"></button>
+<aside id="rail" aria-label="VEA Lab">
+<a class="logo" href="#leaderboard" aria-label="VEA Lab home"><svg viewBox="0 0 44 34" width="43" height="34" aria-hidden="true"><path fill="currentColor" d="M0 2h10l12 23L33 2h10L27 33H17zm14 0h15l-7 15z"/></svg>VEA <em>Lab</em></a>
+<nav aria-label="Main">
+<small>Evaluate</small>
+<a data-icon="leaderboard" href="#leaderboard">Leaderboard</a>
+<a data-icon="optimize" href="#optimize">Optimizer</a>
+<a data-icon="results" href="#results">Studies</a>
+<small>Library</small>
+<a data-icon="prompts" href="#prompts">Prompts <span>30</span></a>
+<a data-icon="skills" href="#skills">Skills <span>48</span></a>
+<a data-icon="planner" href="#planner">Planner</a>
+<small>Resources</small>
+<a data-icon="setup" href="#setup">Setup</a>
+<a data-icon="book" href="/guide.html">Quick guide</a>
+<a data-icon="pilot" href="/pilot.html">Partner with us</a>
+</nav>
 <div class="tools"><button id="theme" aria-label="Dark theme" aria-pressed="false" title="Switch theme"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3V21A9 9 0 0 0 12 3Z" fill="currentColor"/></svg></button>
 <a class="download" href="https://github.com/rahmanef63/vea/raw/refs/heads/main/vea.skill">Get vea.skill <svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true"><path d="M9 1v11m-5-5 5 5 5-5M2 13v3h14v-3" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></a></div>
-</div></header>
+</aside>
 <main id="main" class="wrap" tabindex="-1">
 %%INTRO%%
-<noscript>Enable JavaScript for the planner or read the <a href="https://github.com/rahmanef63/vea/blob/main/docs/examples.md">worked examples</a>.</noscript>
+<noscript>Enable JavaScript to sort the leaderboard, compare workflows and browse prompts, or read the <a href="https://github.com/rahmanef63/vea/blob/main/docs/examples.md">worked examples</a>.</noscript>
 <section id="planner-help" aria-labelledby="about-vea">
 <h2 id="about-vea">How does VEA work?</h2>
+<p>VEA Lab compares AI outputs with and without guidance. Explore <a href="#prompts">30 bilingual prompts</a> across 10 fields, inspect <a href="#skills">48 skills</a> or use the <a href="#optimize">optimizer</a> to choose a workflow to retest.</p>
 <p>VEA turns a task into an ordered plan. For a registration page, the brief comes first. Copy and design inform the form, then a review checks what happens when someone registers twice.</p>
 <details class="faq"><summary>How is VEA different from a single skill?</summary>
 <p>A skill gives instructions for one part of a job. VEA selects skills and orders the handoffs. For a website, writing the copy comes before designing the layout. Code review follows implementation. For one isolated task, a single skill may be enough.</p></details>
@@ -45,5 +63,6 @@
 <script>%%RESULTS_META%%</script>
 <script>%%RANKINGS%%</script>
 <script>%%RESULTS%%</script>
+<script>%%LAB%%</script>
 <script>%%APP%%</script>
 </body></html>

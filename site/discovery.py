@@ -10,14 +10,14 @@ COFFEE_HANDLE = ''
 CORE = PROFILE + '/vea'
 IMAGE = BASE + 'vea-lab.png'
 PAGES = {
-    '': ('en', 'VEA Lab – Open-source AI agent workflow planner',
-         'Choose a task and see which skills your AI agent needs, in what order and how to check the work. Explore examples in English and Indonesian and inspect benchmarks.'),
+    '': ('en', 'VEA Lab – AI skill benchmarks, prompts and workflow planner',
+         'Compare AI model results with and without guides. Explore 30 bilingual prompts and 48 skills for video production, data analysis, writing, design and code.'),
     'guide.html': ('en', 'How to plan an AI agent workflow with VEA | VEA Lab',
                    'Use VEA to plan a workshop registration page. Follow the CLI example, inspect the skill order and test the finished form. A guide by Rahman Fakhru.'),
     'panduan.html': ('id', 'Cara menyusun alur kerja agen AI dengan VEA | VEA Lab',
                      'Pelajari cara memakai VEA untuk membuat halaman pendaftaran lokakarya, dari memilih skill hingga menguji formulir. Panduan oleh Rahman Fakhru.'),
     'benchmarks.html': ('en', 'VEA benchmarks – AI agent skills and workflow tests', 'Compare AI agent results with and without VEA guides. Review file quality, booking page timings, planner consistency and the limits of each test.'),
-    'pilot.html': ('en', 'Test VEA with your team | AI workflow pilot partners', 'Help test whether VEA reduces manual corrections. Teams, investors and accelerators can propose a real task, introduce a pilot partner or support evaluation.'),
+    'pilot.html': ('en', 'Sponsor VEA benchmarks | API credits and testing partners', 'Sponsor a 100-request calibration or review one task. VEA Lab seeks API credits and testing partners for a proposed 3,000-run AI skills benchmark.'),
 }
 GUIDES = ('guide.html', 'panduan.html')
 BYLINE = f'<a rel="author" href="{PROFILE}">{AUTHOR}</a>'
@@ -74,7 +74,7 @@ def intro():
     return f"""<div class="intro" id="planner-intro">
 <div><h1>Plan an <i>AI workflow</i></h1>
 <div class="study-links"><a href="/benchmarks.html">See benchmarks</a><a href="/pilot.html">Test VEA with your team →</a></div></div>
-<p>VEA is an open-source planner for AI agents. Pick a task to see which skills to use, in what order and how to check the result.<br>{LINKS}</p>
+<p>Start with a task. VEA orders the skills your agent needs and shows how to check each step.<br>{LINKS}</p>
 </div>"""
 
 
@@ -114,12 +114,12 @@ python3 vea.py start website --profile core --skill growth-seo</code></pre>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 {head(path)}
 <style>
-body{{margin:auto;max-width:44rem;padding:0 6vw 4rem;font:18px/1.62 Arial,sans-serif;color:#191c21;background:#faf9f5}}
+body{{margin:auto;max-width:44rem;padding:0 6vw 4rem;font:17px/1.65 system-ui,sans-serif;color:#17181b;background:white}}
 nav{{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d9dad6;padding:22px 0}}
 nav a:first-child{{font:bold 24px Arial;color:inherit;text-decoration:none}}
-h1,h2{{font:normal clamp(36px,6vw,60px)/1.07 Georgia,serif;letter-spacing:-.04em;margin:1em 0 .4em}}
-h2{{font-size:clamp(27px,4vw,34px);margin-top:1.6em}}
-a{{color:#233cc9;text-underline-offset:3px}}small{{color:#595f69}}li{{margin-bottom:10px}}
+h1,h2{{font:700 clamp(32px,4vw,48px)/1.15 system-ui,sans-serif;letter-spacing:-.04em;margin:1em 0 .4em}}
+h2{{font-size:clamp(22px,3vw,28px);margin-top:1.6em}}
+a{{color:#2458c9;text-underline-offset:3px}}small{{color:#595f69}}li{{margin-bottom:10px}}
 pre{{white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;background:#e9ecff;font:16px/1.55 monospace;border-radius:10px}}
 @media(prefers-color-scheme:dark){{body{{background:#191c21;color:#faf9f5}}a{{color:#b5c3ff}}pre{{background:#252d45}}small{{color:#d9dad6}}}}
 footer{{border-top:1px solid #d9dad6;margin-top:2rem;padding-top:1rem;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}}
@@ -128,7 +128,7 @@ table{{border-collapse:collapse;width:100%;font-size:clamp(14px,3.8vw,17px);font
 caption{{text-align:left;font-weight:bold;margin:12px 0}}
 th,td{{text-align:right;border-bottom:1px solid #96999b;padding:12px 4px}}
 th:first-child{{text-align:left;width:45%}}
-.cta{{display:inline-block;background:#233cc9;color:white;border-radius:8px;padding:12px 16px;font-weight:bold;text-decoration:none}}
+.cta{{display:inline-block;background:#2458c9;color:white;border-radius:8px;padding:12px 16px;font-weight:bold;text-decoration:none}}
 .cta:hover{{text-decoration:underline}}
 </style></head><body>
 {nav}
@@ -148,7 +148,8 @@ def write_public(out, version, studies):
         + urls + '</urlset>\n', encoding='utf8')
     (out / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {BASE}sitemap.xml\n', encoding='utf8')
     (out / 'llms.txt').write_text(
-        f'# VEA Lab\n\n> AI agent workflow planner by {AUTHOR}. VEA selects and orders skills. The user or agent performs the work.\n\n'
+        f'# VEA Lab\n\n> AI skill evaluations and workflow planning by {AUTHOR}. VEA selects and orders skills. Compare measured pilots separately from the proposed Field 1 study. The user or agent performs the work.\n\n'
+        f'## Explore\n\n- [Task leaderboards]({BASE}#leaderboard)\n- [Workflow optimizer]({BASE}#optimize)\n- [30 bilingual prompts]({BASE}#prompts)\n- [Field 1 protocol and rubrics](https://github.com/official-manef/vea-lab/tree/main/evals/field_v1)\n\n'
         f'## Guides\n\n- [Getting started]({BASE}guide.html)\n- [Panduan Indonesia]({BASE}panduan.html)\n'
         f'- [Benchmarks and limitations]({BASE}benchmarks.html)\n- [Independent pilot proposal]({BASE}pilot.html)\n'
         f'- [VEA source and CLI]({CORE})\n- [Worked examples]({CORE}/blob/main/docs/examples.md)\n'
@@ -196,22 +197,19 @@ def benchmark_body(studies):
 
 
 def pilot_body():
-    return f"""<h1>Test VEA on one real workflow</h1>
-<p>We’re looking for teams and investors who can help test whether VEA reduces the number of corrections a person makes before accepting an AI agent’s work.</p>
-<p><a class="cta" href="{CONTACT}">Contact the creator about a pilot →</a></p>
-<h2>How can I help?</h2>
-<p><strong>Teams</strong> can bring a recurring task, a reviewer and a clear definition of a good result. A redacted example or a synthetic version works well.</p>
-<p><strong>Investors and accelerators</strong> can introduce one portfolio team with a repeatable workflow or offer evaluation credits. The first conversation can focus on a single task.</p>
-<h2>What would we compare?</h2>
-<p>For example, build a mobile booking form that updates the total and stops a customer from booking more seats than are available.</p>
-<ol><li>Give the agent the brief alone.</li>
-<li>Repeat with skills picked by the team from the same library.</li>
-<li>Let VEA choose and order skills for the same brief.</li></ol>
-<p>Keep the model, tools, environment and budget fixed. Randomize the order, use fresh sessions and count failed attempts. Have a reviewer score the outputs without seeing which method produced them.</p>
-<h2>What counts as success?</h2>
-<p>Agree on acceptance checks before starting. Compare first-pass acceptance, minutes spent correcting the work, elapsed time including setup and cost per accepted result. Record losses and ties alongside wins.</p>
-<p>This is a proposed test. <a href="/benchmarks.html">Existing VEA benchmarks</a> do not establish savings for your team.</p>
-<h2>Start a conversation</h2>
-<p>Use <strong>VEA pilot</strong> in your message. Include the task, the mistake you see most often and how you check the result. Please leave out customer data, code from private projects and credentials.</p>
-<p><a class="cta" href="{CONTACT}">Suggest a test →</a></p>
-<p>Prefer a public discussion? <a href="{EVAL}/issues/new?title=VEA%20pilot%20proposal">Open a public GitHub issue</a> with a synthetic example.</p>"""
+    return f"""<h1>Help test when AI skills improve real work</h1>
+<p>VEA Lab is seeking API credits and three to five testing teams. Our question is simple. Does a guided workflow produce more usable first drafts than a brief alone or skills chosen by hand?</p>
+<p><a class="cta" href="{CONTACT}">Discuss a pilot →</a> · <a href="{EVAL}/tree/main/evals/field_v1">Inspect the test kit</a></p>
+<h2>What will we test?</h2>
+<p>Field 1 is a proposed test of 30 tasks across 10 fields, from a shot list for a short video to a sales funnel calculation. Each task has three acceptance checks. It tests text and code deliverables, including video plans and captions. It does not score rendered video.</p>
+<ol><li>Give the model the brief alone.</li><li>Add one skill selected by a person.</li><li>Add a fixed bundle of relevant skills in one pass.</li><li>Use the ordered skills from a VEA recipe.</li></ol>
+<p>Five model versions × 30 tasks × four methods × five repetitions gives 3,000 planned trials in one language. We choose the recipe in advance. This comparison does not isolate ordering from the number of skills.</p>
+<h2>For API providers and sponsors</h2>
+<p>Start with a capped calibration of 100 requests across five sample tasks, five models and four methods. One provider can cover a single model slot. We will use measured tokens and actual rates to agree on a separate cap for the main study. Calibration results stay out of the scores.</p>
+<p>Partners receive a methods note, an aggregate scorecard with failures and ties, and a cost breakdown. A contribution cannot buy a ranking or a veto over results.</p>
+<h2>For testing teams and investors</h2>
+<p>Bring one recurring task, an anonymized example and a reviewer, or introduce us to a team. Allow about 60–90 minutes for a first session. We will agree on the checks first, then hide method labels while the reviewer compares four outputs. Partner cases stay separate from the public study.</p>
+<h2>How will we decide?</h2>
+<p>Count a first-pass success only when all three checks pass. Keep failures in the denominator. Report correction time, elapsed time and cost per accepted output. Confirm promising choices on new tasks. <a href="/benchmarks.html">Earlier pilot results</a> do not establish savings for a team.</p>
+<p>Use <strong>VEA pilot</strong> in your message and mention the model or task you can help test. Please leave out API keys, customer data and private files. We will agree on permissions before any test.</p>
+<p><a class="cta" href="{CONTACT}">Contact the project →</a></p>"""

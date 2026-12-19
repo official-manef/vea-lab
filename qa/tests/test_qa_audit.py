@@ -99,7 +99,7 @@ def _scan_for_secrets(text: str, rel: str) -> None:
         match = pattern.search(text)
         if match is not None:
             raise AssertionError(
-                f"possible {label} in tracked file {rel}: {match.group(0)[:40]!r}"
+                f"possible {label} in tracked file {rel} at offset {match.start()}"
             )
 
 
@@ -1750,14 +1750,16 @@ class HeldOutCycle2AuditTests(unittest.TestCase):
                 self.assertIs(second["version_state"]["published"], False)
                 self.assertIsNone(second["version_state"]["last_adopted"])
 
-    def test_heldout_full_39_source_watch_coverage_and_partial_failure_isolation(self) -> None:
+    def test_heldout_full_source_watch_coverage_and_partial_failure_isolation(self) -> None:
         registry = json.loads(
             (ROOT / "registry" / "sources.json").read_text(encoding="utf-8")
         )
         sources = registry["sources"]
-        self.assertEqual(len(sources), 39)
+        total = registry["counts"]["total"]
+        self.assertGreaterEqual(total, 71)
+        self.assertEqual(len(sources), total)
         eligible = eligible_monitored_sources(sources)
-        self.assertEqual(len(eligible), 39)
+        self.assertEqual(len(eligible), total)
         self.assertEqual(
             [source["id"] for source in eligible],
             [source["id"] for source in sources],
@@ -1766,12 +1768,12 @@ class HeldOutCycle2AuditTests(unittest.TestCase):
             (source["canonical_url"].strip().rstrip("/"), source["monitored_ref"])
             for source in sources
         }
-        self.assertEqual(len(unique_refs), 39)
+        self.assertEqual(len(unique_refs), total)
         expected_urls = {}
         for source in sources:
             fetch_url = _fetch_url_for_source(source)
             expected_urls[fetch_url] = source
-        self.assertEqual(len(expected_urls), 39)
+        self.assertEqual(len(expected_urls), total)
 
         fast_config = {
             "watch": {
@@ -1818,19 +1820,19 @@ class HeldOutCycle2AuditTests(unittest.TestCase):
             sleep_fn=lambda _delay: None,
             clock=lambda: "2027-01-11T00:00:00Z",
         )
-        self.assertEqual(len(out1["results"]), 39)
+        self.assertEqual(len(out1["results"]), total)
         self.assertEqual(
             [r["source_id"] for r in out1["results"]],
             [source["id"] for source in sources],
         )
-        self.assertEqual(len(calls1), 39)
+        self.assertEqual(len(calls1), total)
         self.assertTrue(all(method == "GET" for method, _, _ in calls1))
         self.assertEqual(
             sorted(url for _, url, _ in calls1), sorted(expected_urls.keys())
         )
-        self.assertEqual(out1["counts"]["checked"], 39)
+        self.assertEqual(out1["counts"]["checked"], total)
         self.assertEqual(out1["counts"]["failed"], 0)
-        self.assertEqual(out1["counts"]["unchanged"], 39)
+        self.assertEqual(out1["counts"]["unchanged"], total)
         self.assertEqual(out1["counts"]["unknown_fetch_failed"], 0)
         for result in out1["results"]:
             self.assertEqual(result["fetch_status"], "ok")
@@ -1841,7 +1843,7 @@ class HeldOutCycle2AuditTests(unittest.TestCase):
             self.assertEqual(result["observed_revision"], source["revision"])
         cache_path = state_dir / "watch-cache.json"
         cache1 = json.loads(cache_path.read_text(encoding="utf-8"))
-        self.assertEqual(len(cache1["entries"]), 39)
+        self.assertEqual(len(cache1["entries"]), total)
         for source in sources:
             cache_key = (
                 f"{source['canonical_url'].strip().rstrip('/')}::{source['monitored_ref']}"
@@ -1894,16 +1896,16 @@ class HeldOutCycle2AuditTests(unittest.TestCase):
             sleep_fn=lambda _delay: None,
             clock=lambda: "2027-01-11T00:05:00Z",
         )
-        self.assertEqual(len(out2["results"]), 39)
+        self.assertEqual(len(out2["results"]), total)
         self.assertEqual(
             [r["source_id"] for r in out2["results"]],
             [source["id"] for source in sources],
         )
         # One extra call for the bounded retry of the network failure only.
-        self.assertEqual(len(calls2), 40)
-        self.assertEqual(out2["counts"]["checked"], 39)
+        self.assertEqual(len(calls2), total + 1)
+        self.assertEqual(out2["counts"]["checked"], total)
         self.assertEqual(out2["counts"]["failed"], 2)
-        self.assertEqual(out2["counts"]["unchanged"], 37)
+        self.assertEqual(out2["counts"]["unchanged"], total - 2)
         self.assertEqual(out2["counts"]["unknown_fetch_failed"], 2)
         self.assertEqual(out2["counts"]["relevant_update"], 0)
         by_id = {r["source_id"]: r for r in out2["results"]}
@@ -1925,7 +1927,7 @@ class HeldOutCycle2AuditTests(unittest.TestCase):
         self.assertEqual(not_modified["observed_revision"], source_cond["revision"])
 
         cache2 = json.loads(cache_path.read_text(encoding="utf-8"))
-        self.assertEqual(len(cache2["entries"]), 39)
+        self.assertEqual(len(cache2["entries"]), total)
         for source in sources:
             sid = source["id"]
             cache_key = (
@@ -2501,8 +2503,19 @@ class RightsSecretsOpsHygieneTests(unittest.TestCase):
                 str(source.get("revision", "")),
             }
             url_parts = [part for part in str(source["canonical_url"]).split("/") if part]
-            if url_parts:
-                terms.add(url_parts[-1])
+            if len(url_parts) >= 2:
+                # A generic repo name like "skills" needs its owner for attribution.
+                terms.add("/".join(url_parts[-2:]))
+            if url_parts and url_parts[-1].lower() != "skills":
+                # A suffix of a different repo (e.g. memanto-agent-skills)
+                # is not the blocked repository's standalone slug.
+                slug = url_parts[-1].lower()
+                if len(slug) >= 4:
+                    for rel, text in texts.items():
+                        self.assertNotRegex(
+                            text.lower(), r"(?<![\w-])" + re.escape(slug) + r"(?![\w-])",
+                            f"blocked repository {slug} in skills/memory/{rel}",
+                        )
             for term in terms:
                 lowered = str(term).lower().strip()
                 if len(lowered) >= 4:
@@ -2662,10 +2675,19 @@ class RightsSecretsOpsHygieneTests(unittest.TestCase):
                             )
                 continue
             data = path.read_bytes()
-            try:
-                text = data.decode("utf-8")
-            except UnicodeDecodeError:
-                self.fail(f"unexpected binary tracked file: {rel}")
+            if rel == "site/vea-lab.png" or re.fullmatch(
+                r"qa/evidence/(desktop-1440|mobile-390)-(light|dark)-(overview|compare|methodology)\.png",
+                rel,
+            ):
+                self.assertTrue(data.startswith(b"\x89PNG\r\n\x1a\n"), rel)
+                self.assertTrue(data.endswith(b"\x00\x00\x00\x00IEND\xae\x42\x60\x82"), rel)
+                # Keep all bytes in the scan, including embedded ASCII metadata.
+                text = data.decode("latin-1")
+            else:
+                try:
+                    text = data.decode("utf-8")
+                except UnicodeDecodeError:
+                    self.fail(f"unexpected binary tracked file: {rel}")
             _scan_for_secrets(text, rel)
             private_match = PRIVATE_PATH_RE.search(text)
             if private_match is not None:

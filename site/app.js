@@ -248,7 +248,7 @@ function catalog(key){
     })
     $('matches').textContent=rows.length+' of '+ids.length+' skills'
     $('catalog').innerHTML=rows.map(k=>'<details><summary><strong>'+title(k)+'</strong><span class="sub">'+esc(skills[k].description)+'</span><small>'+title(skills[k].packs[0])+'</small></summary>'+
-      (k==='memory'?'':'<button class="quiet" aria-pressed="'+picked.has(k)+'" data-add="'+k+'">'+(picked.has(k)?'Remove from plan':'Add to plan +')+'</button>')+skillDetail(k).replace('<p>'+esc(skills[k].description)+'</p>','')+'</details>').join('')||'<p class="example">No matching skill. Try a shorter search or clear the field filter.</p>'
+      (k==='memory'?'':'<a class="outline studio-link" href="#studio/'+k+'">Try in Studio</a><button class="quiet" aria-pressed="'+picked.has(k)+'" data-add="'+k+'">'+(picked.has(k)?'Remove from plan':'Add to plan +')+'</button>')+skillDetail(k).replace('<p>'+esc(skills[k].description)+'</p>','')+'</details>').join('')||'<p class="example">No matching skill. Try a shorter search or clear the field filter.</p>'
     all('[data-add]').forEach(btn=>btn.onclick=()=>{
       const k=btn.dataset.add
       if(picked.has(k))picked.delete(k)
@@ -285,10 +285,11 @@ function setup(){
   '<p>Use vea_examples for briefs, vea_list and vea_info for discovery, vea_plan for steps and vea_load for one public skill. Keep private content out of remote requests. Memory requires explicit local permission.</p>'+command('https://vea.manef.dev/api/compact').replace('Copy command','Copy URL')+'<p>For two tools, use this second endpoint. Search finds IDs. Execute returns one stage by default. Set window to 2400 to group stages, or checks_only to review one stage. It cannot run code.</p>'+link(repo+'/blob/main/docs/compact.md','Compact mode and PTC')+'</div></section>'
 }
 function route(){
+  window.VEAStudio?.leave()
   request?.abort()
   const [part,key]=location.hash.slice(1).split('/')
   const current=part||'leaderboard'
-  const tabs=['leaderboard','prompts','optimize','skills','setup','planner','results']
+  const tabs=['studio','leaderboard','prompts','optimize','skills','setup','planner','results']
   document.body.dataset.view=tabs.includes(current)?current:'leaderboard'
   all('#rail nav a').forEach(a=>{
     if(a.hash==='#'+document.body.dataset.view)a.setAttribute('aria-current','page')
@@ -299,7 +300,7 @@ function route(){
     initialized=true
     return
   }
-  const views={skills:catalog,setup,planner,leaderboard:VEALab.board,prompts:VEALab.library,optimize:VEALab.optimize}
+  const views={studio:window.VEAStudio?.mount,skills:catalog,setup,planner,leaderboard:VEALab.board,prompts:VEALab.library,optimize:VEALab.optimize}
   const page=Object.hasOwn(views,part)?part:'leaderboard'
   const wasChoice=document.activeElement?.classList.contains('choice')
   const wasPicker=document.activeElement?.id==='pick'

@@ -1,0 +1,122 @@
+{
+  "launch": [
+    "id",
+    "Buat konsep iklan peluncuran sepatu lari untuk layar ponsel"
+  ],
+  "captions": [
+    "en",
+    "Turn a transcript into timed WebVTT lines for a training clip"
+  ],
+  "reel": [
+    "id",
+    "Ambil cuplikan terbaik dari rekaman podcast untuk Reels"
+  ],
+  "motion": [
+    "en",
+    "Plan keyframes for a rising line and animated score labels"
+  ],
+  "voice": [
+    "id",
+    "Atur jeda sulih suara supaya sesuai durasi adegan"
+  ],
+  "cutdown": [
+    "en",
+    "Reframe a wide recording for 9 by 16 without cutting off the badge"
+  ],
+  "form": [
+    "id",
+    "Bikin HTML halaman daftar peserta yang bisa dinavigasi dengan keyboard"
+  ],
+  "booking": [
+    "en",
+    "Build a frontend for selecting concert seats and confirming payment"
+  ],
+  "pagination": [
+    "id",
+    "Cari bug dalam perubahan kode tombol halaman berikutnya"
+  ],
+  "retry": [
+    "en",
+    "Inspect my pull request for repeat charges on a second attempt"
+  ],
+  "funnel": [
+    "id",
+    "Hitung rasio pengguna yang lanjut dari daftar sampai transaksi pertama"
+  ],
+  "refunds": [
+    "en",
+    "Spot double counting in paid and refunded transaction records"
+  ],
+  "chart": [
+    "id",
+    "Benahi sumbu grafik batang yang bikin selisih kecil terlihat besar"
+  ],
+  "trial": [
+    "en",
+    "Write the call to action for a seven-day free trial"
+  ],
+  "launch-note": [
+    "id",
+    "Perjelas pengumuman fitur baru untuk guru tanpa istilah teknis"
+  ],
+  "story": [
+    "en",
+    "Tell the story of how a shop owner cut order delays"
+  ],
+  "localize": [
+    "id",
+    "Sesuaikan teks tombol dari bahasa Inggris ke bahasa Indonesia"
+  ],
+  "contrast": [
+    "en",
+    "Choose accessible foreground and background colours for a disabled control"
+  ],
+  "mobile": [
+    "id",
+    "Tinjau pengalaman pengguna di layar kecil saat menyelesaikan pesanan"
+  ],
+  "poster": [
+    "en",
+    "Lay out a concert flyer for a neighborhood fundraiser"
+  ],
+  "interview": [
+    "id",
+    "Kelompokkan temuan dari lima transkrip wawancara pengguna"
+  ],
+  "evidence": [
+    "en",
+    "Verify the source behind a sales team's claim of doubled demand"
+  ],
+  "lesson": [
+    "id",
+    "Susun rencana belajar supaya murid paham pembagian pecahan"
+  ],
+  "quiz": [
+    "en",
+    "Design a short assessment to identify common fraction errors"
+  ],
+  "sponsor": [
+    "id",
+    "Susun penawaran sponsor untuk program pengujian aplikasi"
+  ],
+  "discovery": [
+    "en",
+    "Prepare questions for a first meeting with a potential client"
+  ],
+  "delay": [
+    "id",
+    "Tulis balasan sopan untuk pelanggan yang paketnya terlambat"
+  ],
+  "ticket": [
+    "en",
+    "Classify urgent help desk tickets by impact"
+  ],
+  "handoff": [
+    "id",
+    "Siapkan catatan pengalihan tanggung jawab ke petugas malam"
+  ],
+  "sop": [
+    "en",
+    "Write a procedure to check the studio before doors open"
+  ]
+}

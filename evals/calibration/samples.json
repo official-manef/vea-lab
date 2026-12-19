@@ -1,0 +1,42 @@
+[
+  {
+    "id": "cal-shadow",
+    "recipe": "video",
+    "manual": "vea-video-storyboard",
+    "extra": "vea-video-style",
+    "en": "Plan a silent 10-second overhead film about a sundial. A paper arrow casts a short shadow, then a long one. Give three timed shots and specify how the cut preserves the arrow's direction.",
+    "idn": "Rancang film bisu sepuluh detik dari atas tentang jam matahari. Bayangan panah kertas berubah dari pendek menjadi panjang. Berikan tiga adegan bertanda waktu dan jelaskan cara menjaga arah panah saat pergantian adegan."
+  },
+  {
+    "id": "cal-shelf",
+    "recipe": "website",
+    "manual": "vea-code-frontend",
+    "extra": "vea-quality-responsive",
+    "en": "Write standalone HTML for a library shelf with books Moss, Tide and Clay. Add a labelled text filter that matches titles without case sensitivity, reports the visible count and restores every title when cleared.",
+    "idn": "Buat HTML mandiri untuk rak buku berisi Moss, Tide, dan Clay. Tambahkan filter teks berlabel yang mengabaikan besar kecil huruf, menunjukkan jumlah judul yang terlihat, dan mengembalikan semua judul ketika filter dikosongkan."
+  },
+  {
+    "id": "cal-seedlings",
+    "recipe": "analytics",
+    "manual": "vea-data-quality",
+    "extra": "vea-research-facts",
+    "en": "Tray A has 9 sprouts from 12 seeds and tray B has 15 from 30. Report each germination rate and the combined rate as fractions and percentages. Explain the denominator used for the combined figure.",
+    "idn": "Baki A menghasilkan 9 kecambah dari 12 benih dan baki B menghasilkan 15 dari 30. Laporkan persentase dan pecahan untuk tiap baki serta gabungannya. Jelaskan penyebut untuk hasil gabungan."
+  },
+  {
+    "id": "cal-rain",
+    "recipe": "lesson",
+    "manual": "vea-education-lesson",
+    "extra": "concise-output",
+    "en": "A student thinks clouds are made of smoke. Design a seven-minute paper-based activity on the water cycle. Include a diagram description, an observation question and an answer describing condensation.",
+    "idn": "Seorang murid mengira awan terdiri dari asap. Rancang kegiatan tujuh menit dengan kertas tentang siklus air. Sertakan deskripsi diagram, pertanyaan pengamatan, dan jawaban yang menjelaskan pengembunan."
+  },
+  {
+    "id": "cal-market",
+    "recipe": "copy",
+    "manual": "vea-write-copy",
+    "extra": "clear-writing",
+    "en": "Write two signs for a fictional tool swap. Doors open at nine and close at noon. Visitors can bring one clean hand tool or simply browse. Each sign must fit on three lines and include both times.",
+    "idn": "Tulis dua papan pengumuman untuk acara tukar alat fiktif. Acara buka pukul sembilan pagi dan tutup pukul dua belas siang. Pengunjung boleh membawa satu perkakas tangan bersih atau sekadar melihat. Tiap papan cukup tiga baris dan mencantumkan kedua waktu."
+  }
+]

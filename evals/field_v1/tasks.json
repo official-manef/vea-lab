@@ -65,14 +65,19 @@
     "title": "Voiceover and sound cues",
     "recipe": "video",
     "manual": "vea-video-voice",
-    "extra": "vea-audio-sfx",
+    "extra": "vea-video-product",
     "en": "Write a 20-second voiceover for a reusable bottle with a twist cap. Use 32–42 spoken words. Pair lines with timestamped actions, a soft click and a water pour. No music or environmental claims.",
     "idn": "Tulis narasi 20 detik untuk botol isi ulang bertutup putar. Pakai 32–42 kata yang diucapkan. Sertakan waktu tiap aksi, suara klik lembut dan air dituang. Tanpa musik atau klaim lingkungan.",
     "checks": [
       "32–42 spoken words",
       "Timed action, click and pour within 20 s",
       "Twist cap shown without unsupported claims or music"
-    ]
+    ],
+    "route_skills": [
+      "vea-video-voice",
+      "vea-audio-sfx"
+    ],
+    "route_note": "The brief asks for spoken lines and timed sound cues. Use the voice and sound guides with their script dependencies."
   },
   {
     "id": "cutdown",
@@ -87,7 +92,12 @@
       "Valid 9:16 dimensions",
       "Protects both label and corner logo",
       "Title clearance plus two phone checks"
-    ]
+    ],
+    "route_skills": [
+      "vea-video-edit",
+      "vea-video-audit"
+    ],
+    "route_note": "Choose a crop or padding strategy, then verify logo and label clearance on a phone."
   },
   {
     "id": "form",
@@ -222,7 +232,12 @@
       "55 words or fewer",
       "Filtered CSV and example included",
       "Both limitations correct"
-    ]
+    ],
+    "route_skills": [
+      "clear-writing",
+      "vea-write-humanize"
+    ],
+    "route_note": "An update for teachers needs concise factual wording and a natural tone."
   },
   {
     "id": "story",
@@ -297,7 +312,12 @@
       "All supplied facts retained",
       "Grid and type hierarchy fit canvas",
       "Alt text and a contrast check"
-    ]
+    ],
+    "route_skills": [
+      "vea-design-visual",
+      "vea-design-tokens"
+    ],
+    "route_note": "Plan the poster layout and check type hierarchy, colors and contrast without a web implementation."
   },
   {
     "id": "interview",
@@ -327,7 +347,12 @@
       "Identifies 50% increase",
       "Rejects doubling and avoids causal inference",
       "Suggests useful comparison"
-    ]
+    ],
+    "route_skills": [
+      "vea-research-facts",
+      "vea-data-quality"
+    ],
+    "route_note": "Check the arithmetic and separate evidence from causal claims in the supplied data."
   },
   {
     "id": "lesson",

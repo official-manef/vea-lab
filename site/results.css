@@ -219,6 +219,10 @@ button.chip[aria-pressed="true"]{border-color:var(--accent)}
   scrollbar-width:thin;scrollbar-color:var(--line) transparent;
 }
 .table-wrap:focus-visible{outline-offset:-3px}
+@supports (width:1cqi){
+  .rona-table .table-wrap{container-type:inline-size}
+  .rona-table caption{max-width:100cqi;white-space:normal}
+}
 .table-wrap>table{min-width:100%;background:transparent}
 .results-shell table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
 .results-shell th,.results-shell td{padding:10px 8px;border-bottom:var(--rule);text-align:right;vertical-align:top}

@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 import shutil
 import discovery
+import library_build
 import build_evidence
 import public_views
 import json
@@ -34,8 +35,7 @@ shutil.copyfile(site/'api/mcp.py',out/'api/mcp.py')
 legacy_head = '<title>VEA Lab – Workflow planner</title>\n<meta name="robots" content="noindex,follow">'
 assert discovery.head('') in index
 (out/'lab.html').write_text(index.replace(discovery.head(''), legacy_head), encoding='utf8')
-home = public_views.overview(evidence, public_views.source_script(root), home=True)
-(out/'index.html').write_text(home, encoding='utf8')
+library_files = library_build.write(out, root, graph, vea_engine, texts, vea.VERSION)
 shutil.copyfile(site/'vea-lab.png',out/'vea-lab.png')
 discovery.write_public(out,vea.VERSION,evidence['studies'])
 for name,html in public_views.compile_views(root,vea,evidence).items():
@@ -46,7 +46,7 @@ for name in ('LICENSE','NOTICE','LICENSE-APACHE-2.0'):
 transport=(site/'api/mcp.py').read_text()
 assert transport.count('compact=False')==1
 (out/'api/compact.py').write_text(transport.replace('compact=False','compact=True'))
-expected={
+expected=library_files | {
     'lab.html', 'leaderboard.html', 'prompt-studio.html', 'benchmarks.html', 'pilot.html', 'guide.html', 'panduan.html', 'sitemap.xml', 'robots.txt', 'llms.txt', 'vea-lab.png',
     'index.html','LICENSE.txt','NOTICE.txt','LICENSE-APACHE-2.0.txt',
     'api/mcp.py','api/compact.py',

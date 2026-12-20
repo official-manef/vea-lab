@@ -49,3 +49,37 @@ assert.match(manifest,/read-only profile|defensive security profile/)
 assert.match(read('skills/code-review.md'),/Do not probe live services/)
 assert.ok(home.includes('Terapkan https://vea.manef.dev audit security'))
 console.log('Library passed for '+checked+' named routes, security, mixed and ambiguous requests.')
+
+// A normal rewrite runs after Vercel has found the root index. Validate the
+// routing contract against that exact collision and actual generated files.
+const {routes} = JSON.parse(fs.readFileSync(new URL('../vercel.json',import.meta.url),'utf8'))
+function resolve(pathname,accept) {
+  const headers={}
+  const matches=condition=>condition.type==='header' && condition.key==='accept'
+    && new RegExp(condition.value).test(accept)
+  for (const rule of routes) {
+    if (rule.handle==='filesystem') break
+    if (!new RegExp(rule.src).test(pathname)) continue
+    if (rule.has && !rule.has.every(matches)) continue
+    if (rule.missing && rule.missing.some(matches)) continue
+    Object.assign(headers,rule.headers)
+    if (!rule.continue) return {file:rule.dest,headers}
+  }
+  return {file:pathname==='/'?'/index.html':pathname,headers}
+}
+for (const [accept,file] of [
+  ['text/markdown','/agent.md'],['text/markdown, text/html;q=0.8','/agent.md'],
+  ['text/markdown; charset=utf-8','/agent.md'],['text/markdown;q=0','/index.html'],
+  ['text/html,application/xhtml+xml,*/*;q=0.8','/index.html'],['*/*','/index.html'],['','/index.html']
+]) {
+  const result=resolve('/',accept)
+  assert.equal(result.file,file)
+  assert.equal(result.headers.Vary,'Accept')
+  assert.ok(result.headers.Link.includes('rel="alternate"'))
+  assert.equal(read(file.slice(1)),file==='/agent.md'?manifest:home)
+}
+for(const file of ['/agent.md','/skills/code-review.md','/skills/vea-video-clip.md']) {
+  assert.match(resolve(file,'*/*').headers['Content-Type'],/^text\/markdown/)
+}
+assert.equal(resolve('/api/mcp','text/markdown').file,'/api/mcp')
+console.log('Root Markdown before filesystem, HTML fallback and guide headers verified.')

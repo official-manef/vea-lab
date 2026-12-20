@@ -10,66 +10,51 @@
       "excludeFiles": "{.git,evals,registry,site,public,qa,docs,ops,research,skills,agents,tools}/**"
     }
   },
-  "rewrites": [
+  "routes": [
     {
-      "source": "/",
+      "src": "^/$",
       "has": [
         {
           "type": "header",
           "key": "accept",
-          "value": "text/markdown(?:[;,].*)?"
+          "value": "^text/markdown([;,].*)?$"
         }
       ],
-      "destination": "/agent.md"
-    }
-  ],
-  "headers": [
-    {
-      "source": "/",
-      "headers": [
+      "missing": [
         {
-          "key": "Vary",
-          "value": "Accept"
-        },
-        {
-          "key": "Link",
-          "value": "<https://vea.manef.dev/agent.md>; rel=\"alternate\"; type=\"text/markdown\""
+          "type": "header",
+          "key": "accept",
+          "value": "^text/markdown; *q=0(\\.0+)?(,.*)?$"
         }
-      ]
+      ],
+      "headers": {
+        "Vary": "Accept",
+        "Link": "<https://vea.manef.dev/agent.md>; rel=\"alternate\"; type=\"text/markdown\"",
+        "Content-Type": "text/markdown; charset=utf-8",
+        "Content-Disposition": "inline",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "dest": "/agent.md"
     },
     {
-      "source": "/agent.md",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "text/markdown; charset=utf-8"
-        },
-        {
-          "key": "Content-Disposition",
-          "value": "inline"
-        },
-        {
-          "key": "X-Content-Type-Options",
-          "value": "nosniff"
-        }
-      ]
+      "src": "^/$",
+      "headers": {
+        "Vary": "Accept",
+        "Link": "<https://vea.manef.dev/agent.md>; rel=\"alternate\"; type=\"text/markdown\""
+      },
+      "continue": true
     },
     {
-      "source": "/skills/(.*)",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "text/markdown; charset=utf-8"
-        },
-        {
-          "key": "Content-Disposition",
-          "value": "inline"
-        },
-        {
-          "key": "X-Content-Type-Options",
-          "value": "nosniff"
-        }
-      ]
+      "src": "^/(agent|skills/[a-z0-9-]+)\\.md$",
+      "headers": {
+        "Content-Type": "text/markdown; charset=utf-8",
+        "Content-Disposition": "inline",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "continue": true
+    },
+    {
+      "handle": "filesystem"
     }
   ]
 }

@@ -16,3 +16,27 @@ VEA (Verify. Evolve. Adapt.) turns verified techniques from multiple independent
    - Shared interfaces and schemas: `docs/CONTRACTS.md`
 6. **File ownership:** Modify only files inside your assigned paths. Request reassignment from the orchestrator for any shared file.
 7. **Honest verification:** Distinguish static validation, deterministic fixture tests, replay tests, and live behavioral evaluations. Never let a test double stand in for a real model run.
+
+## Reproduce the site locally
+
+Use Python 3.10+ and Node 18+ for the JavaScript checks. From the repository root,
+follow [the offline checks](README.md). Run `python3 tools/docs/render_docs.py --check`
+and `python3 -m unittest discover -s tools -t .`. Keep [evaluation inputs](evals)
+separate from [site sources](site). Preserve the product revision pinned by
+[the build script](site/vercel_build.py).
+
+For a local export, point `CORE` at a clean checkout of that revision and `OUT`
+at a fresh temporary directory. Run these commands from the Lab root.
+
+```sh
+python3 site/package.py "$CORE" "$OUT"
+python3 site/test_export.py "$OUT"
+python3 site/test_discovery.py "$OUT"
+python3 site/test_http.py "$OUT"
+```
+
+[The library builder](site/library_build.py) generates the public `/agent.md`
+manifest. Keep the [routing rules](vercel.json) and Markdown discovery intact.
+Never substitute this contributor guide for the manifest. Give `official-manef`
+the Lab and core SHAs, test results, export diff and any skipped checks before
+requesting release approval.

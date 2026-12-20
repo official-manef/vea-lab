@@ -6,6 +6,11 @@ import createRouter from './library/router.js'
 
 const read = name => fs.readFileSync(path.join(process.argv[2],name),'utf8')
 const home = read('index.html')
+// The installation guide must be usable before JavaScript runs.
+const nav = home.split('</nav>')[0].split('<nav ').at(-1)
+const install = 'https://github.com/rahmanef63/vea/blob/main/docs/install.md'
+assert.equal(nav.split('href="' + install + '"').length - 1, 1)
+assert.ok(nav.includes('Install CLI</a>'))
 const manifest = read('agent.md')
 const directory = JSON.parse(home.split('id="directory">')[1].split('</script>')[0])
 const route = createRouter(directory)

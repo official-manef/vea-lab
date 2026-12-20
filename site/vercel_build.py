@@ -32,12 +32,14 @@ def build():
         for test in ('results_core', 'results_io', 'lab', 'rankings', 'studio'):
             checked('node', 'site/test_' + test + '.mjs')
         checked(*py, 'site/package.py', core, export)
+        checked('node', 'site/test_library.mjs', export)
         for test in ('http', 'export', 'discovery'):
             checked(*py, 'site/test_' + test + '.py', export)
 
         shutil.copytree(export / '_vea', runtime)
         shutil.copyfile(export / 'api/mcp.py', runtime / 'transport.py')
         public.mkdir()
+        shutil.copytree(export / 'skills', public / 'skills')
         for file in export.iterdir():
             if file.is_file():
                 shutil.copyfile(file, public / file.name)

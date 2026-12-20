@@ -1,4 +1,6 @@
 """Check the public Vercel export from site/package.py without network access."""
+import ast
+import csv
 import json
 import re
 import sys
@@ -12,6 +14,8 @@ required = {
     '_vea/__init__.py', '_vea/data.py', '_vea/vea_rank.py', '_vea/vea_engine.py',
     '_vea/vea_mcp.py', '_vea/vea_cases.py',
 }
+texts = ast.literal_eval((out / '_vea/data.py').read_text().split('\nTEXTS = ', 1)[1])
+required |= {'agent.md', 'sources.csv'} | {'skills/' + k + '.md' for k in texts}
 actual = {p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file()}
 assert actual == required, (sorted(required - actual), sorted(actual - required))
 assert not any('__pycache__' in p.parts or p.suffix in ('.pyc', '.env') or p.name.startswith('.')
@@ -21,7 +25,7 @@ home = (out / 'index.html').read_text(encoding='utf8')
 html = (out / 'lab.html').read_text(encoding='utf8')
 assert 'noindex,follow' in html and 'noindex' not in home
 assert '<meta name="theme-color" content="#fcfaf8">' in home and '%%' not in home
-assert '<vea-sources>' in home and 'const RAW=' in home and 'const DATA=' not in home
+assert '<vea-sources>' in home and 'id="directory"' in home and 'const RAW=' not in home and 'const DATA=' not in home
 assert '%%' not in html, 'unreplaced template placeholder'
 assert not re.search(r'<script[^>]+\bsrc\s*=', html, re.I), 'external script tag in standalone export'
 assert not re.search(r'<link[^>]+rel=["\']?stylesheet', html, re.I), 'external stylesheet in standalone export'
@@ -51,6 +55,11 @@ def page(name):
 
 refs=embedded(html, '(() => {\n  const sources = ')
 assert len(refs)==len({r[2] for r in refs})==94
+with (out / 'sources.csv').open(encoding='utf8') as handle:
+    audit = list(csv.DictReader(handle))
+assert len(audit) == 94 and {r['url'] for r in audit} == {r[2] for r in refs}
+assert all(r['registry_rights']=='permitted_adapt' for r in audit if r['public_skills'])
+assert 'Copyright 2020 The Newsreader Project Authors' in home
 assert all(r[2].startswith('https://') for r in refs)
 assert {k:sum(row[0]==k for row in refs) for k in ('method','skill','prompt')}=={'method':22,'skill':49,'prompt':23}
 studio=embedded(page('prompt-studio.html'),'<script type="application/json" id="veadata">')
@@ -61,13 +70,30 @@ for row in studio['db'].values():
     assert all(set(v)=={'','json','html','srt'} for v in row['templates'].values())
 overview=embedded(page('leaderboard.html'),'const RAW=')
 # Reserve the space immediately after the introduction for the results.
-for view in (home, page('leaderboard.html')):
+for view in [page('leaderboard.html')]:
     assert view.count('<vea-sources>') == 1
     assert '</section><div id="dashboard">' in view
     assert '<div id="stories"></div><vea-sources>' in view
-assert embedded(home, 'const RAW=') == overview
+assert home.count('<vea-sources>') == 1
+directory=embedded(home,'<script type="application/json" id="directory">')
+assert set(directory['skills']) == set(texts) == set(studio['db'])
+assert len(directory['flows']) == 13
+manifest=(out/'agent.md').read_text()
+assert 'audit security' in manifest and 'audit keamanan' in manifest
+assert '/skills/memory.md' not in manifest
+for key,body in texts.items():
+    url='https://vea.manef.dev/skills/'+key+'.md'
+    assert 'href="'+url+'"' in home and ']('+url+')' in manifest
+    guide=(out/'skills'/(key+'.md')).read_text()
+    assert body.split('\n---\n',1)[1].strip() in guide and 'NOTICE.txt' in guide
+    for owner,repo,rev in directory['skills'][key]['repos']:
+        assert f'https://github.com/{owner}/{repo}/tree/{rev}' in guide
+        assert any(r['url'] == f'https://github.com/{owner}/{repo}'
+                   and r['registry_revision_or_digest'] == rev
+                   and key in r['public_skills'].split(' | ') for r in audit)
+assert 'Defensive security review' in (out/'skills/code-review.md').read_text()
 assert embedded(home, '(() => {\n  const sources = ') == refs
-assert home.split('<style>',1)[1].split('</style>',1)[0] == page('leaderboard.html').split('<style>',1)[1].split('</style>',1)[0]
+assert home.split('<style>',1)[1].splitlines()[:7] == page('leaderboard.html').split('<style>',1)[1].splitlines()[:7]
 evidence=embedded(html,'const DATA=')['evidence']
 assert set(overview['study'])==set(evidence['studies'])
 for key, study in overview['study'].items():

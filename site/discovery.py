@@ -34,8 +34,12 @@ def support_link(lang='en'):
             f'rel="noopener noreferrer"><span aria-hidden="true">☕</span> {label}</a>')
 
 
-def head(path):
+def head(path, *, library=False):
     lang, title, description = PAGES[path]
+    if library:
+        title = 'VEA Lab – Open skill library for AI agents'
+        description = ('Find a reusable AI skill for a task or combine several into a workflow. '
+                       'Explore verified source revisions, instructions and checks for 47 public skills.')
     url = BASE + path
     author = {'@id': BASE + '#author'}
     website = {'@id': BASE + '#website'}
@@ -154,7 +158,8 @@ def write_public(out, version, studies):
         + urls + '</urlset>\n', encoding='utf8')
     (out / 'robots.txt').write_text(f'User-agent: *\nDisallow: /api/\nAllow: /\nSitemap: {BASE}sitemap.xml\n', encoding='utf8')
     (out / 'llms.txt').write_text(
-        f'# VEA Lab\n\n> AI skill evaluations and workflow planning by {AUTHOR}. VEA selects and orders skills. Compare measured pilots separately from the proposed Field 1 study. The user or agent performs the work.\n\n'
+        f'# VEA Lab\n\n> Open skill library and workflow planning by {AUTHOR}. VEA selects and orders skills. Compare measured pilots separately from the proposed Field 1 study. The user or agent performs the work.\n\n'
+        f'## Apply VEA\n\n- [Skill library]({BASE})\n- [Choose and follow a skill]({BASE}agent.md)\n- [Audit security or audit keamanan]({BASE}skills/code-review.md) for authorized read-only code review.\n\n'
         f'## Explore\n\n- [Task leaderboards]({BASE}#leaderboard)\n- [Studio for chat prompts and local JSON or SRT checks]({BASE}#studio)\n- [Workflow optimizer]({BASE}#optimize)\n- [30 bilingual prompts]({BASE}#prompts)\n- [Field 1 protocol and rubrics](https://github.com/official-manef/vea-lab/tree/main/evals/field_v1)\n\n'
         f'## Guides\n\n- [Getting started]({BASE}guide.html)\n- [Panduan Indonesia]({BASE}panduan.html)\n'
         f'- [Benchmarks and limitations]({BASE}benchmarks.html)\n- [Independent pilot proposal]({BASE}pilot.html)\n'

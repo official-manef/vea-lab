@@ -1,0 +1,47 @@
+code-review	Code	Code & security review	audit security|audit keamanan|security audit|review kode|code review|audit kode|security review|review pr|keamanan aplikasi|keamanan kode|audit sekuriti|review keamanan|cek keamanan|periksa keamanan|audit keamanan website|audit keamanan aplikasi|security	Trace permissions and data flow in a diff. Report risks with a file, a fix and a test.
+vea-design-ui	Design	Interface design	desain ui|ui design|design ui|desain antarmuka|ui ux design|desain ui ux|design a dashboard|desain dashboard	Turn a task into screens with loading, empty, error and success states.
+vea-video-script	Video	Video scripts	naskah video|skrip video|video script|script video|skenario video	Break an idea into timed scenes, narration and shots.
+vea-write-copy	Writing	Conversion copy	tulis copy|copywriting|landing page copy|copy iklan|teks promosi|copy halaman|marketing copy|sales copy	Write a headline, supporting evidence and a clear next action for your audience.
+vea-code-frontend	Code	Frontend development	implementasi frontend|frontend development|frontend code|kode frontend|html css|bangun komponen|build component|buat komponen	Build an accessible interface from a layout and check the interactions.
+vea-data-quality	Data	Data quality	audit data|data audit|data quality|kualitas data|bersihkan data|validasi data|clean data|cek data	Find missing values, duplicates and inconsistent units before analysis.
+ui-audit	Design	UI & UX audit	audit ui ux|audit ui|ui audit|audit ux|ux audit|audit desain|ux review|review tampilan|audit ui dan ux|audit aksesibilitas|accessibility audit|ui ux	Inspect a screen for broken interactions, focus traps and unclear feedback.
+vea-growth-seo	Marketing	Search visibility	audit seo|seo|optimasi pencarian|search optimization|search engine optimization|geo aeo|optimasi mesin pencari|audit geo|audit aeo	Check discovery, search intent, titles and supporting evidence on a page.
+vea-research-facts	Research	Fact checking	fact check|cek fakta|verifikasi fakta|fact checking|cek sumber|verify claims	Match each claim to a primary source and flag what remains uncertain.
+requirements	Research	Requirements	project brief|define requirements|requirements|kebutuhan proyek|spesifikasi fitur|susun brief|kriteria penerimaan|acceptance criteria	Define who needs what, what is out of scope and how to verify delivery.
+codebase-map	Code	Codebase map	petakan repo|codebase map|peta kode|petakan kode|map repo|struktur repo|codebase overview	Follow a feature from its entry point through dependencies to its tests.
+debugging	Code	Debugging	debug|debugging|fix bug|perbaiki bug|cari bug|atasi error|root cause|akar masalah	Reproduce a failure, isolate the cause and specify a regression test.
+vea-code-performance	Code	Web performance	performance audit|audit performa|web performance|optimasi performa|core web vitals|percepat website|speed up page	Measure the slow path and compare the same workload after a change.
+vea-code-animation	Code	Web animation	animasi web|web animation|animasi css|css animation|animasi website|animasi kode|animate component	Implement motion with timing, controls and a reduced motion alternative.
+vea-design-tokens	Design	Design tokens	design tokens|design token|token desain|sistem warna|design system|tipografi|color tokens	Translate recurring colors, type and spacing into reusable design decisions.
+vea-design-visual	Design	Art direction	art direction|visual direction|arah visual|desain visual|visual design|moodboard|desain poster	Set a visual hierarchy, palette and composition for a clear message.
+vea-quality-responsive	Design	Responsive checks	responsive qa|responsive check|responsive design|audit responsif|cek responsif|tampilan mobile|mobile layout|audit mobile	Test a layout at multiple widths for clipping, zoom and keyboard access.
+vea-localize-interface	Writing	Interface localization	ui translation|translate ui|terjemahkan ui|lokalisasi ui|lokalisasi antarmuka|localize interface|interface localization	Translate interface strings while preserving variables, intent and layout.
+clear-writing	Writing	Clear writing	clear writing|clarify prose|perjelas tulisan|rapikan tulisan|penyuntingan|edit naskah|sunting teks	Edit a draft for clarity without losing important qualifications.
+concise-output	Writing	Concise answers	ringkas|ringkasan|singkatkan|summarize|shorten|concise output|jawaban singkat	Reduce a long response to decisions, key facts and next steps.
+vea-write-humanize	Writing	Natural voice	humanize|natural voice|human writing|lebih natural|bahasa alami|hilangkan gaya ai|manusiawi	Replace generic phrasing with concrete language while keeping the facts.
+vea-write-storytelling	Writing	Storytelling	storytelling|cerita|story arc|alur cerita|buat narasi|write story|narasi merek	Shape events into a story with a turning point and a clear payoff.
+vea-data-chart	Data	Data visualization	data visualization|visualisasi data|buat grafik|data chart|buat chart|plot data|grafik data	Choose a chart for the question and verify scales, labels and units.
+vea-data-funnel	Data	Conversion funnels	conversion funnel|analisis funnel|corong konversi|funnel analysis|funnel konversi|conversion rate|tingkat konversi	Compute conversion and drop-off at each step using the right denominator.
+vea-research-interview	Research	Interview planning	interview questions|pertanyaan wawancara|rencana wawancara|panduan wawancara|user interview|interview guide	Prepare neutral questions and prompts for specific examples.
+vea-research-synthesis	Research	Research synthesis	sintesis riset|research synthesis|sintesis wawancara|analisis wawancara|synthesize interviews|temuan riset	Group observations into themes while keeping counterexamples visible.
+vea-education-lesson	Education	Lesson planning	lesson plan|rencana pelajaran|rencana belajar|materi ajar|modul ajar|rencana pembelajaran	Plan instruction and practice around an observable learning goal.
+vea-education-assessment	Education	Assessment	assessment|penilaian|buat kuis|create quiz|rubrik|rubric|soal ujian	Design questions and a scoring rubric aligned with the learning goal.
+vea-sales-discovery	Marketing	Sales discovery	sales discovery|discovery call|kebutuhan klien|kualifikasi prospek|qualify lead	Identify a buyer’s problem, constraints and decision criteria.
+vea-sales-proposal	Marketing	Sales proposals	sales proposal|proposal penjualan|proposal bisnis|proposal klien|business proposal	Connect a client’s needs to a scoped offer, costs and acceptance criteria.
+vea-ops-handoff	Operations	Project handoff	project handoff|handover|serah terima|oper handoff|handoff|alih tugas	Document decisions, open risks and the next owner’s first action.
+vea-ops-sop	Operations	Operating procedures	sop|standard operating procedure|prosedur kerja|prosedur operasional|panduan operasional	Write repeatable steps, exception handling and a completion check.
+vea-support-triage	Operations	Support triage	support triage|triase tiket|prioritas tiket|ticket triage|klasifikasi tiket	Classify support requests by severity, urgency and who should respond.
+vea-support-reply	Operations	Support replies	support reply|balas pelanggan|balas komplain|jawab tiket|customer response|balasan cs	Draft a customer reply with a concrete next step and clear expectations.
+vea-video-analyze	Video	Video analysis	video analysis|analisis video|analyze video|bedah video|breakdown video	Observe pacing, transitions and structure against a timeline.
+vea-video-audit	Video	Video QA	audit video|video audit|video qa|review video|cek video|kualitas video	Check a cut for playback, caption timing, sound and export issues.
+vea-video-caption	Video	Captions & subtitles	subtitle|subtitles|takarir|caption video|video captions|srt|teks video	Produce readable subtitles with non-overlapping timestamps.
+vea-video-clip	Video	Highlight clips	video clip|pilih klip|potong video|highlight clips|cuplikan|klip video	Pick self-contained moments with start and end times.
+vea-video-edit	Video	Editing plan	edit video|video editing|sunting video|rencana edit|editing plan	Sequence footage with cut points, transitions and audio cues.
+vea-video-ffmpeg	Video	FFmpeg export	ffmpeg|ekspor video|encode video|video export|transcode video	Plan a reproducible encode and verify the resulting streams.
+vea-video-generate	Video	Video generation	generative video|generate video|video generation|prompt video|generasi video|prompt veo	Prepare shot prompts and constraints for consistent generated footage.
+vea-video-motion	Video	Motion graphics	motion graphics|motion design|grafis gerak|animasi video|gerak kamera	Specify keyframes, easing and timing for a moving scene.
+vea-video-product	Video	Product videos	product video|video produk|video demo|demo produk|product demo	Show a user problem, a product interaction and the resulting benefit.
+vea-video-storyboard	Video	Storyboards	storyboard|papan cerita|shot list|daftar shot|daftar adegan	Map each scene to a shot, duration and transition.
+vea-video-style	Video	Video style	video style|gaya video|gaya visual video|style video|look video	Define consistent framing, light, color and camera movement.
+vea-video-voice	Video	Voiceover	voiceover|voice over|sulih suara|narasi video|pengisi suara|dubbing	Prepare spoken lines with pronunciation, pace and pause cues.
+vea-audio-sfx	Video	Sound effects	sound effects|sfx|efek suara|sound design|desain suara	Time sound cues to the scene and leave room for dialogue.

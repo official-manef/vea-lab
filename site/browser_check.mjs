@@ -974,7 +974,7 @@ async function runSuite() {
           if (counter) window.counts.push(Number(counter.textContent));
         });
       });
-      await page.goto(baseUrl + '/');
+      await page.goto(baseUrl + '/leaderboard.html');
       await page.locator('.hero h1').waitFor();
       await page.waitForFunction(() => window.counts.includes(90), null, {timeout:5000});
       ok(await page.evaluate(() => window.counts.every(n => n >= 0 && n <= 90)), 'invalid animated total');
@@ -994,6 +994,34 @@ async function runSuite() {
     });
   });
   for (const width of [390,1440]) {
+    await test('Library guide and workflow @'+width, async () => {
+      await withPage('Skill library',{viewport:{width,height:900},reducedMotion:'reduce'},async ({page}) => {
+        await page.goto(baseUrl + '/')
+        await page.locator('.search').waitFor()
+        await assertNoOverflow(page,'library')
+        ok(await page.locator('article[data-skill]').count()===47,'skill directory incomplete')
+        ok(!(await page.locator('body').innerText()).includes('/agent.md'),'internal route shown in command')
+        await page.locator('#task').fill('Terapkan https://vea.manef.dev audit security')
+        await page.locator('#task').press('Enter')
+        ok(await page.locator('dialog').isVisible(),'security dialog did not remain open')
+        ok(await page.locator('dialog #title').innerText()==='Code & security review','wrong security guide')
+        ok(await page.locator('dialog .repo-link').count()===3,'security sources missing')
+        ok(await page.locator('#command').innerText()==='Terapkan https://vea.manef.dev audit security','security command')
+        await page.keyboard.press('Escape')
+        ok(await page.locator('#task').evaluate(el=>el===document.activeElement),'search focus not restored')
+        await page.locator('#task').fill('audit keamanan dan audit ui')
+        await page.locator('#suggest button').click()
+        ok(await page.locator('.steps button').count()===2,'combined request')
+        await page.keyboard.press('Escape')
+        await page.locator('#task').fill('unknown task')
+        await page.locator('#empty button').click()
+        await page.locator('article .add').nth(0).click()
+        await page.locator('article .add').nth(1).click()
+        await page.locator('#combine').click()
+        ok(await page.locator('.steps button').count()===2,'custom workflow')
+        await assertNoOverflow(page,'selected skills')
+      })
+    })
     const title='Source marquee and searchable references @'+width;
     await test(title, async () => {
       await withPage(title,{viewport:{width,height:920},reducedMotion:'no-preference'},async ({page}) => {

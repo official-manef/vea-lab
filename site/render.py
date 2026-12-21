@@ -9,6 +9,7 @@ sys.path.insert(0,str(site))
 import vea, vea_engine as e, vea_cases
 import build_evidence
 import discovery
+import identity
 import chat
 import public_views
 
@@ -58,6 +59,7 @@ def script(name):
 html=read('template.html')
 for key,value in {
     '%%HEAD%%':discovery.head(''),
+    '%%SYMBOL%%':identity.SYMBOL,
     '%%INTRO%%':discovery.intro(),
     '%%NCASES%%':str(len(cases)),
     '%%NSKILLS%%':str(len(catalog)),

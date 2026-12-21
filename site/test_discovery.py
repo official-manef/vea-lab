@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 import discovery
+import identity
 from urllib.robotparser import RobotFileParser
 
 out = Path(sys.argv[1])
@@ -82,8 +83,9 @@ for path, lang in (paths | tools).items():
     assert page.one('meta', name='author')['content'] == author
     assert page.one('meta', name='twitter:card')['content'] == 'summary_large_image'
     assert ('noindex' in page.one('meta', name='robots')['content']) == (path in tools)
-    page.one('link', rel='icon', href='/favicon.svg')
-    page.one('link', rel='apple-touch-icon', href='/apple-touch-icon.png', sizes='180x180')
+    page.one('link', rel='icon', href='/favicon.svg?v=' + identity.ICON_VERSION)
+    page.one('link', rel='apple-touch-icon', href='/apple-touch-icon.png?v=' + identity.ICON_VERSION, sizes='180x180')
+    assert identity.SYMBOL in src and '%%SYMBOL%%' not in src, path
     page.one('link', rel='manifest', href='/site.webmanifest')
     assert page.one('meta', name='theme-color')['content'] == '#fcfaf8'
     assert page.one('meta', property='og:locale')['content'] == ('id_ID' if lang == 'id' else 'en_US')
@@ -170,9 +172,12 @@ assert struct.unpack_from('<HHH', ico) == (0, 1, 3)
 for i, size in enumerate((16, 32, 48)):
     width, height, length, offset = struct.unpack_from('<BB6xII', ico, 6 + i * 16)
     assert dimensions(ico[offset:offset + length]) == (size, size) == (width, height)
-for name in ('favicon.svg', 'vea.svg'):
-    svg = ET.fromstring(read(name))
-    assert svg.find('{http://www.w3.org/2000/svg}path').attrib['d'] in read('index.html')
+assert read('vea.svg') == identity.MARK
+favicon = ET.fromstring(read('favicon.svg'))
+symbol = ET.fromstring(read('vea.svg'))
+assert favicon.attrib['viewBox'] == symbol.attrib['viewBox']
+assert [ET.tostring(e).strip() for e in favicon[1:]] == [ET.tostring(e).strip() for e in symbol]
+assert len(symbol.findall('.//{*}path')) == 3 and symbol.find('{*}circle') is not None
 texts = ast.literal_eval(read('_vea/data.py').split('\nTEXTS = ', 1)[1])
 assert texts and 'memory' not in texts
 print('Discovery checks passed for all pages, social image, crawler rules and public guides.')

@@ -9,16 +9,21 @@ from urllib.parse import quote
 HERE = Path(__file__).resolve().parent
 BRAND = HERE / 'brand'
 MARK = (HERE / 'vea.svg').read_text(encoding='utf8').strip()
-PATH = ElementTree.fromstring(MARK).find('{http://www.w3.org/2000/svg}path').attrib['d']
-SYMBOL = f'<svg width="24" height="24" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="{PATH}"/></svg>'
+# Preserve the entire Pulas drawing, including the open strokes and antenna tip.
+ROOT = ElementTree.fromstring(MARK)
+VIEWBOX = ROOT.attrib['viewBox']
+INK = ROOT.attrib['fill']
+SHAPES = MARK.split('>', 1)[1].rsplit('</svg>', 1)[0].strip()
+SYMBOL = (f'<svg width="24" height="24" viewBox="{VIEWBOX}" fill="currentColor" aria-hidden="true">'
+          + SHAPES.replace(INK, 'currentColor') + '</svg>')
 PAPER = '#fcfaf8'
-FAVICON = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">'
-           f'<rect width="36" height="36" rx="6" fill="{PAPER}"/>'
-           f'<path transform="translate(2 2)" fill="#252320" d="{PATH}"/></svg>')
+FAVICON = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{VIEWBOX}" fill="{INK}">'
+           f'<rect width="100%" height="100%" rx="16" fill="{PAPER}"/>{SHAPES}</svg>')
+ICON_VERSION = sha256(FAVICON.encode()).hexdigest()[:12]
 # The inline fallback also works when opening a standalone HTML file offline.
 ICONS = f'''<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,{quote(FAVICON)}">
-<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v={ICON_VERSION}">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v={ICON_VERSION}">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="{PAPER}">
 <meta name="application-name" content="VEA Lab">

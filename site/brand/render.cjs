@@ -54,7 +54,7 @@ async function render() {
     }
     for(const size of [16,32,48,180,192,512]){
       await page.setViewportSize({width:size,height:size})
-      const w = Math.round(size*(size<100 ? .88 : .68))
+      const w = size <= 48 ? size : Math.round(size * .76)
       await page.setContent(`<style>body{margin:0;background:${paper};height:100vh;display:grid;place-items:center}svg{width:${w}px;height:${w}px}</style>${mark}`)
       await page.screenshot({path:output('icon-'+size)})
     }

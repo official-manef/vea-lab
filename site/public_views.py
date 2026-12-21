@@ -1,6 +1,7 @@
 """Build the client-only views from approved, local VEA sources."""
 import base64
 import discovery
+import identity
 import json
 import re
 from pathlib import Path
@@ -243,6 +244,7 @@ def compile_views(core, vea, evidence):
     views = {'leaderboard.html': overview(evidence, strip),
              'prompt-studio.html': prompt_studio(core, vea, strip)}
     for name, html in views.items():
+        views[name] = html = html.replace('%%SYMBOL%%', identity.SYMBOL)
         if '%%' in html or '<vea-sources>' not in html:
             raise ValueError('Incomplete view ' + name)
     return views

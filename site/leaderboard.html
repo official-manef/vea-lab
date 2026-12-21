@@ -7,14 +7,49 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#fcfaf8">
 <meta name="application-name" content="VEA Lab">
-<style>/* One sleepy nod, a deeper dip and a startled blink. The static SVG is the resting pose.
-   Keep the same path commands at every pose so the bill stays attached to the face. */
+<meta name="apple-mobile-web-app-title" content="VEA Lab">
+<title>Model and guide results | VEA Lab</title>
+<link rel="canonical" href="https://vea.manef.dev/leaderboard">
+<link rel="author" href="https://github.com/rahmanef63">
+<style>/* Keep Pulas still outside a pending operation, including the site wordmark. */
+.pulas-loading:not([hidden]) {
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  max-width:100%;
+  color:var(--ink, #252320);
+  font:500 14px/1.4 system-ui, sans-serif;
+  overflow-wrap:anywhere;
+}
+.pulas-loading > svg { width:38px; height:38px; flex:none; }
+#vea-loading {
+  position:fixed;
+  z-index:100;
+  pointer-events:none;
+  left:50%;
+  bottom:calc(24px + env(safe-area-inset-bottom, 0px));
+  transform:translateX(-50%);
+  width:max-content;
+  max-width:calc(100% - 32px);
+  padding:8px 20px 8px 12px;
+  border:1px solid var(--line, #ded9d3);
+  border-radius:40px;
+  box-shadow:0 4px 18px #21180c12;
+  background:var(--paper, #fcfaf8);
+}
+#vea-loading > svg { width:48px; height:48px; }
+@media print { #vea-loading { display:none; } }
 @media screen and (prefers-reduced-motion: no-preference) {
   @supports (d: path("M0 0L1 1")) {
-    .pulas-head { animation: pulas-nod 4.8s ease-in-out; }
-    .pulas-eyes { animation: pulas-blink 4.8s ease-in-out; }
-    .pulas-arms { animation: pulas-tuck 4.8s ease-in-out; }
-    .pulas-antenna { transform-origin: 66px 25px; animation: pulas-sway 4.8s ease-in-out; }
+    .pulas-loading .pulas-head { animation-name:pulas-nod; }
+    .pulas-loading .pulas-eyes { animation-name:pulas-blink; }
+    .pulas-loading .pulas-arms { animation-name:pulas-tuck; }
+    .pulas-loading .pulas-antenna { transform-origin:66px 25px; animation-name:pulas-sway; }
+    .pulas-loading :is(.pulas-head,.pulas-eyes,.pulas-arms,.pulas-antenna) {
+      animation-duration:4.8s;
+      animation-timing-function:ease-in-out;
+      animation-iteration-count:infinite;
+    }
   }
 }
 @keyframes pulas-nod {
@@ -48,10 +83,6 @@
   75% { transform: translate(0,0) rotate(8deg); }
   79% { transform: translate(0,0) rotate(-4deg); }
 }</style>
-<meta name="apple-mobile-web-app-title" content="VEA Lab">
-<title>Model and guide results | VEA Lab</title>
-<link rel="canonical" href="https://vea.manef.dev/leaderboard">
-<link rel="author" href="https://github.com/rahmanef63">
 <meta name="description" content="Compare VEA pilot results, inspect paired outputs and explore the published guide, routing and transport tests.">
 <meta name="author" content="Rahman Fakhru">
 <meta name="robots" content="noindex,follow">
@@ -174,6 +205,25 @@ dialog {width:min(560px,calc(100% - 36px));max-width:none;max-height:min(86dvh,9
 @media(max-width:359px){.side .scoreRow,.side .compact .scoreRow,.allCard .scoreRow{min-height:48px}}
 </style>
 </head><body>
+<div id="vea-loading" class="pulas-loading" role="status" hidden><svg width="24" height="24" viewBox="0 0 128 128" fill="currentColor" aria-hidden="true"><g class="pulas-antenna">
+    <path d="M66 25Q71 17 82 12" fill="none" stroke="currentColor" stroke-width="7.5" stroke-linecap="round"/>
+    <circle cx="82" cy="12" r="8"/>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round">
+    <path class="pulas-head" d="M16 88C9 55 30 25 61 25C79 25 93 36 96 46C99 56 71 52 58 59C42 68 74 73 101 65C121 59 115 46 96 46"/>
+    <path class="pulas-eyes" d="M38 47Q45 55 53 46M66 44Q72 50 78 42" stroke-width="6.5"/>
+    <path class="pulas-arms" d="M104 65C117 102 94 127 62 114M65 88.3C50 83 40 73 32 77C19 84 34 102.5 57 92C75 83.78 86 76 92 83C101 94 77 107 62 114C41 123.8 22 117 16 88"/>
+  </g></svg>Loading leaderboard…</div>
+<script>
+(() => {
+  const indicator = document.getElementById('vea-loading')
+  const reveal = setTimeout(() => { indicator.hidden = false }, 200)
+  document.addEventListener('DOMContentLoaded', () => {
+    clearTimeout(reveal)
+    indicator.remove()
+  }, {once:true})
+})()
+</script>
 <a class="skip" href="#content">Skip to content</a>
 <header id="header"></header>
 <main id="content" tabindex="-1"></main>

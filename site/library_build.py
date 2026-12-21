@@ -160,6 +160,7 @@ def write(out, core, graph, engine, texts, version):
         css = css.replace('%%' + face + '%%', data)
     parts = {
         'META': discovery.head('', library=True), 'SYMBOL': identity.SYMBOL,
+        'LOADING': identity.loading('Loading skills…'),
         'NOTICES': '<!-- dmsans' + read(overview / 'template.html').split('<!-- dmsans', 1)[1].split('-->', 1)[0] + '-->',
         'CSS': css, 'ROWS': '\n'.join(row(k, i) for k, i in skills.items()),
         'COUNT': str(len(skills)), 'FLOWS': str(len(flows)),

@@ -109,6 +109,7 @@ const measures=['checks','files'].map(measure=>Object.assign($(measure),{dataset
 const window={}
 const DATA={...data,prompts:[routed,...data.prompts.slice(1)]}
 runInNewContext(readFileSync(new URL('./lab.js',import.meta.url),'utf8'),{
+  showProgress:(status,message)=>{status.textContent=message},
   window,main,DATA,$,all:q=>q==='[data-measure]'?measures:[],plannerHelp:'',
   title:String,esc:s=>String(s).replaceAll('<','&lt;'),pairs:()=>'',copy:t=>'<button>'+t+'</button>'
 })
@@ -150,7 +151,18 @@ assert.match($('verdict').innerHTML,/All pages exceeded/)
 assert.doesNotMatch($('verdict').innerHTML,/Retest/)
 const upload=$('upload-report')
 upload.files=[{size:50000,text:async()=>JSON.stringify({...report,cells:[{...cells[0],failed:2},...cells.slice(1)]})}]
+let rejectPrevious
+const validFile=upload.files[0]
+upload.files=[{size:20,text:()=>new Promise((resolve,reject)=>{rejectPrevious=reject})}]
+const previous=upload.onchange({target:upload})
+assert.equal($('import-status').textContent,'Reading local report…')
+upload.files=[validFile]
 await upload.onchange({target:upload})
+const completed=$('import-status').textContent
+assert.match(completed,/Local report/)
+rejectPrevious(Error('Stale read'))
+await previous
+assert.equal($('import-status').textContent,completed)
 const privateOut=$('private-out').innerHTML
 for(const item of ['20 percentage points','ties remain unresolved','Cost per pass is unknown','2/5 (40%)','5/5 (100%)','No passes','Unknown'])
   assert.ok(privateOut.includes(item),item)

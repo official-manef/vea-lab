@@ -107,7 +107,11 @@
       controller=worker=null
       if($('st-key'))$('st-key').value=''
       if($('st-stop'))$('st-stop').hidden=true
-      if($('st-run'))$('st-run').disabled=!brief.value.trim()
+      status.replaceChildren()
+      if($('st-run')){
+        $('st-run').disabled=!brief.value.trim()
+        $('st-run').removeAttribute('aria-busy')
+      }
     }
     leave=()=>{reset();brief.value=preview.value=review.value='';$('st-answer').textContent='';root.removeEventListener('pagehide',leave);leave=()=>{}}
     root.addEventListener('pagehide',leave)
@@ -182,7 +186,7 @@
       const token=$('st-key')?.value.trim()
       reset()
       const seq=serial
-      const progress=s=>{if(seq===serial)status.textContent=s}
+      const progress=s=>{if(seq===serial)showProgress(status,s)}
       function finish(msg,text){
         if(seq!==serial)return
         if(typeof text==='string'&&text.trim()){
@@ -199,6 +203,7 @@
         status.textContent=msg
       }
       $('st-run').disabled=true
+      $('st-run').setAttribute('aria-busy','true')
       $('st-stop').hidden=false
       deadline=setTimeout(()=>finish(say('Timed out. Try a shorter brief.','Waktu habis. Coba brief lebih pendek.')),mode==='online'?90000:600000)
       if(mode==='online'){

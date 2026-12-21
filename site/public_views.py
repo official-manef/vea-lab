@@ -184,7 +184,7 @@ def prompt_studio(core, vea, strip):
     data = dict(db=db, names=HOSTS, sources=reg['sources'], refs=reg['profiles'],
                 common=reg['common'], strings=list(strings), legal=legal)
     return (read(folder / 'template.html').replace('%%META%%', discovery.head('prompt-studio')).replace('/*__DATA__*/', inline(data))
-            .replace('%%STRIP%%', strip))
+            .replace('%%LOADING%%', identity.loading('Memuat Studio…')).replace('%%STRIP%%', strip))
 
 
 def public_results(evidence):
@@ -218,16 +218,8 @@ def public_results(evidence):
     return dict(study=result, tasks=load(base / 'tasks.json'), news=evidence['changes'][:7])
 
 
-def overview(evidence, strip, *, home=False):
-    meta = discovery.head('' if home else 'leaderboard')
-    summary = f"""<section class="wrap" id="planner-help">
-<h1>Measuring AI with <em>agent skills</em></h1>
-<p>Compare AI models with and without VEA skill guides in our pilot studies.</p>
-<p><a href="/benchmarks">See benchmarks</a> · <a href="/pilot">Test VEA with your team</a></p>
-<p>{discovery.LINKS}</p>
-<p><a href="/planner">Workflow planner</a> · <a href="/prompt-studio">Prompt Studio</a></p>
-</section>""" if home else ''
-    byline = 'By ' + discovery.BYLINE + discovery.support_link() if home else ''
+def overview(evidence, strip):
+    meta = discovery.head('leaderboard')
     folder = HERE / 'overview'
     css = read(folder / 'leaderboard.css')
     for name in ('newsreader', 'newsreader-italic', 'dm-sans'):
@@ -235,7 +227,7 @@ def overview(evidence, strip, *, home=False):
         css = css.replace('%%' + name + '%%', encoded)
     script = read(folder / 'leaderboard.js').replace('/*__DATA__*/{}', inline(public_results(evidence)))
     return (read(folder / 'template.html').replace('%%CSS%%', css)
-            .replace('%%META%%', meta).replace('%%SUMMARY%%', summary).replace('%%BYLINE%%', byline)
+            .replace('%%META%%', meta).replace('%%LOADING%%', identity.loading('Loading leaderboard…'))
             .replace('%%STRIP%%', strip).replace('%%OVERVIEW%%', script))
 
 

@@ -9,7 +9,11 @@ nav,footer,.line,.numbers,.credit,.examples,.command,.search,#filters,#selection
 nav{height:70px;gap:30px;font-weight:500}
 .logo{gap:9px;font-size:27px;font-weight:525;margin-right:17px}
 .logo svg{margin-top:-5px}
-.git{margin-left:auto}
+.sections,.actions,.install{display:flex;align-items:center;gap:inherit}
+.actions{margin-left:auto;gap:20px;white-space:nowrap}
+.install{min-height:38px;padding:8px 15px;gap:8px;border-radius:8px;background:var(--ink);color:var(--paper);font-weight:600}
+.install:hover{background:#4a4541;text-decoration:none}
+.install:focus-visible{outline:2px solid #116fc4;outline-offset:3px}
 nav a[aria-current]{font-weight:650;border-bottom:2px solid currentColor;padding-block:5px 3px}
 a:hover,.notes a,#workflows>a,.try a,dialog a,.flowLink,footer a,#route button,#suggest button{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#b8b0a7}
 .logo:hover{text-decoration:none}
@@ -96,18 +100,27 @@ dialog summary{cursor:pointer}
 .intro{gap:4%}.try{padding:20px}.numbers{gap:14px}.numbers a{font-size:13px}
 #rows,#recipes{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+@media(max-width:920px){
+nav.frame{gap:18px}.logo{margin-right:0}.actions{gap:12px}
+}
 @media(max-width:830px){
 .intro,.notes{grid-template-columns:1fr;gap:24px}
 .intro{padding:34px 0}.intro>div:first-child p,h1{max-width:620px}
-nav{gap:18px}.logo{margin-right:auto}.git{display:none}
+.git{display:none}
 .tools{flex-wrap:wrap}.search{order:1;flex-basis:100%}
+}
+@media(max-width:700px){
+nav.frame{height:auto;flex-wrap:wrap;justify-content:space-between;gap:4px 0;font-size:13px;padding-block:12px 8px}
+.logo{font-size:25px}.git{display:block}
+.sections{order:1;flex-basis:100%;justify-content:space-between;flex-wrap:wrap;gap:0 8px}
+nav a:not(.logo){padding-block:8px;line-height:20px}
+.install{gap:6px;padding-inline:12px}
+}
+@media(max-width:365px){
+.git .arrow{display:none}.actions{gap:8px}.install{padding-inline:9px}
 }
 @media(max-width:650px){
 .frame{padding-inline:18px}
-nav{height:auto;flex-wrap:wrap;justify-content:space-between;gap:4px 0;font-size:13px;padding-block:12px 8px}
-.logo{order:-2;flex-basis:calc(100% - 78px);font-size:25px}
-.git{display:block;order:-1;width:78px;text-align:right}
-nav a:not(.logo){padding-block:8px;line-height:20px}
 .intro{padding:28px 0;gap:22px}
 h1{font-size:clamp(40px,10vw,50px);max-width:9em}
 h2{font-size:28px}

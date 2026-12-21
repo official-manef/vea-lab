@@ -85,7 +85,14 @@ for path, lang in (paths | tools).items():
     assert ('noindex' in page.one('meta', name='robots')['content']) == (path in tools)
     page.one('link', rel='icon', href='/favicon.svg?v=' + identity.ICON_VERSION)
     page.one('link', rel='apple-touch-icon', href='/apple-touch-icon.png?v=' + identity.ICON_VERSION, sizes='180x180')
-    assert src.count(identity.MOTION) == 1, path
+    interactive = not path or path in tools
+    assert src.count(identity.MOTION) == int(interactive), path
+    if interactive:
+        loader = page.one('div', id='vea-loading', role='status')
+        assert 'hidden' in loader and loader['class'] == 'pulas-loading'
+        assert "document.addEventListener('DOMContentLoaded'" in src and 'indicator.remove()' in src
+    else:
+        assert 'vea-loading' not in src
     assert identity.SYMBOL in src and '%%SYMBOL%%' not in src, path
     page.one('link', rel='manifest', href='/site.webmanifest')
     assert page.one('meta', name='theme-color')['content'] == '#fcfaf8'
@@ -180,10 +187,10 @@ assert favicon.attrib['viewBox'] == symbol.attrib['viewBox']
 assert [ET.tostring(e).strip() for e in favicon[1:]] == [ET.tostring(e).strip() for e in symbol]
 assert len(symbol.findall('.//{*}path')) == 4 and symbol.find('.//{*}circle') is not None
 assert 'prefers-reduced-motion: no-preference' in identity.MOTION
-assert 'infinite' not in identity.MOTION
+assert 'animation-iteration-count:infinite' in identity.MOTION
 for part in ('head', 'eyes', 'arms', 'antenna'):
     assert symbol.find(f'.//*[@class="pulas-{part}"]') is not None
-    assert f'.pulas-{part} ' in identity.MOTION
+    assert f'.pulas-loading .pulas-{part} ' in identity.MOTION
 for asset in ('vea.svg', 'favicon.svg'):
     assert '@keyframes' not in read(asset) and '<animate' not in read(asset)
 texts = ast.literal_eval(read('_vea/data.py').split('\nTEXTS = ', 1)[1])

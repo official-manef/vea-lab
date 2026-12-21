@@ -28,7 +28,6 @@ ICONS = f'''<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,{quot
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="{PAPER}">
 <meta name="application-name" content="VEA Lab">
-<style>{MOTION}</style>
 <meta name="apple-mobile-web-app-title" content="VEA Lab">'''
 CAPTIONS = json.loads((BRAND / 'captions.json').read_text(encoding='utf8'))
 CARDS = {}
@@ -36,6 +35,21 @@ for slug, lines in CAPTIONS.items():
     source = HERE / 'vea-lab.png' if slug == 'index' else BRAND / f'share-{slug}.png'
     digest = sha256(source.read_bytes()).hexdigest()[:12]
     CARDS[slug] = (f'vea-{slug}-{digest}.png', 'VEA Lab · ' + ' '.join(lines), source)
+
+
+def loading(label):
+    """A slow document can paint this before its inline catalog finishes parsing."""
+    return f'''<div id="vea-loading" class="pulas-loading" role="status" hidden>{SYMBOL}{label}</div>
+<script>
+(() => {{
+  const indicator = document.getElementById('vea-loading')
+  const reveal = setTimeout(() => {{ indicator.hidden = false }}, 200)
+  document.addEventListener('DOMContentLoaded', () => {{
+    clearTimeout(reveal)
+    indicator.remove()
+  }}, {{once:true}})
+}})()
+</script>'''
 
 
 def ico():

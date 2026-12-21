@@ -71,6 +71,8 @@ def head(path, *, library=False):
     ld = json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False).replace('<', r'\u003c')
     tags = [identity.ICONS, f'<title>{escape(title)}</title>', f'<link rel="canonical" href="{url}">',
             f'<link rel="author" href="{PROFILE}">']
+    if not path or path in TOOLS:
+        tags.append(f'<style>{identity.MOTION}</style>')
     if article_page:
         tags.append(f'<meta property="article:modified_time" content="{MODIFIED}">')
     if path in GUIDES:

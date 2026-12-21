@@ -60,6 +60,7 @@ html=read('template.html')
 for key,value in {
     '%%HEAD%%':discovery.head(''),
     '%%SYMBOL%%':identity.SYMBOL,
+    '%%LOADING%%':identity.loading('Loading planner…'),
     '%%INTRO%%':discovery.intro(),
     '%%NCASES%%':str(len(cases)),
     '%%NSKILLS%%':str(len(catalog)),

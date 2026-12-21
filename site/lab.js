@@ -346,12 +346,17 @@
       imported=null;personal()
       try{
         if(file.size>2000000)throw Error('Limit 2 MB')
-        const content=JSON.parse(await file.text())
+        showProgress(status,'Reading local report…')
+        const raw=await file.text()
         if(!input.isConnected||input.files[0]!==file)return
+        const content=JSON.parse(raw)
         imported=validate(content,DATA)
         status.textContent='Local report · 3,000 trials · '+(content.language==='idn'?'Indonesian':'English')
-      }catch{status.textContent='Could not validate this report. Use an unmodified Field 1 report.json under 2 MB.'}
-      if(input.isConnected)personal()
+        personal()
+      }catch{
+        if(input.isConnected&&input.files[0]===file)
+          status.textContent='Could not validate this report. Use an unmodified Field 1 report.json under 2 MB.'
+      }
     }
     $('private-task').onchange=$('private-goal').onchange=personal
     $('forget').onclick=()=>{imported=null;$('upload-report').value='';$('import-status').textContent='Report cleared.';personal()}

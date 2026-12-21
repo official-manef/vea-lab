@@ -10,7 +10,6 @@ const plannerIntro=$('planner-intro').outerHTML
 const keys=Object.keys(cases)
 const ids=Object.keys(skills)
 const repo='https://github.com/rahmanef63/vea'
-const lab='https://github.com/official-manef/vea-lab/tree/main/evals/'
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const fmt=n=>n.toLocaleString('en-US')
 const num=n=>String(n).padStart(2,'0')
@@ -171,13 +170,26 @@ function panel(id){
     $('pane').innerHTML='<div class="example"><h3>Illustrative output</h3><blockquote>'+esc(item.sample)+'</blockquote><h3>How to check it</h3><p>'+esc(item.check)+'</p><p class="sub">Written for the original brief. This example is not a recorded model response.</p></div>'
   }else editor()
 }
+// Keep the same SVG mounted when Studio reports a new percentage.
+function showProgress(status,message){
+  let label=status.querySelector('.pulas-loading > span')
+  if(!label){
+    const row=document.createElement('span')
+    row.className='pulas-loading'
+    label=document.createElement('span')
+    row.append(document.querySelector('#rail .logo svg').cloneNode(true),label)
+    status.replaceChildren(row)
+  }
+  label.textContent=message
+}
 async function compute(args,success){
   request?.abort()
   const own=new AbortController()
   request=own
   const stop=setTimeout(()=>own.abort('timeout'),12000)
   const status=$('status'),button=$('submit')
-  status.textContent='Calculating…'
+  showProgress(status,'Calculating plan…')
+  button.setAttribute('aria-busy','true')
   button.disabled=true
   try{
     const response=await fetch('/api/mcp',{method:'POST',signal:own.signal,headers:{'Content-Type':'application/json','Accept':'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'vea_plan',arguments:args}})})
@@ -190,8 +202,16 @@ async function compute(args,success){
     status.textContent=''
     success(p)
   }catch(e){
-    if(!own.signal.aborted||own.signal.reason==='timeout')status.textContent='The planner is unavailable. Check your connection and retry, or use the CLI command.'
-  }finally{button.disabled=false;clearTimeout(stop)}
+    if(request===own&&(!own.signal.aborted||own.signal.reason==='timeout'))status.textContent='The planner is unavailable. Check your connection and retry, or use the CLI command.'
+  }finally{
+    clearTimeout(stop)
+    if(request===own){
+      request=null
+      button.disabled=false
+      button.removeAttribute('aria-busy')
+      if(own.signal.aborted&&own.signal.reason!=='timeout')status.replaceChildren()
+    }
+  }
 }
 function editor(){
   const {key,item}=active

@@ -1,8 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="64" height="64" fill="#151515" role="img" aria-label="VEA — Pulas">
-  <g fill="none" stroke="#151515" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M67 28Q71 18 82 12"/>
-    <path d="M35 93C55 110 80 79 101 85C126 92 95 120 64 120C37 120 16 100 16 74C16 48 38 28 61 28C79 28 91 41 91 50C91 60 67 54 57 65C48 78 114 74 112 58Q111 47 91 45"/>
-    <path d="M38 53Q45 61 53 51M65 47Q70 52 76 45" stroke-width="6.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="#151515" role="img" aria-label="VEA — Pulas">
+  <g class="pulas-antenna">
+    <path d="M66 25Q71 17 82 12" fill="none" stroke="#151515" stroke-width="7.5" stroke-linecap="round"/>
+    <circle cx="82" cy="12" r="8"/>
   </g>
-  <circle cx="82" cy="12" r="8"/>
+  <g fill="none" stroke="#151515" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round">
+    <path class="pulas-head" d="M16 88C9 55 30 25 61 25C79 25 93 36 96 46C99 56 71 52 58 59C42 68 74 73 101 65C121 59 115 46 96 46"/>
+    <path class="pulas-eyes" d="M38 47Q45 55 53 46M66 44Q72 50 78 42" stroke-width="6.5"/>
+    <path class="pulas-arms" d="M104 65C117 102 94 127 62 114M65 88.3C50 83 40 73 32 77C19 84 34 102.5 57 92C75 83.78 86 76 92 83C101 94 77 107 62 114C41 123.8 22 117 16 88"/>
+  </g>
 </svg>

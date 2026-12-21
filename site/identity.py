@@ -16,6 +16,7 @@ INK = ROOT.attrib['fill']
 SHAPES = MARK.split('>', 1)[1].rsplit('</svg>', 1)[0].strip()
 SYMBOL = (f'<svg width="24" height="24" viewBox="{VIEWBOX}" fill="currentColor" aria-hidden="true">'
           + SHAPES.replace(INK, 'currentColor') + '</svg>')
+MOTION = (BRAND / 'pulas.css').read_text(encoding='utf8').strip()
 PAPER = '#fcfaf8'
 FAVICON = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{VIEWBOX}" fill="{INK}">'
            f'<rect width="100%" height="100%" rx="16" fill="{PAPER}"/>{SHAPES}</svg>')
@@ -27,6 +28,7 @@ ICONS = f'''<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,{quot
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="{PAPER}">
 <meta name="application-name" content="VEA Lab">
+<style>{MOTION}</style>
 <meta name="apple-mobile-web-app-title" content="VEA Lab">'''
 CAPTIONS = json.loads((BRAND / 'captions.json').read_text(encoding='utf8'))
 CARDS = {}

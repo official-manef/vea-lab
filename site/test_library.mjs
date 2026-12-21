@@ -68,7 +68,11 @@ function resolve(pathname,accept) {
     if (rule.has && !rule.has.every(matches)) continue
     if (rule.missing && rule.missing.some(matches)) continue
     Object.assign(headers,rule.headers)
-    if (!rule.continue) return {file:rule.dest,headers}
+    if (!rule.continue) {
+      const expand=value=>pathname.replace(new RegExp(rule.src),value)
+      if (rule.status) return {status:rule.status,location:expand(headers.Location)}
+      return {file:expand(rule.dest),headers}
+    }
   }
   return {file:pathname==='/'?'/index.html':pathname,headers}
 }
@@ -88,3 +92,23 @@ for(const file of ['/agent.md','/skills/code-review.md','/skills/vea-video-clip.
 }
 assert.equal(resolve('/api/mcp','text/markdown').file,'/api/mcp')
 console.log('Root Markdown before filesystem, HTML fallback and guide headers verified.')
+
+const pages=['planner','leaderboard','prompt-studio','guide','panduan','benchmarks','pilot']
+for (const slug of pages) {
+  const url='/'+slug
+  assert.deepEqual(resolve(url+'.html','text/html'),{status:308,location:url})
+  const file=resolve(url,'text/html').file
+  assert.equal(file,url+'.html')
+  assert.ok(read(file.slice(1)).includes('rel="canonical" href="https://vea.manef.dev'+url+'"'),url)
+}
+for (const [url,location] of [['/index.html','/'],['/lab.html','/planner'],['/lab','/planner']])
+  assert.deepEqual(resolve(url,'text/html'),{status:308,location})
+assert.ok(home.includes('href="/planner"'))
+assert.ok(nav.includes('href="https://github.com/rahmanef63/vea"'))
+for(const name of ['index',...pages]){
+  const html=read(name+'.html')
+  assert.doesNotMatch(html,/href=["'](?:https:\/\/vea\.manef\.dev|\.)?\/[^"'#?]*\.html["'#?]/,name)
+  assert.doesNotMatch(html,/["']https:\/\/github\.com\/official-manef\/vea-lab["']/,name)
+  assert.ok(!html.includes('lab.html'),name)
+}
+console.log('Clean routes, redirects, canonical links and VEA repository links verified.')

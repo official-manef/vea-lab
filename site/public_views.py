@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
-PUBLIC_CORE_GRAPH = '87fb9704e13878661528787b7d3bc355062e749470a753aa9ea916493b84e53e'
+PUBLIC_CORE_GRAPH = '1363049a183c08e9a993ffd421248ec5acc8801d79b01d3e96f6cb0bd6193fec'
 EVIDENCE_REF = '5e5fe57f5e9f2c4ac1e7e06abdb46d505d3bd579'
 HOSTS = {
     '': 'Universal', 'openai': 'OpenAI', 'claude': 'Claude', 'gemini': 'Gemini',
@@ -53,14 +53,18 @@ def reference_rows(core):
         raise ValueError('Review the documentation usage policy')
     allowed = {'permitted_adapt', 'permitted_reference_only', 'blocked_unclear_rights', 'blocked_restrictive'}
     groups = {'skill': [], 'method': [], 'prompt': []}
+    reviewed_by = {}
+    for decision in load(core / 'registry/adaptations.json').values():
+        for source_id, pin in decision.get('pins', {}).items():
+            reviewed_by[source_id] = max(reviewed_by.get(source_id, ''), pin['reviewed_utc'])
     for record in registry['sources']:
         url = record['canonical_url']
         kind = 'skill' if record['kind'] == 'skill_repo' else 'method'
         name = (urlsplit(url).path.strip('/') if urlsplit(url).hostname == 'github.com'
                 else record['id'].replace('-', ' ').title())
-        groups[kind].append([kind, name, url, record['rights_status']])
+        groups[kind].append([kind, name, url, record['rights_status'], reviewed_by.get(record['id'], record['access_date'])])
     for record in docs['sources'].values():
-        groups['prompt'].append(['prompt', record['source'], record['url'], 'permitted_reference_only'])
+        groups['prompt'].append(['prompt', record['source'], record['url'], 'permitted_reference_only', docs['reviewed_utc']])
     # Interleave the three groups without dropping the longer repository list.
     rows = []
     for i in range(max(map(len, groups.values()))):
@@ -68,7 +72,7 @@ def reference_rows(core):
             if i < len(groups[kind]):
                 rows.append(groups[kind][i])
     urls = set()
-    for _, label, url, rights in rows:
+    for _, label, url, rights, reviewed in rows:
         parts = urlsplit(url)
         if (not label or rights not in allowed or url in urls or parts.scheme != 'https'
                 or not parts.hostname or parts.username is not None or any(c.isspace() for c in url)):
@@ -85,13 +89,19 @@ def skill_sources(core):
     catalog = load(core / 'catalog.json')
     if adapters.keys() != catalog.keys():
         raise ValueError('Incomplete skill attribution')
-    refs = {}
+    refs, dates = {}, {}
     for key, adapter in sorted(adapters.items()):
         rows = []
         for ref in adapter['sources']:
             source = registry[ref]
             url = source['canonical_url']
-            rev = source['revision']
+            pin = adapter.get('pins', {}).get(ref)
+            rev = pin['revision'] if pin else source['revision']
+            reviewed = pin['reviewed_utc'] if pin else source['access_date']
+            committed = (pin['commit_date'] if pin else source.get('review_commit_date', ''))[:10]
+            if not all(re.fullmatch(r'\d{4}-\d{2}-\d{2}', d) for d in (reviewed, committed)):
+                raise ValueError('Missing review dates for ' + ref)
+            dates.setdefault(key, {})[rev] = [reviewed, committed]
             match = re.fullmatch(r'https://github\.com/([A-Za-z0-9-]{1,39})/([A-Za-z0-9_.-]+)', url)
             if not match or not re.fullmatch('[0-9a-f]{40}', rev) or source['rights_status'] != 'permitted_adapt':
                 raise ValueError('Invalid adaptation reference: ' + ref)
@@ -132,7 +142,7 @@ def skill_sources(core):
                 or not isinstance(photo['id'], int) or photo['id'] <= 0):
             raise ValueError('Invalid GitHub owner thumbnail')
         photos[owner.lower()] = f"data:image/{mime};base64," + photo['image']
-    return {'skills': refs, 'avatars': photos, **projects}
+    return {'skills': refs, 'dates': dates, 'avatars': photos, **projects}
 
 
 def source_script(core):
@@ -172,7 +182,7 @@ def prompt_studio(core, vea, strip):
         db[key] = dict(label, refs=reg['skills'][key], templates=templates)
     data = dict(db=db, names=HOSTS, sources=reg['sources'], refs=reg['profiles'],
                 common=reg['common'], strings=list(strings), legal=legal)
-    return (read(folder / 'template.html').replace('/*__DATA__*/', inline(data))
+    return (read(folder / 'template.html').replace('%%ICON%%', discovery.ICON).replace('/*__DATA__*/', inline(data))
             .replace('%%STRIP%%', strip))
 
 
@@ -210,15 +220,15 @@ def public_results(evidence):
 def overview(evidence, strip, *, home=False):
     # Keep the standalone preview unindexed. The public root owns the social
     # metadata, canonical URL, author and links accessible without JavaScript.
-    meta = discovery.head('') if home else """<title>VEA Lab Leaderboard — Model and guide results</title>
-<link rel="canonical" href="https://vea.manef.dev/leaderboard.html"><meta name="robots" content="noindex,follow">
+    meta = discovery.head('') if home else discovery.ICON + """<title>VEA Lab Leaderboard — Model and guide results</title>
+<link rel="canonical" href="https://vea.manef.dev/leaderboard"><meta name="robots" content="noindex,follow">
 <meta name="description" content="Compare VEA pilot results, inspect paired outputs and explore the published guide, routing and transport tests.">"""
     summary = f"""<section class="wrap" id="planner-help">
 <h1>Measuring AI with <em>agent skills</em></h1>
 <p>Compare AI models with and without VEA skill guides in our pilot studies.</p>
-<p><a href="/benchmarks.html">See benchmarks</a> · <a href="/pilot.html">Test VEA with your team</a></p>
+<p><a href="/benchmarks">See benchmarks</a> · <a href="/pilot">Test VEA with your team</a></p>
 <p>{discovery.LINKS}</p>
-<p><a href="./lab.html#planner">Workflow planner</a> · <a href="./prompt-studio.html">Prompt Studio</a></p>
+<p><a href="/planner">Workflow planner</a> · <a href="/prompt-studio">Prompt Studio</a></p>
 </section>""" if home else ''
     byline = 'By ' + discovery.BYLINE + discovery.support_link() if home else ''
     folder = HERE / 'overview'

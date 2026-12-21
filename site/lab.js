@@ -186,7 +186,7 @@
     const [label,study,caption]=tests[key],sec=key==='time'
     let sort='rank',ascending=true,chart=false,metric='checks',rows=rank(DATA,key)
     main.innerHTML=introBlock('Leaderboard','Published pilots only. Ranks describe guided scores within each sample. Studies are never ranked together.',
-      '<div class="buttons lab-links"><a class="outline" href="/benchmarks.html">'+icon('book')+' How we test</a><a class="solid" href="#studio">Try VEA '+icon('arrow')+'</a></div>')+
+      '<div class="buttons lab-links"><a class="outline" href="/benchmarks">'+icon('book')+' How we test</a><a class="solid" href="#studio">Try VEA '+icon('arrow')+'</a></div>')+
       '<div class="board-tabs" aria-label="Benchmark tasks">'+Object.entries(tests).map(([k,v])=>tab(k,v[0],key)).join('')+'</div>'+
       (key==='files'?pilotPanel(DATA):'')+
       '<div class="board-tools"><label class="find">'+icon('search')+'<input id="model-query" type="search" aria-label="Filter models" placeholder="Search models"></label>'+
@@ -194,7 +194,7 @@
       '<button id="csv" class="outline" title="Export filtered data" aria-label="Export CSV">'+icon('export')+'<span>CSV</span></button></div>'+
       '<div id="grid-host"></div><div class="bench-note"><p><b>Pilot study.</b> '+caption+' Equal guided scores share a rank.</p>'+
       '<a href="#results/board/'+study+'">Study details '+icon('arrow')+'</a></div>'+
-      '<vea-sources></vea-sources>'+tasksTeaser()+'<div class="callout"><div><b>Field 1 · 3,000 planned trials</b><p>No Field 1 results are published here. Contribute API credits or help review tasks.</p></div><a class="solid" href="/pilot.html">Partner with VEA '+icon('arrow')+'</a></div>'+plannerHelp
+      '<vea-sources></vea-sources>'+tasksTeaser()+'<div class="callout"><div><b>Field 1 · 3,000 planned trials</b><p>No Field 1 results are published here. Contribute API credits or help review tasks.</p></div><a class="solid" href="/pilot">Partner with VEA '+icon('arrow')+'</a></div>'+plannerHelp
     const display=()=>rows.filter(r=>r.name.toLowerCase().includes($('model-query').value.toLowerCase().trim()))
       .sort((a,b)=>(ascending?1:-1)*(sort==='name'?a.name.localeCompare(b.name):a[sort]-b[sort]))
     const score=(v,r)=>number(v,sec)+(sec?'':'<span class="den"> / '+r.total+'</span>')

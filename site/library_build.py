@@ -1,7 +1,8 @@
 """Build the web directory and agent instructions from one verified VEA catalog."""
 from html import escape
 import base64
-import shutil
+import csv
+import json
 from pathlib import Path
 import re
 
@@ -62,7 +63,8 @@ user consent. Do not fetch, store or publish private memory through this website
 
 
 def directory(core, graph, engine, texts):
-    sources = skill_sources(core)['skills']
+    credits = skill_sources(core)
+    sources = credits['skills']
     practice = load(core / 'registry/adaptations.json')
     locale = load(HERE / 'prompt_studio/id.json')
     skills = {}
@@ -75,7 +77,7 @@ def directory(core, graph, engine, texts):
                            indonesian=locale[key]['title'], purpose=purpose,
                            inputs=body.split('**Inputs.** ', 1)[1].split('\n')[0],
                            check=body.split('**Check the result.** ', 1)[1].split('\n')[0],
-                           practice=practice[key]['practice'], repos=sources[key],
+                           practice=practice[key]['practice'], repos=sources[key], dates=credits['dates'][key],
                            example=body.split('**Check the result.** ', 1)[0].strip().split('\n')[-1])
     assert skills.keys() == texts.keys() == locale.keys() and 'memory' not in skills
     assert RECIPES.keys() == engine.RECIPES.keys() - {'custom'}
@@ -99,8 +101,11 @@ def write_guides(out, texts, skills, flows, version):
         url = BASE + 'skills/' + key + '.md'
         terms = ', '.join(item['aliases'])
         manifest.append(f"- [{key}]({url}) · {item['title']} / {item['indonesian']} — {terms}. {item['purpose']}")
-        refs = [f'- [{owner}/{repo}](https://github.com/{owner}/{repo}/tree/{rev})'
-                for owner, repo, rev in item['repos']]
+        refs = []
+        for owner, repo, rev in item['repos']:
+            reviewed, committed = item['dates'][rev]
+            refs.append(f'- [{owner}/{repo}](https://github.com/{owner}/{repo}/tree/{rev}) '
+                        f'· `{rev[:7]}` · Commit {committed} · VEA reviewed {reviewed}')
         extra = SECURITY + '\n' if key == 'code-review' else ''
         page = (f"# VEA · {item['title']}\n\n{item['purpose']}\n\n" + extra
                 + texts[key].split('\n---\n', 1)[1].lstrip()
@@ -128,7 +133,24 @@ def row(key, item):
 def write(out, core, graph, engine, texts, version):
     skills, flows = directory(core, graph, engine, texts)
     write_guides(out, texts, skills, flows, version)
-    shutil.copyfile(LIB / 'sources.csv', out / 'sources.csv')
+    # A shared repository can supply different audited revisions to different skills.
+    with (LIB / 'sources.csv').open(encoding='utf8', newline='') as source, (
+            out / 'sources.csv').open('w', encoding='utf8', newline='') as dest:
+        reader = csv.DictReader(source)
+        writer = csv.DictWriter(dest, fieldnames=reader.fieldnames + ['public_skill_pins'])
+        writer.writeheader()
+        for record in reader:
+            pins = {}
+            for key, skill in skills.items():
+                for owner, repo, rev in skill['repos']:
+                    if record['url'] == f'https://github.com/{owner}/{repo}':
+                        reviewed, committed = skill['dates'][rev]
+                        pins[key] = dict(revision=rev, commit_date=committed, reviewed_utc=reviewed)
+            checked = max(pins.values(), key=lambda pin: pin['reviewed_utc'], default=None)
+            if checked and checked['reviewed_utc'] > record['checked_utc']:
+                record.update(checked_utc=checked['reviewed_utc'], default_head_at_check=checked['revision'],
+                              review_notes='See public_skill_pins for the latest review per guide. The registry revision remains the baseline.')
+            writer.writerow(dict(record, public_skill_pins=json.dumps(pins, separators=(',', ':'))))
     overview = HERE / 'overview'
     base = read(overview / 'leaderboard.css').splitlines()
     css = '\n'.join(base[:7]) + '\n' + read(LIB / 'style.css')

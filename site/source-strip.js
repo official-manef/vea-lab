@@ -11,8 +11,10 @@
     const label = id ? 'Repo rujukan skill' : 'Skill repository sources'
     const entries = asRefs(key).map(([owner,repo,rev])=>{
       const path=owner+'/'+repo, original=credits.upstream[path]
+      const [reviewed, committed] = credits.dates[key][rev]
+      const dates = `<span class="source-date">Commit <time>${committed}</time> · ${id?'Ditinjau VEA':'VEA reviewed'} <time>${reviewed}</time></span>`
       const upstream=original ? `<a class="original" ${outbound} href="${github+original}">${id?'Asal':'Original'} · ${original} ${arrow}</a>` : ''
-      return `<span class="source-row"><a class="repo-link" ${outbound} href="${github+path}">${photo(owner,24)}<span>${path}</span></a><a class="pin-link" ${outbound} href="${github+path}/tree/${rev}" aria-label="${id?'Revisi':'Revision'} ${path} ${rev}" title="${rev}">${rev.slice(0,7)}</a>${upstream}</span>`
+      return `<span class="source-row"><a class="repo-link" ${outbound} href="${github+path}">${photo(owner,24)}<span>${path}</span></a><a class="pin-link" ${outbound} href="${github+path}/tree/${rev}" aria-label="${id?'Revisi':'Revision'} ${path} ${rev}" title="${rev}">${rev.slice(0,7)}</a>${dates}${upstream}</span>`
     })
     return `<p class="skill-references"><strong>${label}</strong>${entries.join('')}</p>`
   }
@@ -26,6 +28,7 @@
     .skill-references .source-row a{min-height:32px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px;color:var(--ink,inherit)}
     .skill-references .repo-link img{border-radius:50%;flex:none}
     .skill-references .source-row .pin-link{font:12px/1.45 ui-monospace,monospace;color:inherit}
+    .skill-references .source-date{flex-basis:100%;font-size:12px;margin:0 0 6px 31px}
     .skill-references .original{flex-basis:100%;font-size:12px}
     @media(pointer:coarse){.skill-references .source-row a{min-height:44px}}
   `
@@ -146,7 +149,7 @@
       const input = get('input'), type = get('select'), list = get('ul')
       const motion = matchMedia('(prefers-reduced-motion: reduce)')
       let stopped=false, expanded=motion.matches
-      const card = ([kind, name, url, rights], compact) => {
+      const card = ([kind, name, url, rights, checked], compact) => {
         const link=document.createElement('a')
         link.className='item '+kind
         link.href=url
@@ -168,7 +171,7 @@
         if(compact) link.tabIndex=-1
         else {
           const hint=document.createElement('small')
-          hint.textContent=(name==='multica-ai/andrej-karpathy-skills'?say('Community project','Proyek komunitas'):kinds[kind])+' · '+tags[rights]
+          hint.textContent=(name==='multica-ai/andrej-karpathy-skills'?say('Community project','Proyek komunitas'):kinds[kind])+' · '+tags[rights]+' · '+say('Last VEA review ','Tinjauan VEA terakhir ')+checked+' UTC'
           text.append(hint)
         }
         return link

@@ -288,7 +288,7 @@ function setup(){
 function route(){
   window.VEAStudio?.leave()
   request?.abort()
-  const [part,key]=location.hash.slice(1).split('/')
+  const [part,key]=(location.hash.slice(1)||'planner').split('/')
   const current=part||'leaderboard'
   const tabs=['studio','leaderboard','prompts','optimize','skills','setup','planner','results']
   document.body.dataset.view=tabs.includes(current)?current:'leaderboard'

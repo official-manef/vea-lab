@@ -8,7 +8,7 @@ from pathlib import Path
 
 out = Path(sys.argv[1]).resolve()
 required = {
-    'lab.html', 'leaderboard.html', 'prompt-studio.html', 'benchmarks.html', 'pilot.html', 'guide.html', 'panduan.html', 'sitemap.xml', 'robots.txt', 'llms.txt', 'vea-lab.png',
+    'planner.html', 'leaderboard.html', 'prompt-studio.html', 'benchmarks.html', 'pilot.html', 'guide.html', 'panduan.html', 'sitemap.xml', 'robots.txt', 'llms.txt', 'vea-lab.png',
     'index.html', 'LICENSE.txt', 'NOTICE.txt', 'LICENSE-APACHE-2.0.txt',
     'api/mcp.py', 'api/compact.py',
     '_vea/__init__.py', '_vea/data.py', '_vea/vea_rank.py', '_vea/vea_engine.py',
@@ -22,7 +22,7 @@ assert not any('__pycache__' in p.parts or p.suffix in ('.pyc', '.env') or p.nam
                for p in out.rglob('*')), 'cache or hidden private file in export'
 
 home = (out / 'index.html').read_text(encoding='utf8')
-html = (out / 'lab.html').read_text(encoding='utf8')
+html = (out / 'planner.html').read_text(encoding='utf8')
 assert 'noindex,follow' in html and 'noindex' not in home
 assert '<meta name="theme-color" content="#fcfaf8">' in home and '%%' not in home
 assert '<vea-sources>' in home and 'id="directory"' in home and 'const RAW=' not in home and 'const DATA=' not in home
@@ -46,7 +46,7 @@ def embedded(source, prefix):
     return json.JSONDecoder().raw_decode(source.split(prefix,1)[1])[0]
 
 def page(name):
-    assert './'+name in html, 'missing Lab navigation link'
+    assert f'href="/{Path(name).stem}"' in html, 'missing Lab navigation link'
     content=(out/name).read_text(encoding='utf8')
     assert '%%' not in content and '<vea-sources>' in content
     assert not re.search(r'<script[^>]+\bsrc\s*=', content, re.I)
@@ -88,9 +88,17 @@ for key,body in texts.items():
     assert body.split('\n---\n',1)[1].strip() in guide and 'NOTICE.txt' in guide
     for owner,repo,rev in directory['skills'][key]['repos']:
         assert f'https://github.com/{owner}/{repo}/tree/{rev}' in guide
+        reviewed, committed = directory['skills'][key]['dates'][rev]
+        assert f'Commit {committed} · VEA reviewed {reviewed}' in guide
+        assert committed <= reviewed
         assert any(r['url'] == f'https://github.com/{owner}/{repo}'
-                   and r['registry_revision_or_digest'] == rev
+                   and json.loads(r['public_skill_pins'])[key]['revision'] == rev
                    and key in r['public_skills'].split(' | ') for r in audit)
+motion = directory['skills']['vea-video-motion']
+assert len(motion['repos']) == 2 and all(d[0] == '2026-12-21' for d in motion['dates'].values())
+assert motion['repos'][0][2] != directory['skills']['vea-code-animation']['repos'][0][2]
+for filename in out.glob('*.html'):
+    assert filename.read_text(encoding='utf8').count('rel="icon"') == 1, filename
 assert 'Defensive security review' in (out/'skills/code-review.md').read_text()
 assert embedded(home, '(() => {\n  const sources = ') == refs
 assert home.split('<style>',1)[1].splitlines()[:7] == page('leaderboard.html').split('<style>',1)[1].splitlines()[:7]

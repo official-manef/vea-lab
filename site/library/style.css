@@ -157,3 +157,12 @@ dialog .feedback{display:block;color:var(--green);margin-bottom:8px}
 #return{text-decoration:underline;margin-bottom:14px}
 dialog h3+p{margin-bottom:10px}
 @media(max-width:360px){.examples button{font-size:11px;padding-inline:5px}.flowLink{font-size:12px;margin-left:0}.numbers a{gap:3px}}
+
+/* Keep full dates and their labels together at narrow dialog widths. */
+dialog .skill-references .source-date time{white-space:nowrap}
+@media(max-width:480px){
+  dialog .skill-references .source-row{display:grid;grid-template-columns:1fr auto;gap:2px 8px}
+  dialog .skill-references .repo-link span{overflow-wrap:anywhere}
+  dialog .skill-references .source-date,dialog .skill-references .original{grid-column:1/-1}
+  dialog .skill-references .source-date{margin-left:0;text-wrap:balance}
+}

@@ -54,6 +54,31 @@
       "continue": true
     },
     {
+      "src": "^/index\\.html$",
+      "status": 308,
+      "headers": {
+        "Location": "/"
+      }
+    },
+    {
+      "src": "^/lab(?:\\.html)?$",
+      "status": 308,
+      "headers": {
+        "Location": "/planner"
+      }
+    },
+    {
+      "src": "^/(planner|leaderboard|prompt-studio|guide|panduan|benchmarks|pilot)\\.html$",
+      "status": 308,
+      "headers": {
+        "Location": "/$1"
+      }
+    },
+    {
+      "src": "^/(planner|leaderboard|prompt-studio|guide|panduan|benchmarks|pilot)$",
+      "dest": "/$1.html"
+    },
+    {
       "handle": "filesystem"
     }
   ]

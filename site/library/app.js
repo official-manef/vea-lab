@@ -173,10 +173,11 @@
   search('All')
   function route(){
     const name=location.hash.slice(1).split('/')[0]
+    if(location.hash==='#planner')return $('#workflows').scrollIntoView()
     if(['studio','leaderboard','prompts','optimize','skills','setup','planner','results'].includes(name))
-      return location.replace('./lab.html'+location.search+location.hash)
+      return location.replace('/planner'+location.search+location.hash)
     if(['board','methodology'].includes(name))
-      return location.replace('./leaderboard.html'+location.search+location.hash)
+      return location.replace('/leaderboard'+location.search+location.hash)
     if(name==='sources'){
       const strip=$('vea-sources')
       const expanded=strip.offsetHeight>innerHeight-90

@@ -89,7 +89,7 @@ const allExternalRequests = [];
 let browser;
 
 function fullUrl(hash = '') {
-  return baseUrl + '/lab.html' + (hash || '');
+  return baseUrl + '/planner' + (hash || '');
 }
 function ok(condition, message) {
   if (!condition) throw new Error(message);
@@ -974,7 +974,7 @@ async function runSuite() {
           if (counter) window.counts.push(Number(counter.textContent));
         });
       });
-      await page.goto(baseUrl + '/leaderboard.html');
+      await page.goto(baseUrl + '/leaderboard');
       await page.locator('.hero h1').waitFor();
       await page.waitForFunction(() => window.counts.includes(90), null, {timeout:5000});
       ok(await page.evaluate(() => window.counts.every(n => n >= 0 && n <= 90)), 'invalid animated total');
@@ -985,12 +985,19 @@ async function runSuite() {
       await page.goto(baseUrl + '/#sources');
       await page.waitForFunction(() => ['heading','github-title'].includes(document.querySelector('vea-sources')?.shadowRoot?.activeElement?.id));
       ok(await page.locator('vea-sources .profiles').evaluate(el=>el.getBoundingClientRect().top<innerHeight),'profiles deep link');
+      await page.goto(baseUrl + '/');
+      await page.locator('a[href="/planner"]').click();
+      await page.locator('.step').first().waitFor();
+      ok(page.url()===baseUrl+'/planner','planner should open directly');
+      await page.goto(baseUrl + '/lab.html#results/board/rona?metric=time');
+      await waitForResults(page);
+      ok(page.url()===baseUrl+'/planner#results/board/rona?metric=time','lost legacy study share');
       await page.goto(baseUrl + '/#results/board/rona?metric=time');
       await waitForResults(page);
-      ok(page.url()===baseUrl+'/lab.html#results/board/rona?metric=time','lost shared RONA URL');
+      ok(page.url()===baseUrl+'/planner#results/board/rona?metric=time','lost shared RONA URL');
       await page.goto(baseUrl + '/#planner/website');
       await page.locator('.step').first().waitFor();
-      ok(page.url()===baseUrl+'/lab.html#planner/website','lost planner link');
+      ok(page.url()===baseUrl+'/planner#planner/website','lost planner link');
     });
   });
   for (const width of [390,1440]) {
@@ -1025,7 +1032,7 @@ async function runSuite() {
     const title='Source marquee and searchable references @'+width;
     await test(title, async () => {
       await withPage(title,{viewport:{width,height:920},reducedMotion:'no-preference'},async ({page}) => {
-        for(const path of ['index.html','lab.html','leaderboard.html','prompt-studio.html']){
+        for(const path of ['/','/planner#leaderboard','/leaderboard','/prompt-studio']){
           await page.goto(new URL(path,baseUrl).href);
           const strip=page.locator('vea-sources');
           const tracks=strip.locator('.track');
@@ -1089,8 +1096,8 @@ async function runSuite() {
   for (const width of [320, 375, 768, 820, 1024, 1366, 1440]) {
     await test(`legacy planner/skills/setup @${width}`, async () => {
       await withPage(`legacy @${width}`, { viewport: { width, height: 850 }, hasTouch: width < 800 }, async ({ page }) => {
-        await goto(page, '');
-        ok(await page.locator('body').getAttribute('data-view') === 'leaderboard', 'expected default leaderboard');
+        await goto(page, '#leaderboard');
+        ok(await page.locator('body').getAttribute('data-view') === 'leaderboard', 'expected leaderboard view');
         await assertNoOverflow(page, `leaderboard @${width}`);
         await followRailLink(page, '#planner');
         await page.waitForFunction(() => document.querySelectorAll('.step').length === 9, null, { timeout: 6000 });

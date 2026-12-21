@@ -1,6 +1,12 @@
 """Static public pages and sharing metadata. Never infer the origin from a request."""
 from html import escape
 import json
+from pathlib import Path
+from urllib.parse import quote
+
+# Keep the favicon self-contained for the offline pages and data-only CSP.
+MARK = Path(__file__).with_name('vea.svg').read_text(encoding='utf8').strip()
+ICON = '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,' + quote(MARK) + '">'
 
 BASE = 'https://vea.manef.dev/'
 AUTHOR = 'Rahman Fakhru'
@@ -12,16 +18,16 @@ IMAGE = BASE + 'vea-lab.png'
 PAGES = {
     '': ('en', 'VEA Lab – AI skill benchmarks, prompts and workflow planner',
          'Compare AI model results with and without guides. Explore 30 bilingual prompts and 48 skills for video production, data analysis, writing, design and code.'),
-    'guide.html': ('en', 'How to plan an AI agent workflow with VEA | VEA Lab',
+    'guide': ('en', 'How to plan an AI agent workflow with VEA | VEA Lab',
                    'Use VEA to plan a workshop registration page. Follow the CLI example, inspect the skill order and test the finished form. A guide by Rahman Fakhru.'),
-    'panduan.html': ('id', 'Cara menyusun alur kerja agen AI dengan VEA | VEA Lab',
+    'panduan': ('id', 'Cara menyusun alur kerja agen AI dengan VEA | VEA Lab',
                      'Pelajari cara memakai VEA untuk membuat halaman pendaftaran lokakarya, dari memilih skill hingga menguji formulir. Panduan oleh Rahman Fakhru.'),
-    'benchmarks.html': ('en', 'VEA benchmarks – AI agent skills and workflow tests', 'Compare AI agent results with and without VEA guides. Review file quality, booking page timings, planner consistency and the limits of each test.'),
-    'pilot.html': ('en', 'Sponsor VEA benchmarks | API credits and testing partners', 'Sponsor a 100-request calibration or review one task. VEA Lab seeks API credits and testing partners for a proposed 3,000-run AI skills benchmark.'),
+    'benchmarks': ('en', 'VEA benchmarks – AI agent skills and workflow tests', 'Compare AI agent results with and without VEA guides. Review file quality, booking page timings, planner consistency and the limits of each test.'),
+    'pilot': ('en', 'Sponsor VEA benchmarks | API credits and testing partners', 'Sponsor a 100-request calibration or review one task. VEA Lab seeks API credits and testing partners for a proposed 3,000-run AI skills benchmark.'),
 }
-GUIDES = ('guide.html', 'panduan.html')
+GUIDES = ('guide', 'panduan')
 BYLINE = f'<a rel="author" href="{PROFILE}">{AUTHOR}</a>'
-LINKS = '<a href="/guide.html" hreflang="en">Quick guide</a> · <a href="/panduan.html" lang="id" hreflang="id">Panduan Indonesia</a>'
+LINKS = '<a href="/guide" hreflang="en">Quick guide</a> · <a href="/panduan" lang="id" hreflang="id">Panduan Indonesia</a>'
 
 
 def support_link(lang='en'):
@@ -49,20 +55,20 @@ def head(path, *, library=False):
         {'@type': 'WebSite', **website, 'name': 'VEA Lab', 'url': BASE, 'creator': author},
         {'@type': 'SoftwareSourceCode', **software, 'name': 'VEA', 'codeRepository': CORE,
          'programmingLanguage': 'Python', 'url': CORE, 'description': 'An open-source planner that selects and orders AI agent skills.'},
-        {'@type': 'TechArticle' if path and path != 'pilot.html' else 'WebPage', '@id': url + '#page',
+        {'@type': 'TechArticle' if path and path != 'pilot' else 'WebPage', '@id': url + '#page',
          'url': url, 'headline': title, 'name': title, 'description': description,
          'inLanguage': lang, 'isPartOf': website, 'author': author, 'about': software, 'image': IMAGE},
     ]
     ld = json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False).replace('<', r'\u003c')
     alt = 'VEA Lab by Rahman Fakhru. Choose a task, see the skills and check each step.'
-    tags = [f'<title>{escape(title)}</title>', f'<link rel="canonical" href="{url}">',
+    tags = [ICON, f'<title>{escape(title)}</title>', f'<link rel="canonical" href="{url}">',
             f'<link rel="author" href="{PROFILE}">']
     if path in GUIDES:
-        for code, target in [('en', 'guide.html'), ('id', 'panduan.html'), ('x-default', 'guide.html')]:
+        for code, target in [('en', 'guide'), ('id', 'panduan'), ('x-default', 'guide')]:
             tags.append(f'<link rel="alternate" hreflang="{code}" href="{BASE}{target}">')
     for key, value in {
         'description': description, 'author': AUTHOR, 'robots': 'index,follow,max-image-preview:large',
-        'og:site_name': 'VEA Lab', 'og:type': 'article' if path and path != 'pilot.html' else 'website',
+        'og:site_name': 'VEA Lab', 'og:type': 'article' if path and path != 'pilot' else 'website',
         'og:locale': 'id_ID' if lang == 'id' else 'en_US',
         'og:title': title, 'og:description': description, 'og:url': url, 'og:image': IMAGE,
         'og:image:type': 'image/png', 'og:image:width': '1200', 'og:image:height': '630',
@@ -77,7 +83,7 @@ def head(path, *, library=False):
 def intro():
     return f"""<div class="intro" id="planner-intro">
 <div><h1>Plan an <i>AI workflow</i></h1>
-<div class="study-links"><a href="/benchmarks.html">See benchmarks</a><a href="/pilot.html">Test VEA with your team →</a></div></div>
+<div class="study-links"><a href="/benchmarks">See benchmarks</a><a href="/pilot">Test VEA with your team →</a></div></div>
 <p>Start with a task. VEA orders the skills your agent needs and shows how to check each step.<br>{LINKS}</p>
 </div>"""
 
@@ -88,13 +94,13 @@ def article(path, version, studies):
     def t(en, idn):
         return idn if ind else en
     if path in GUIDES:
-        nav = f"""<nav><a href="/">VEA Lab</a><a lang="{t('id','en')}" href="/{t('panduan','guide')}.html">{t('Bahasa Indonesia','English')}</a></nav>"""
+        nav = f"""<nav><a href="/">VEA Lab</a><a lang="{t('id','en')}" href="/{t('panduan','guide')}">{t('Bahasa Indonesia','English')}</a></nav>"""
         body = f"""<h1>{t('How to plan an AI agent workflow with VEA','Cara menyusun alur kerja agen AI dengan VEA')}</h1>
 <small>VEA {escape(version)}</small>
 <p>{t('VEA helps you decide which skills an AI agent needs, in what order to use them and how to verify each result. VEA Lab lets you inspect the plan before giving it to your agent.', 'VEA membantu kamu memilih keterampilan yang dibutuhkan agen AI, mengurutkan langkah kerja, dan menentukan cara memeriksa hasilnya. Di VEA Lab, kamu bisa meninjau rencana itu sebelum memberikannya ke agen.')}</p>
 <h2>{t('Can I use VEA without a terminal?', 'Bisakah saya memakai VEA tanpa terminal?')}</h2>
 <p>{t('Open Studio, pick a skill and edit your brief. Copy the prompt into a chat app. The prompt contains the guidance itself. Turn it off to compare the same brief without guidance. Check JSON or SRT structure in your browser.', 'Buka Studio, pilih skill dan tulis tugasmu. Salin prompt beserta isi panduannya ke aplikasi chat. Matikan panduan untuk membandingkan jawaban dari brief yang sama. Struktur JSON dan SRT bisa dicek di browser.')}</p>
-<p><a href="/#studio/captions/{t('en','idn')}">{t('Try a subtitle brief in Studio','Coba tugas takarir di Studio')}</a></p>
+<p><a href="/planner#studio/captions/{t('en','idn')}">{t('Try a subtitle brief in Studio','Coba tugas takarir di Studio')}</a></p>
 <h2>{t('What does a plan look like?', 'Seperti apa contoh rencananya?')}</h2>
 <p>{t('Say you need a registration page for a free 45-minute workshop. What happens if someone submits the same email twice?', 'Misalnya, kamu ingin membuat halaman pendaftaran lokakarya gratis berdurasi 45 menit. Apa yang terjadi kalau peserta mendaftar dua kali dengan alamat email yang sama?')}</p>
 <ol>
@@ -102,7 +108,7 @@ def article(path, version, studies):
 <li>{t('Write the button and error messages. Design the mobile form and choose a descriptive page title.', 'Tulis teks tombol dan pesan kesalahan. Rancang formulir untuk ponsel dan pilih judul yang menjelaskan isi halaman.')}</li>
 <li>{t('Build the form, then try it with a keyboard. Submit twice and check that returning participants can request another link without a duplicate registration.', 'Buat formulir, lalu uji dengan keyboard. Daftar dua kali dan pastikan peserta bisa meminta tautan baru tanpa membuat pendaftaran ganda.')}</li>
 </ol>
-<p><a href="/#planner/website">{t('Open the website example in VEA Lab','Buka contoh website di VEA Lab')} →</a></p>
+<p><a href="/planner#planner/website">{t('Open the website example in VEA Lab','Buka contoh website di VEA Lab')} →</a></p>
 <h2>{t('How do I try VEA locally?', 'Bagaimana cara mencoba VEA di komputer?')}</h2>
 <p>{t('With Git and Python 3.10 or newer, run these commands in a terminal. The last command includes the SEO skill.', 'Siapkan Git dan Python 3.10 atau versi lebih baru. Jalankan perintah berikut di terminal. Perintah terakhir menyertakan keterampilan SEO.')}</p>
 <pre><code>git clone --depth 1 https://github.com/rahmanef63/vea.git
@@ -111,11 +117,11 @@ python3 vea.py start website --profile core --skill growth-seo</code></pre>
 <p>{t('The first output is a brief. Review it before moving on to copy, design and implementation.', 'Hasil pertama yang perlu disiapkan adalah ringkasan kebutuhan. Periksa isinya sebelum menulis teks, mendesain, dan membuat halaman.')}</p>
 <h2>{t('Does VEA run the work?', 'Apakah VEA menjalankan tugasnya?')}</h2>
 <p>{t('VEA supplies a plan and guides. You or your agent carry out the steps. Replaying a plan checks routing consistency. It cannot establish how well a model will perform on your task.', 'VEA menyediakan rencana dan panduan. Kamu atau agenmu yang menjalankan langkahnya. Pengujian ulang rencana memeriksa konsistensi pemilihan keterampilan. Kualitas hasil model perlu diuji pada tugasmu sendiri.')}</p>
-<p><a href="/#results">{t('See results and limitations','Lihat hasil dan batas pengujian')}</a> · <a href="{CORE}">{t('VEA source','Kode sumber VEA')}</a> · <a href="{CORE}/blob/main/docs/examples.md">{t('More examples','Contoh lain')}</a></p>
-<p><a href="/benchmarks.html">{t('Read the benchmarks','Baca hasil pengujian')}</a> · <a href="/pilot.html">{t('Join a pilot','Ajukan uji coba')}</a></p>"""
+<p><a href="/planner#results">{t('See results and limitations','Lihat hasil dan batas pengujian')}</a> · <a href="{CORE}">{t('VEA source','Kode sumber VEA')}</a> · <a href="{CORE}/blob/main/docs/examples.md">{t('More examples','Contoh lain')}</a></p>
+<p><a href="/benchmarks">{t('Read the benchmarks','Baca hasil pengujian')}</a> · <a href="/pilot">{t('Join a pilot','Ajukan uji coba')}</a></p>"""
     else:
-        nav = '<nav><a href="/">VEA Lab</a><a href="/guide.html">Quick guide</a></nav>'
-        body = pilot_body() if path == 'pilot.html' else benchmark_body(studies)
+        nav = '<nav><a href="/">VEA Lab</a><a href="/guide">Quick guide</a></nav>'
+        body = pilot_body() if path == 'pilot' else benchmark_body(studies)
     return f"""<!doctype html>
 <html lang="{lang}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -151,7 +157,7 @@ th:first-child{{text-align:left;width:45%}}
 def write_public(out, version, studies):
     for path in PAGES:
         if path:
-            (out / path).write_text(article(path, version, studies), encoding='utf8')
+            (out / (path + '.html')).write_text(article(path, version, studies), encoding='utf8')
     urls = ''.join(f'<url><loc>{BASE}{path}</loc></url>\n' for path in PAGES)
     (out / 'sitemap.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -160,9 +166,9 @@ def write_public(out, version, studies):
     (out / 'llms.txt').write_text(
         f'# VEA Lab\n\n> Open skill library and workflow planning by {AUTHOR}. VEA selects and orders skills. Compare measured pilots separately from the proposed Field 1 study. The user or agent performs the work.\n\n'
         f'## Apply VEA\n\n- [Skill library]({BASE})\n- [Choose and follow a skill]({BASE}agent.md)\n- [Audit security or audit keamanan]({BASE}skills/code-review.md) for authorized read-only code review.\n\n'
-        f'## Explore\n\n- [Task leaderboards]({BASE}#leaderboard)\n- [Studio for chat prompts and local JSON or SRT checks]({BASE}#studio)\n- [Workflow optimizer]({BASE}#optimize)\n- [30 bilingual prompts]({BASE}#prompts)\n- [Field 1 protocol and rubrics](https://github.com/official-manef/vea-lab/tree/main/evals/field_v1)\n\n'
-        f'## Guides\n\n- [Getting started]({BASE}guide.html)\n- [Panduan Indonesia]({BASE}panduan.html)\n'
-        f'- [Benchmarks and limitations]({BASE}benchmarks.html)\n- [Independent pilot proposal]({BASE}pilot.html)\n'
+        f'## Explore\n\n- [Task leaderboards]({BASE}planner#leaderboard)\n- [Studio for chat prompts and local JSON or SRT checks]({BASE}planner#studio)\n- [Workflow optimizer]({BASE}planner#optimize)\n- [30 bilingual prompts]({BASE}planner#prompts)\n- [Field 1 protocol and rubrics](https://github.com/official-manef/vea-lab/tree/main/evals/field_v1)\n\n'
+        f'## Guides\n\n- [Getting started]({BASE}guide)\n- [Panduan Indonesia]({BASE}panduan)\n'
+        f'- [Benchmarks and limitations]({BASE}benchmarks)\n- [Independent pilot proposal]({BASE}pilot)\n'
         f'- [VEA source and CLI]({CORE})\n- [Worked examples]({CORE}/blob/main/docs/examples.md)\n'
         f'- [Evaluation methodology and data](https://github.com/official-manef/vea-lab/tree/main/evals)\n',
         encoding='utf8')
@@ -217,17 +223,17 @@ For work you need to publish without edits, look at complete files first.</p>
 <table><caption>Elapsed time for one completed run per condition</caption><thead><tr><th scope="col">Model</th><th scope="col">No guide</th><th scope="col">With VEA</th></tr></thead>
 <tbody>{rows('rona','time')}</tbody></table>
 <p>All four pages passed four functional checks. All exceeded the 14,000-character limit. Timing includes network latency, excludes guide preparation and omits failed attempts. Token use fell for DeepSeek and rose for Gemini when cache reads were counted. Raw RONA logs are restricted.</p>
-<p><a href="/#results/board/rona">Review the RONA summary</a></p>
+<p><a href="/planner#results/board/rona">Review the RONA summary</a></p>
 <h2>What stayed consistent?</h2>
 <p>Across {planner['examples']} examples, ten replays each produced matching plan IDs, stage order and dependencies. This checks the planner. It cannot tell you whether the final work satisfied a customer.</p>
-<p><a href="{EVAL}/blob/main/evals/v3_3/results.json">Read the planner results</a> · <a href="/#results">Explore all studies</a></p>
+<p><a href="{EVAL}/blob/main/evals/v3_3/results.json">Read the planner results</a> · <a href="/planner#results">Explore all studies</a></p>
 <h2>What is still unknown?</h2>
 <p>Does a team finish more real tasks without corrections when VEA chooses and orders the skills? We need independent tests against the same skills selected manually.</p>
 <p>Field 1.1 has no published scores yet. Its design compares four methods on 30 public tasks with preselected routes. The manual method uses one skill chosen in advance. The study cannot isolate the effect of guide order.
 Partner cases stay separate. Inspect the <a href="{EVAL}/tree/main/evals/field_v1">frozen tasks</a>,
 <a href="{EVAL}/blob/main/evals/field_v1/COMPARISONS.md">paired comparison</a> and
 <a href="{EVAL}/blob/main/evals/field_v1/review_failures.py">failure report code</a>.</p>
-<p><a class="cta" href="/pilot.html">Propose an independent test →</a></p>"""
+<p><a class="cta" href="/pilot">Propose an independent test →</a></p>"""
 
 
 def pilot_body():
@@ -250,6 +256,6 @@ and time the corrections. Keep original files private. Sharing a summary require
 <p>Read the <a href="{EVAL}/blob/main/evals/partner/SESSION.md">session plan</a> and
 <a href="{EVAL}/blob/main/evals/partner/CONSENT.md">consent options</a>. Partner cases stay separate from the public study.</p>
 <h2>How will we decide?</h2>
-<p>Count a first-pass success only when all three checks pass. Keep failures in the denominator. Partner teams time their corrections. Field 1.1 tracks elapsed time and cost per accepted output. Confirm promising choices on new tasks. <a href="/benchmarks.html">Earlier pilot results</a> do not establish savings for a team.</p>
+<p>Count a first-pass success only when all three checks pass. Keep failures in the denominator. Partner teams time their corrections. Field 1.1 tracks elapsed time and cost per accepted output. Confirm promising choices on new tasks. <a href="/benchmarks">Earlier pilot results</a> do not establish savings for a team.</p>
 <p>Use <strong>VEA pilot</strong> in your message and mention the model or task you can help test. Please leave out API keys, customer data and private files. We will agree on permissions before any test.</p>
 <p><a class="cta" href="{CONTACT}">Contact the project →</a></p>"""

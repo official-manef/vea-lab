@@ -10,7 +10,7 @@ const date=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short'
 const action=(cmd,content,cls='',title='',extra='')=>`<button type="button" class="${cls}" data-do="${esc(cmd)}" ${title?'aria-label="'+esc(title)+'"':''} ${extra}>${content}</button>`
 const icon=(i,n=16,cls='')=>`<svg width="${n}" height="${n}" class="${cls}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="${['google','deepseek'].includes(i)?'none':'currentColor'}" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">${ICONS[i]||ICONS.overall}</svg>`
 const outside=(url,name,cls='')=>`<a href="${esc(url)}" class="${cls}" target="_blank" rel="noopener noreferrer">${esc(name)} ${icon('arrow-up-right',13)}</a>`
-const mark=`<a class="logo" href="#overview" aria-label="VEA Lab overview"><svg width="28" height="23" viewBox="0 0 44 34" fill="currentColor" aria-hidden="true"><path d="M0 2h10l12 23L33 2h10L27 33H17zm14 0h15l-7 15z"/></svg>VEA Lab</a>`
+const mark=`<a class="logo" href="#overview" aria-label="VEA Lab overview"><svg width="24" height="24" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M1 16h7l4 7 8-14 7-1.8L14 30H9zM21 7l3-5 7-1-2.5 4.3z"/></svg>VEA Lab</a>`
 const segment=(cmd,opts,sel,label)=>`<div class="seg" role="group" aria-label="${esc(label)}">${opts.map(([k,v])=>action(cmd+':'+k,v,'','','aria-pressed="'+(sel===k)+'"')).join('')}</div>`
 const main=$('#content'), modal=$('#modal'), tip=$('#tip')
 const S=RAW.study, files=S['three-files'], runs=files.obs
@@ -62,7 +62,7 @@ function header(){
 function footer(){
  const col=(label,links)=>`<div><div class="label">${label}</div>${links.join('')}</div>`
  const link=(name,to)=>`<a href="#${to}">${name}</a>`
- $('#footer').innerHTML=`<div class="wrap"><div class="feet">${col('Explore',[link('Overview','overview'),link('All Leaderboards','all'),link('Methodology','methodology'),action('compare','Compare outputs'),action('search','Search models')])}${col('Leaderboards',arr.slice(0,4).map(b=>link(b.title,'board/'+b.id)))}${col('File checks',Object.keys(tasks).map(id=>link(tasks[id],'board/'+id)))}${col('Systems',arr.slice(7).map(b=>link(b.title,'board/'+b.id)))}${col('Resources',['<a href="./index.html#leaderboard">VEA Lab</a>','<a href="./prompt-studio.html">Prompt Studio</a>',outside('https://github.com/official-manef/vea-lab','Lab on GitHub'),outside('https://github.com/rahmanef63/vea','VEA core'),action('credits','Credits & data')])}</div><div class="between end">${mark}<small>© 2026 VEA Lab · By <a rel="author" href="https://github.com/rahmanef63">Rahman Fakhru</a></small></div></div>`
+ $('#footer').innerHTML=`<div class="wrap"><div class="feet">${col('Explore',[link('Overview','overview'),link('All Leaderboards','all'),link('Methodology','methodology'),action('compare','Compare outputs'),action('search','Search models')])}${col('Leaderboards',arr.slice(0,4).map(b=>link(b.title,'board/'+b.id)))}${col('File checks',Object.keys(tasks).map(id=>link(tasks[id],'board/'+id)))}${col('Systems',arr.slice(7).map(b=>link(b.title,'board/'+b.id)))}${col('Resources',['<a href="/">VEA Lab</a>','<a href="/prompt-studio">Prompt Studio</a>',outside('https://github.com/rahmanef63/vea','VEA on GitHub'),action('credits','Credits & data')])}</div><div class="between end">${mark}<small>© 2026 VEA Lab · By <a rel="author" href="https://github.com/rahmanef63">Rahman Fakhru</a></small></div></div>`
 }
 const searchRow=(id,model,arm='VEA 3.3')=>dict[id].rows.find(r=>r.model===model&&r.arm===arm)
 const latest=[['overall','deepseek-1017','VEA 3.3','Three files'],['time','deepseek-1214','VEA 3.3','RONA'],['guides','gemini-4-neon-high','VEA 3.2','Guides'],['tokens','gemini-4-neon-high','VEA 3.3','RONA'],['funnel','deepseek-1017','VEA 3.3','JSON funnel'],['form','deepseek-1214','VEA 3.3','HTML form'],['guides','deepseek-1214','VEA 3.1','Guides'],['time','gemini-4-neon-high','VEA 3.3','RONA'],['captions','deepseek-1017','VEA 3.3','SRT captions']]
@@ -364,7 +364,7 @@ function runCommand(cmd,el){
  case'menu':{
    let active=el.getAttribute('aria-expanded')==='true';closeDrop()
    if(!active){let menu=$('#drop')
-   menu.innerHTML=key==='nav'?menuLinks():`<a href="#overview">${icon('overall')} Leaderboard</a>${action('compare',icon('columns-2')+' Compare outputs')}${action('allruns',icon('files')+' Pilot sessions')}<a href="./index.html#planner">Workflow planner</a><a href="./prompt-studio.html">Prompt Studio</a><a href="#sources">Sources &amp; profiles</a>${outside('https://github.com/official-manef/vea-lab','GitHub repository')}`
+   menu.innerHTML=key==='nav'?menuLinks():`<a href="#overview">${icon('overall')} Leaderboard</a>${action('compare',icon('columns-2')+' Compare outputs')}${action('allruns',icon('files')+' Pilot sessions')}<a href="/planner">Workflow planner</a><a href="/prompt-studio">Prompt Studio</a><a href="#sources">Sources &amp; profiles</a>${outside('https://github.com/rahmanef63/vea','GitHub repository')}`
    menu.hidden=false;el.setAttribute('aria-expanded','true');$('a',menu).focus({preventScroll:true})}
    break
  }
@@ -407,7 +407,7 @@ function route(){
  let [name,id]=location.hash.slice(1).split('/')
  // Hashes from links shared before Overview became the public home.
  if(['studio','leaderboard','prompts','optimize','skills','setup','planner','results'].includes(name)){
-   location.replace('./lab.html'+location.search+location.hash)
+   location.replace('/planner'+location.search+location.hash)
    return
  }
  if(name==='content'&&main.querySelector('h1')&&!main.querySelector('#planner-help')){main.focus();return}

@@ -2,6 +2,7 @@
 import ast
 import csv
 import json
+import identity
 import re
 import sys
 from pathlib import Path
@@ -14,6 +15,9 @@ required = {
     '_vea/__init__.py', '_vea/data.py', '_vea/vea_rank.py', '_vea/vea_engine.py',
     '_vea/vea_mcp.py', '_vea/vea_cases.py',
 }
+required |= {'favicon.ico', 'favicon.svg', 'vea.svg', 'apple-touch-icon.png',
+             'site.webmanifest', 'icon-192.png', 'icon-512.png'}
+required |= {card[0] for card in identity.CARDS.values()}
 texts = ast.literal_eval((out / '_vea/data.py').read_text().split('\nTEXTS = ', 1)[1])
 required |= {'agent.md', 'sources.csv'} | {'skills/' + k + '.md' for k in texts}
 actual = {p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file()}
@@ -97,8 +101,6 @@ for key,body in texts.items():
 motion = directory['skills']['vea-video-motion']
 assert len(motion['repos']) == 2 and all(d[0] == '2026-12-21' for d in motion['dates'].values())
 assert motion['repos'][0][2] != directory['skills']['vea-code-animation']['repos'][0][2]
-for filename in out.glob('*.html'):
-    assert filename.read_text(encoding='utf8').count('rel="icon"') == 1, filename
 assert 'Defensive security review' in (out/'skills/code-review.md').read_text()
 assert embedded(home, '(() => {\n  const sources = ') == refs
 assert home.split('<style>',1)[1].splitlines()[:7] == page('leaderboard.html').split('<style>',1)[1].splitlines()[:7]

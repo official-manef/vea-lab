@@ -2675,7 +2675,14 @@ class RightsSecretsOpsHygieneTests(unittest.TestCase):
                             )
                 continue
             data = path.read_bytes()
-            if rel == "site/vea-lab.png" or re.fullmatch(
+            if re.fullmatch(r"site/overview/(dm-sans|newsreader|newsreader-italic)\.woff2", rel):
+                self.assertTrue(data.startswith(b"wOF2"), rel)
+                self.assertEqual(int.from_bytes(data[8:12], "big"), len(data), rel)
+                text = data.decode("latin-1")
+            elif rel == "site/vea-lab.png" or re.fullmatch(
+                r"site/brand/(icon-(16|32|48|180|192|512)|share-(benchmarks|guide|leaderboard|panduan|pilot|planner|prompt-studio))\.png",
+                rel,
+            ) or re.fullmatch(
                 r"qa/evidence/(desktop-1440|mobile-390)-(light|dark)-(overview|compare|methodology)\.png",
                 rel,
             ):

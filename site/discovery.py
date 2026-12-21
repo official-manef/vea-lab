@@ -1,12 +1,7 @@
 """Static public pages and sharing metadata. Never infer the origin from a request."""
 from html import escape
 import json
-from pathlib import Path
-from urllib.parse import quote
-
-# Keep the favicon self-contained for the offline pages and data-only CSP.
-MARK = Path(__file__).with_name('vea.svg').read_text(encoding='utf8').strip()
-ICON = '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,' + quote(MARK) + '">'
+import identity
 
 BASE = 'https://vea.manef.dev/'
 AUTHOR = 'Rahman Fakhru'
@@ -14,7 +9,14 @@ PROFILE = 'https://github.com/rahmanef63'
 # Set the verified creator handle here to show the link on all pages.
 COFFEE_HANDLE = ''
 CORE = PROFILE + '/vea'
-IMAGE = BASE + 'vea-lab.png'
+TOOLS = {
+    'planner': ('en', 'Workflow planner | VEA Lab',
+                'Choose a task, order the skills your AI agent needs and review what to check at each step.'),
+    'leaderboard': ('en', 'Model and guide results | VEA Lab',
+                    'Compare VEA pilot results, inspect paired outputs and explore the published guide, routing and transport tests.'),
+    'prompt-studio': ('id', 'Studio Prompt | VEA Lab',
+                      'Pilih skill dan profil agen, tulis tugas, lalu salin prompt untuk dipakai di aplikasi AI kamu.'),
+}
 PAGES = {
     '': ('en', 'VEA Lab – AI skill benchmarks, prompts and workflow planner',
          'Compare AI model results with and without guides. Explore 30 bilingual prompts and 48 skills for video production, data analysis, writing, design and code.'),
@@ -26,6 +28,8 @@ PAGES = {
     'pilot': ('en', 'Sponsor VEA benchmarks | API credits and testing partners', 'Sponsor a 100-request calibration or review one task. VEA Lab seeks API credits and testing partners for a proposed 3,000-run AI skills benchmark.'),
 }
 GUIDES = ('guide', 'panduan')
+# Editorial revision of the page templates, not a build or upstream review timestamp.
+MODIFIED = '2026-12-21'
 BYLINE = f'<a rel="author" href="{PROFILE}">{AUTHOR}</a>'
 LINKS = '<a href="/guide" hreflang="en">Quick guide</a> · <a href="/panduan" lang="id" hreflang="id">Panduan Indonesia</a>'
 
@@ -41,7 +45,10 @@ def support_link(lang='en'):
 
 
 def head(path, *, library=False):
-    lang, title, description = PAGES[path]
+    lang, title, description = (TOOLS if path in TOOLS else PAGES)[path]
+    article_page = path in (*GUIDES, 'benchmarks')
+    card, alt, _ = identity.CARDS[path or 'index']
+    image = BASE + card
     if library:
         title = 'VEA Lab – Open skill library for AI agents'
         description = ('Find a reusable AI skill for a task or combine several into a workflow. '
@@ -53,27 +60,31 @@ def head(path, *, library=False):
     graph = [
         {'@type': 'Person', **author, 'name': AUTHOR, 'url': PROFILE},
         {'@type': 'WebSite', **website, 'name': 'VEA Lab', 'url': BASE, 'creator': author},
-        {'@type': 'SoftwareSourceCode', **software, 'name': 'VEA', 'codeRepository': CORE,
+        {'@type': 'SoftwareSourceCode', **software, 'name': 'VEA', 'codeRepository': CORE, 'logo': BASE + 'icon-512.png',
          'programmingLanguage': 'Python', 'url': CORE, 'description': 'An open-source planner that selects and orders AI agent skills.'},
-        {'@type': 'TechArticle' if path and path != 'pilot' else 'WebPage', '@id': url + '#page',
+        {'@type': 'TechArticle' if article_page else 'WebPage', '@id': url + '#page',
          'url': url, 'headline': title, 'name': title, 'description': description,
-         'inLanguage': lang, 'isPartOf': website, 'author': author, 'about': software, 'image': IMAGE},
+         'inLanguage': lang, 'isPartOf': website, 'author': author, 'about': software, 'image': image,
+         'dateModified': MODIFIED, 'primaryImageOfPage': {'@type': 'ImageObject',
+          'url': image, 'width': 1200, 'height': 630, 'caption': alt}},
     ]
     ld = json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False).replace('<', r'\u003c')
-    alt = 'VEA Lab by Rahman Fakhru. Choose a task, see the skills and check each step.'
-    tags = [ICON, f'<title>{escape(title)}</title>', f'<link rel="canonical" href="{url}">',
+    tags = [identity.ICONS, f'<title>{escape(title)}</title>', f'<link rel="canonical" href="{url}">',
             f'<link rel="author" href="{PROFILE}">']
+    if article_page:
+        tags.append(f'<meta property="article:modified_time" content="{MODIFIED}">')
     if path in GUIDES:
         for code, target in [('en', 'guide'), ('id', 'panduan'), ('x-default', 'guide')]:
             tags.append(f'<link rel="alternate" hreflang="{code}" href="{BASE}{target}">')
     for key, value in {
-        'description': description, 'author': AUTHOR, 'robots': 'index,follow,max-image-preview:large',
-        'og:site_name': 'VEA Lab', 'og:type': 'article' if path and path != 'pilot' else 'website',
+        'description': description, 'author': AUTHOR, 'robots': 'noindex,follow' if path in TOOLS else 'index,follow,max-image-preview:large',
+        'og:site_name': 'VEA Lab', 'og:type': 'article' if article_page else 'website',
         'og:locale': 'id_ID' if lang == 'id' else 'en_US',
-        'og:title': title, 'og:description': description, 'og:url': url, 'og:image': IMAGE,
+        'og:title': title, 'og:description': description, 'og:url': url, 'og:image': image,
+        'og:image:secure_url': image,
         'og:image:type': 'image/png', 'og:image:width': '1200', 'og:image:height': '630',
         'og:image:alt': alt, 'twitter:card': 'summary_large_image', 'twitter:title': title,
-        'twitter:description': description, 'twitter:image': IMAGE, 'twitter:image:alt': alt,
+        'twitter:description': description, 'twitter:image': image, 'twitter:image:alt': alt,
     }.items():
         attr = 'property' if key.startswith('og:') else 'name'
         tags.append(f'<meta {attr}="{key}" content="{escape(value)}">')
@@ -94,7 +105,7 @@ def article(path, version, studies):
     def t(en, idn):
         return idn if ind else en
     if path in GUIDES:
-        nav = f"""<nav><a href="/">VEA Lab</a><a lang="{t('id','en')}" href="/{t('panduan','guide')}">{t('Bahasa Indonesia','English')}</a></nav>"""
+        nav = f"""<nav><a href="/">{identity.SYMBOL}VEA Lab</a><a lang="{t('id','en')}" href="/{t('panduan','guide')}">{t('Bahasa Indonesia','English')}</a></nav>"""
         body = f"""<h1>{t('How to plan an AI agent workflow with VEA','Cara menyusun alur kerja agen AI dengan VEA')}</h1>
 <small>VEA {escape(version)}</small>
 <p>{t('VEA helps you decide which skills an AI agent needs, in what order to use them and how to verify each result. VEA Lab lets you inspect the plan before giving it to your agent.', 'VEA membantu kamu memilih keterampilan yang dibutuhkan agen AI, mengurutkan langkah kerja, dan menentukan cara memeriksa hasilnya. Di VEA Lab, kamu bisa meninjau rencana itu sebelum memberikannya ke agen.')}</p>
@@ -120,7 +131,7 @@ python3 vea.py start website --profile core --skill growth-seo</code></pre>
 <p><a href="/planner#results">{t('See results and limitations','Lihat hasil dan batas pengujian')}</a> · <a href="{CORE}">{t('VEA source','Kode sumber VEA')}</a> · <a href="{CORE}/blob/main/docs/examples.md">{t('More examples','Contoh lain')}</a></p>
 <p><a href="/benchmarks">{t('Read the benchmarks','Baca hasil pengujian')}</a> · <a href="/pilot">{t('Join a pilot','Ajukan uji coba')}</a></p>"""
     else:
-        nav = '<nav><a href="/">VEA Lab</a><a href="/guide">Quick guide</a></nav>'
+        nav = f'<nav><a href="/">{identity.SYMBOL}VEA Lab</a><a href="/guide">Quick guide</a></nav>'
         body = pilot_body() if path == 'pilot' else benchmark_body(studies)
     return f"""<!doctype html>
 <html lang="{lang}"><head>
@@ -130,7 +141,7 @@ python3 vea.py start website --profile core --skill growth-seo</code></pre>
 html{{scroll-padding-block:8px}}
 body{{margin:auto;max-width:44rem;padding:0 6vw 4rem;font:17px/1.65 system-ui,sans-serif;color:#17181b;background:white}}
 nav{{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d9dad6;padding:22px 0}}
-nav a:first-child{{font:bold 24px Arial;color:inherit;text-decoration:none}}
+nav a:first-child{{display:inline-flex;align-items:center;gap:6px;font:bold 22px Arial;color:inherit;text-decoration:none}}
 h1,h2{{font:700 clamp(32px,4vw,48px)/1.15 system-ui,sans-serif;letter-spacing:-.04em;margin:1em 0 .4em}}
 h2{{font-size:clamp(22px,3vw,28px);margin-top:1.6em}}
 a{{color:#2458c9;text-underline-offset:3px}}small{{color:#595f69}}li{{margin-bottom:10px}}

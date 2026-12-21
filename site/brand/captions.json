@@ -1,0 +1,10 @@
+{
+  "index": ["A skill library", "for AI agents"],
+  "planner": ["Plan your", "AI workflow"],
+  "guide": ["Your first", "VEA workflow"],
+  "panduan": ["Alur kerja", "pertama di VEA"],
+  "leaderboard": ["Compare", "model results"],
+  "prompt-studio": ["Susun prompt", "dengan VEA"],
+  "benchmarks": ["How we test", "agent skills"],
+  "pilot": ["Test VEA", "with your team"]
+}

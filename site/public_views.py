@@ -182,7 +182,7 @@ def prompt_studio(core, vea, strip):
         db[key] = dict(label, refs=reg['skills'][key], templates=templates)
     data = dict(db=db, names=HOSTS, sources=reg['sources'], refs=reg['profiles'],
                 common=reg['common'], strings=list(strings), legal=legal)
-    return (read(folder / 'template.html').replace('%%ICON%%', discovery.ICON).replace('/*__DATA__*/', inline(data))
+    return (read(folder / 'template.html').replace('%%META%%', discovery.head('prompt-studio')).replace('/*__DATA__*/', inline(data))
             .replace('%%STRIP%%', strip))
 
 
@@ -218,11 +218,7 @@ def public_results(evidence):
 
 
 def overview(evidence, strip, *, home=False):
-    # Keep the standalone preview unindexed. The public root owns the social
-    # metadata, canonical URL, author and links accessible without JavaScript.
-    meta = discovery.head('') if home else discovery.ICON + """<title>VEA Lab Leaderboard — Model and guide results</title>
-<link rel="canonical" href="https://vea.manef.dev/leaderboard"><meta name="robots" content="noindex,follow">
-<meta name="description" content="Compare VEA pilot results, inspect paired outputs and explore the published guide, routing and transport tests.">"""
+    meta = discovery.head('' if home else 'leaderboard')
     summary = f"""<section class="wrap" id="planner-help">
 <h1>Measuring AI with <em>agent skills</em></h1>
 <p>Compare AI models with and without VEA skill guides in our pilot studies.</p>

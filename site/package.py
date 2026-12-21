@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 import shutil
 import discovery
+import identity
 import library_build
 import build_evidence
 import public_views
@@ -32,11 +33,11 @@ for name in ['vea_rank.py','vea_engine.py','vea_mcp.py','vea_cases.py']:
     shutil.copyfile(root/name,lib/name)
 shutil.copyfile(site/'api/mcp.py',out/'api/mcp.py')
 # The standalone planner remains the source for historical links and exports.
-planner_head = discovery.ICON + f'<link rel="canonical" href="{discovery.BASE}planner">\n<title>VEA Lab – Workflow planner</title>\n<meta name="robots" content="noindex,follow">'
+planner_head = discovery.head('planner')
 assert discovery.head('') in index
 (out/'planner.html').write_text(index.replace(discovery.head(''), planner_head), encoding='utf8')
 library_files = library_build.write(out, root, graph, vea_engine, texts, vea.VERSION)
-shutil.copyfile(site/'vea-lab.png',out/'vea-lab.png')
+brand_files = identity.write(out)
 discovery.write_public(out,vea.VERSION,evidence['studies'])
 for name,html in public_views.compile_views(root,vea,evidence).items():
     assert (site/name).read_text(encoding='utf8')==html, 'Run site/render.py before packaging'
@@ -46,8 +47,8 @@ for name in ('LICENSE','NOTICE','LICENSE-APACHE-2.0'):
 transport=(site/'api/mcp.py').read_text()
 assert transport.count('compact=False')==1
 (out/'api/compact.py').write_text(transport.replace('compact=False','compact=True'))
-expected=library_files | {
-    'planner.html', 'leaderboard.html', 'prompt-studio.html', 'benchmarks.html', 'pilot.html', 'guide.html', 'panduan.html', 'sitemap.xml', 'robots.txt', 'llms.txt', 'vea-lab.png',
+expected=library_files | brand_files | {
+    'planner.html', 'leaderboard.html', 'prompt-studio.html', 'benchmarks.html', 'pilot.html', 'guide.html', 'panduan.html', 'sitemap.xml', 'robots.txt', 'llms.txt',
     'index.html','LICENSE.txt','NOTICE.txt','LICENSE-APACHE-2.0.txt',
     'api/mcp.py','api/compact.py',
     '_vea/__init__.py','_vea/data.py','_vea/vea_rank.py','_vea/vea_engine.py',

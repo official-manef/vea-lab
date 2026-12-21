@@ -55,6 +55,12 @@ published number in markup.
   Three files guide effects, guide multiple-choice checks, planner determinism, MCP transport bytes and
   the older five-approach routing study stay separate and are never combined into a composite score.
 
+### Icons and link previews
+
+All eight HTML pages expose Open Graph, X/Twitter and JSON-LD metadata in the initial response. The planner, leaderboard and prompt studio remain unindexed. Only the URL path selects a card. Fragment navigation shares the parent page preview.
+
+Edit the mark in `site/vea.svg` or the bilingual card titles in `site/brand/captions.json`. To refresh artwork, run `node site/brand/render.cjs` with local Playwright, Chromium and ImageMagick available. Then regenerate the HTML with `site/render.py`. The normal build uses the committed PNGs and standard-library packaging. It derives card URLs from their content and keeps `/vea-lab.png` for earlier readers. Update the editorial modification date in `site/discovery.py` when revising the shared templates.
+
 Build and test evidence/Results offline (Python 3.10+ standard library; Node 18+ only for the JS unit
 checks and the optional browser QA):
 

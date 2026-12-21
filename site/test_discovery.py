@@ -1,6 +1,7 @@
 """Validate HTML before JavaScript, discovery files and the public archive contract."""
 import ast
 import json
+from hashlib import sha256
 import struct
 import sys
 import xml.etree.ElementTree as ET
@@ -59,28 +60,65 @@ for bot in ('Googlebot', 'Bingbot', 'OAI-SearchBot', 'Twitterbot'):
         assert robots.can_fetch(bot, origin + path)
     assert not robots.can_fetch(bot, origin + 'api/mcp')
 titles, descriptions = set(), set()
-for path, lang in paths.items():
+tools = {'planner': 'en', 'leaderboard': 'en', 'prompt-studio': 'id'}
+cards = set()
+
+
+def dimensions(data):
+    assert data.startswith(b'\x89PNG\r\n\x1a\n')
+    return struct.unpack('>II', data[16:24])
+
+
+for path, lang in (paths | tools).items():
     src = read((path or 'index') + '.html')
     page = Page(src)
     assert page.one('html')['lang'] == lang
-    page.one('h1')
+    if path in paths:
+        page.one('h1')
     page.one('title')
     assert len(page.ld) == 1
     assert page.one('link', rel='canonical')['href'] == origin + path
     assert page.one('meta', property='og:url')['content'] == origin + path
     assert page.one('meta', name='author')['content'] == author
     assert page.one('meta', name='twitter:card')['content'] == 'summary_large_image'
-    assert 'noindex' not in page.one('meta', name='robots')['content']
+    assert ('noindex' in page.one('meta', name='robots')['content']) == (path in tools)
+    page.one('link', rel='icon', href='/favicon.svg')
+    page.one('link', rel='apple-touch-icon', href='/apple-touch-icon.png', sizes='180x180')
+    page.one('link', rel='manifest', href='/site.webmanifest')
+    assert page.one('meta', name='theme-color')['content'] == '#fcfaf8'
+    assert page.one('meta', property='og:locale')['content'] == ('id_ID' if lang == 'id' else 'en_US')
     image = page.one('meta', property='og:image')['content']
-    assert image == page.one('meta', name='twitter:image')['content'] == origin + 'vea-lab.png'
+    assert image == page.one('meta', name='twitter:image')['content'] == page.one('meta', property='og:image:secure_url')['content']
+    alt = page.one('meta', property='og:image:alt')['content']
+    assert alt and alt == page.one('meta', name='twitter:image:alt')['content']
+    assert image.startswith(origin + 'vea-' + (path or 'index') + '-')
+    assert robots.can_fetch('Twitterbot', image)
+    data = (out / image.removeprefix(origin)).read_bytes()
+    assert image.endswith('-' + sha256(data).hexdigest()[:12] + '.png')
+    assert dimensions(data) == (1200, 630)
+    assert page.one('meta', property='og:image:type')['content'] == 'image/png'
+    assert tuple(int(page.one('meta', property='og:image:'+k)['content']) for k in ('width','height')) == (1200,630)
+    cards.add(sha256(data).digest())
+    if not path:
+        assert (out / 'vea-lab.png').read_bytes() == data
     graph = {node['@type']: node for node in page.ld[0]['@graph']}
     person = graph['Person']
-    doc = graph['TechArticle' if path and path != 'pilot' else 'WebPage']
+    doc = graph['TechArticle' if path in ('guide','panduan','benchmarks') else 'WebPage']
     assert person['name'] == author and doc['author']['@id'] == person['@id']
     assert doc['url'] == origin + path and doc['inLanguage'] == lang
     assert doc['name'] == page.one('meta', property='og:title')['content']
     assert doc['description'] == page.one('meta', name='description')['content']
     assert '<title>' + doc['name'] + '</title>' in src
+    assert doc['image'] == doc['primaryImageOfPage']['url'] == image
+    assert doc['name'] == page.one('meta', name='twitter:title')['content']
+    assert doc['description'] == page.one('meta', name='twitter:description')['content'] == page.one('meta', property='og:description')['content']
+    assert doc['dateModified'] == discovery.MODIFIED
+    if doc['@type'] == 'TechArticle':
+        assert page.one('meta', property='article:modified_time')['content'] == doc['dateModified']
+    titles.add(doc['name'])
+    descriptions.add(doc['description'])
+    if path in tools:
+        continue
     page.one('footer')
     assert author not in src.split('<body>', 1)[1].split('<footer', 1)[0]
     assert author in src.split('<footer', 1)[1].split('</footer>', 1)[0]
@@ -92,8 +130,6 @@ for path, lang in paths.items():
         assert support[0] in footer
     else:
         assert not support
-    titles.add(doc['name'])
-    descriptions.add(doc['description'])
     for link in page.find('a'):
         dest = link.get('href', '').split('#')[0]
         if dest.startswith('/'):
@@ -122,9 +158,21 @@ for path, lang in paths.items():
         page.one('section', id='planner-help')
         for target in ('/guide', '/panduan', '/benchmarks', '/pilot'):
             assert page.find('a', href=target)
-assert len(titles) == len(descriptions) == len(paths)
-png = (out / 'vea-lab.png').read_bytes()
-assert png.startswith(b'\x89PNG\r\n\x1a\n') and struct.unpack('>II', png[16:24]) == (1200, 630)
+assert len(titles) == len(descriptions) == len(cards) == len(paths | tools)
+assert dimensions((out / 'apple-touch-icon.png').read_bytes()) == (180, 180)
+manifest = json.loads(read('site.webmanifest'))
+assert manifest['start_url'] == '/' and manifest['name'] == 'VEA Lab'
+assert {entry['sizes'] for entry in manifest['icons']} == {'192x192', '512x512'}
+for entry in manifest['icons']:
+    assert dimensions((out / entry['src'].lstrip('/')).read_bytes()) == tuple(map(int, entry['sizes'].split('x')))
+ico = (out / 'favicon.ico').read_bytes()
+assert struct.unpack_from('<HHH', ico) == (0, 1, 3)
+for i, size in enumerate((16, 32, 48)):
+    width, height, length, offset = struct.unpack_from('<BB6xII', ico, 6 + i * 16)
+    assert dimensions(ico[offset:offset + length]) == (size, size) == (width, height)
+for name in ('favicon.svg', 'vea.svg'):
+    svg = ET.fromstring(read(name))
+    assert svg.find('{http://www.w3.org/2000/svg}path').attrib['d'] in read('index.html')
 texts = ast.literal_eval(read('_vea/data.py').split('\nTEXTS = ', 1)[1])
 assert texts and 'memory' not in texts
 print('Discovery checks passed for all pages, social image, crawler rules and public guides.')

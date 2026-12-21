@@ -2,12 +2,53 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20128%20128%22%20fill%3D%22%23151515%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20rx%3D%2216%22%20fill%3D%22%23fcfaf8%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23151515%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M67%2028Q71%2018%2082%2012%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M35%2093C55%20110%2080%2079%20101%2085C126%2092%2095%20120%2064%20120C37%20120%2016%20100%2016%2074C16%2048%2038%2028%2061%2028C79%2028%2091%2041%2091%2050C91%2060%2067%2054%2057%2065C48%2078%20114%2074%20112%2058Q111%2047%2091%2045%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M38%2053Q45%2061%2053%2051M65%2047Q70%2052%2076%2045%22%20stroke-width%3D%226.5%22/%3E%0A%20%20%3C/g%3E%0A%20%20%3Ccircle%20cx%3D%2282%22%20cy%3D%2212%22%20r%3D%228%22/%3E%3C/svg%3E">
-<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=a7afb4832e33">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=a7afb4832e33">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20128%20128%22%20fill%3D%22%23151515%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20rx%3D%2216%22%20fill%3D%22%23fcfaf8%22/%3E%3Cg%20class%3D%22pulas-antenna%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M66%2025Q71%2017%2082%2012%22%20fill%3D%22none%22%20stroke%3D%22%23151515%22%20stroke-width%3D%227.5%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2282%22%20cy%3D%2212%22%20r%3D%228%22/%3E%0A%20%20%3C/g%3E%0A%20%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%23151515%22%20stroke-width%3D%227.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%20%20%3Cpath%20class%3D%22pulas-head%22%20d%3D%22M16%2088C9%2055%2030%2025%2061%2025C79%2025%2093%2036%2096%2046C99%2056%2071%2052%2058%2059C42%2068%2074%2073%20101%2065C121%2059%20115%2046%2096%2046%22/%3E%0A%20%20%20%20%3Cpath%20class%3D%22pulas-eyes%22%20d%3D%22M38%2047Q45%2055%2053%2046M66%2044Q72%2050%2078%2042%22%20stroke-width%3D%226.5%22/%3E%0A%20%20%20%20%3Cpath%20class%3D%22pulas-arms%22%20d%3D%22M104%2065C117%20102%2094%20127%2062%20114M65%2088.3C50%2083%2040%2073%2032%2077C19%2084%2034%20102.5%2057%2092C75%2083.78%2086%2076%2092%2083C101%2094%2077%20107%2062%20114C41%20123.8%2022%20117%2016%2088%22/%3E%0A%20%20%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=d35b06521b81">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=d35b06521b81">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#fcfaf8">
 <meta name="application-name" content="VEA Lab">
+<style>/* One sleepy nod, a deeper dip and a startled blink. The static SVG is the resting pose.
+   Keep the same path commands at every pose so the bill stays attached to the face. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (d: path("M0 0L1 1")) {
+    .pulas-head { animation: pulas-nod 4.8s ease-in-out; }
+    .pulas-eyes { animation: pulas-blink 4.8s ease-in-out; }
+    .pulas-arms { animation: pulas-tuck 4.8s ease-in-out; }
+    .pulas-antenna { transform-origin: 66px 25px; animation: pulas-sway 4.8s ease-in-out; }
+  }
+}
+@keyframes pulas-nod {
+  0%, 16%, 38%, 42%, 74%, 96%, 100% { d: path("M16 88C9 55 30 25 61 25C79 25 93 36 96 46C99 56 71 52 58 59C42 68 74 73 101 65C121 59 115 46 96 46"); }
+  30% { d: path("M16 88C8 56 31 28 63 28C81 28 95 40 97 50C99 60 73 55 59 62C44 71 76 76 102 69C121 64 116 51 97 50"); }
+  59%, 63% { d: path("M16 88C8 58 32 32 65 33C84 34 97 47 98 58C99 66 73 60 60 66C45 73 77 78 103 73C122 70 117 58 98 58"); }
+  67% { d: path("M16 88C9 52 28 21 58 21C76 21 90 29 94 39C98 49 70 47 57 55C41 65 73 69 99 59C119 51 112 38 94 39"); }
+}
+@keyframes pulas-tuck {
+  0%, 16%, 38%, 42%, 74%, 96%, 100% { d: path("M104 65C117 102 94 127 62 114M65 88.3C50 83 40 73 32 77C19 84 34 102.5 57 92C75 83.78 86 76 92 83C101 94 77 107 62 114C41 123.8 22 117 16 88"); }
+  30% { d: path("M105 69C117 102 94 127 62 114M65 90C50 85 40 74 32 78C19 85 34 104 57 93.5C75 85 86 78 92 85C101 96 77 107 62 114C41 123.8 22 117 16 88"); }
+  59%, 63% { d: path("M106 73C117 104 94 127 62 114M65 92C50 87 40 76 32 80C19 87 34 105 57 95.5C75 88 86 82 92 89C100 98 77 107 62 114C41 123.8 22 117 16 88"); }
+  67% { d: path("M102 59C117 98 94 127 62 114M65 86C50 81 40 71 32 75C19 82 34 101 57 90C75 81 86 74 92 81C101 92 77 107 62 114C41 123.8 22 117 16 88"); }
+}
+@keyframes pulas-blink {
+  0%, 5%, 24%, 46%, 76%, 94%, 100% { d: path("M38 47Q45 55 53 46M66 44Q72 50 78 42"); }
+  10%, 15%, 36%, 39%, 86% { d: path("M43 47Q46 48 49 46M70 44Q73 45 76 43"); }
+  30% { d: path("M40 50Q47 58 55 50M67 46Q73 52 79 45"); }
+  59%, 63% { d: path("M41 52Q48 60 56 53M68 50Q74 56 80 50"); }
+  67%, 69% { d: path("M44 38Q44 41 44 45M70 33Q70 36 70 39"); }
+  73%, 79%, 82% { d: path("M46 43Q46 46 46 49M73 39Q73 42 73 45"); }
+}
+@keyframes pulas-sway {
+  0%, 16%, 38%, 42%, 84%, 100% { transform: translate(0,0) rotate(0deg); }
+  30% { transform: translate(2px,3px) rotate(12deg); }
+  40% { transform: translate(0,0) rotate(-7deg); }
+  59% { transform: translate(4px,8px) rotate(20deg); }
+  63% { transform: translate(4px,8px) rotate(24deg); }
+  67% { transform: translate(-3px,-4px) rotate(16deg); }
+  71% { transform: translate(-1px,-1px) rotate(-6deg); }
+  75% { transform: translate(0,0) rotate(8deg); }
+  79% { transform: translate(0,0) rotate(-4deg); }
+}</style>
 <meta name="apple-mobile-web-app-title" content="VEA Lab">
 <title>VEA Lab – AI skill benchmarks, prompts and workflow planner</title>
 <link rel="canonical" href="https://vea.manef.dev/">
@@ -21,8 +62,8 @@
 <meta property="og:title" content="VEA Lab – AI skill benchmarks, prompts and workflow planner">
 <meta property="og:description" content="Compare AI model results with and without guides. Explore 30 bilingual prompts and 48 skills for video production, data analysis, writing, design and code.">
 <meta property="og:url" content="https://vea.manef.dev/">
-<meta property="og:image" content="https://vea.manef.dev/vea-index-7dd86a0fdaa5.png">
-<meta property="og:image:secure_url" content="https://vea.manef.dev/vea-index-7dd86a0fdaa5.png">
+<meta property="og:image" content="https://vea.manef.dev/vea-index-729d05db8096.png">
+<meta property="og:image:secure_url" content="https://vea.manef.dev/vea-index-729d05db8096.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -30,9 +71,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="VEA Lab – AI skill benchmarks, prompts and workflow planner">
 <meta name="twitter:description" content="Compare AI model results with and without guides. Explore 30 bilingual prompts and 48 skills for video production, data analysis, writing, design and code.">
-<meta name="twitter:image" content="https://vea.manef.dev/vea-index-7dd86a0fdaa5.png">
+<meta name="twitter:image" content="https://vea.manef.dev/vea-index-729d05db8096.png">
 <meta name="twitter:image:alt" content="VEA Lab · A skill library for AI agents">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://vea.manef.dev/#author", "name": "Rahman Fakhru", "url": "https://github.com/rahmanef63"}, {"@type": "WebSite", "@id": "https://vea.manef.dev/#website", "name": "VEA Lab", "url": "https://vea.manef.dev/", "creator": {"@id": "https://vea.manef.dev/#author"}}, {"@type": "SoftwareSourceCode", "@id": "https://vea.manef.dev/#vea", "name": "VEA", "codeRepository": "https://github.com/rahmanef63/vea", "logo": "https://vea.manef.dev/icon-512.png", "programmingLanguage": "Python", "url": "https://github.com/rahmanef63/vea", "description": "An open-source planner that selects and orders AI agent skills."}, {"@type": "WebPage", "@id": "https://vea.manef.dev/#page", "url": "https://vea.manef.dev/", "headline": "VEA Lab – AI skill benchmarks, prompts and workflow planner", "name": "VEA Lab – AI skill benchmarks, prompts and workflow planner", "description": "Compare AI model results with and without guides. Explore 30 bilingual prompts and 48 skills for video production, data analysis, writing, design and code.", "inLanguage": "en", "isPartOf": {"@id": "https://vea.manef.dev/#website"}, "author": {"@id": "https://vea.manef.dev/#author"}, "about": {"@id": "https://vea.manef.dev/#vea"}, "image": "https://vea.manef.dev/vea-index-7dd86a0fdaa5.png", "dateModified": "2026-12-21", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://vea.manef.dev/vea-index-7dd86a0fdaa5.png", "width": 1200, "height": 630, "caption": "VEA Lab · A skill library for AI agents"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://vea.manef.dev/#author", "name": "Rahman Fakhru", "url": "https://github.com/rahmanef63"}, {"@type": "WebSite", "@id": "https://vea.manef.dev/#website", "name": "VEA Lab", "url": "https://vea.manef.dev/", "creator": {"@id": "https://vea.manef.dev/#author"}}, {"@type": "SoftwareSourceCode", "@id": "https://vea.manef.dev/#vea", "name": "VEA", "codeRepository": "https://github.com/rahmanef63/vea", "logo": "https://vea.manef.dev/icon-512.png", "programmingLanguage": "Python", "url": "https://github.com/rahmanef63/vea", "description": "An open-source planner that selects and orders AI agent skills."}, {"@type": "WebPage", "@id": "https://vea.manef.dev/#page", "url": "https://vea.manef.dev/", "headline": "VEA Lab – AI skill benchmarks, prompts and workflow planner", "name": "VEA Lab – AI skill benchmarks, prompts and workflow planner", "description": "Compare AI model results with and without guides. Explore 30 bilingual prompts and 48 skills for video production, data analysis, writing, design and code.", "inLanguage": "en", "isPartOf": {"@id": "https://vea.manef.dev/#website"}, "author": {"@id": "https://vea.manef.dev/#author"}, "about": {"@id": "https://vea.manef.dev/#vea"}, "image": "https://vea.manef.dev/vea-index-729d05db8096.png", "dateModified": "2026-12-21", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://vea.manef.dev/vea-index-729d05db8096.png", "width": 1200, "height": 630, "caption": "VEA Lab · A skill library for AI agents"}}]}</script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('vea-theme')||'light'}catch{}</script>
 <style>:root{
   color-scheme:light;--paper:#faf9f5;--ink:#191c21;--muted:#595f69;--line:#d9dad6;--accent:#233cc9;
@@ -1162,21 +1203,27 @@ main:focus{outline:0}
 </head>
 <body>
 <a href="#main" id="skip">Skip to content</a>
-<header class="mobile-head"><button id="nav-toggle" aria-controls="rail" aria-expanded="false" aria-label="Navigation" data-icon="menu"></button><a class="logo" href="/" aria-label="VEA Lab home"><svg width="24" height="24" viewBox="0 0 128 128" fill="currentColor" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M67 28Q71 18 82 12"/>
-    <path d="M35 93C55 110 80 79 101 85C126 92 95 120 64 120C37 120 16 100 16 74C16 48 38 28 61 28C79 28 91 41 91 50C91 60 67 54 57 65C48 78 114 74 112 58Q111 47 91 45"/>
-    <path d="M38 53Q45 61 53 51M65 47Q70 52 76 45" stroke-width="6.5"/>
+<header class="mobile-head"><button id="nav-toggle" aria-controls="rail" aria-expanded="false" aria-label="Navigation" data-icon="menu"></button><a class="logo" href="/" aria-label="VEA Lab home"><svg width="24" height="24" viewBox="0 0 128 128" fill="currentColor" aria-hidden="true"><g class="pulas-antenna">
+    <path d="M66 25Q71 17 82 12" fill="none" stroke="currentColor" stroke-width="7.5" stroke-linecap="round"/>
+    <circle cx="82" cy="12" r="8"/>
   </g>
-  <circle cx="82" cy="12" r="8"/></svg>VEA <em>Lab</em></a>
+  <g fill="none" stroke="currentColor" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round">
+    <path class="pulas-head" d="M16 88C9 55 30 25 61 25C79 25 93 36 96 46C99 56 71 52 58 59C42 68 74 73 101 65C121 59 115 46 96 46"/>
+    <path class="pulas-eyes" d="M38 47Q45 55 53 46M66 44Q72 50 78 42" stroke-width="6.5"/>
+    <path class="pulas-arms" d="M104 65C117 102 94 127 62 114M65 88.3C50 83 40 73 32 77C19 84 34 102.5 57 92C75 83.78 86 76 92 83C101 94 77 107 62 114C41 123.8 22 117 16 88"/>
+  </g></svg>VEA <em>Lab</em></a>
 <a class="mobile-action" href="#studio">Try VEA</a></header>
 <button hidden id="cover" aria-label="Close navigation" tabindex="-1"></button>
 <aside id="rail" aria-label="VEA Lab">
-<a class="logo" href="/" aria-label="VEA Lab home"><svg width="24" height="24" viewBox="0 0 128 128" fill="currentColor" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M67 28Q71 18 82 12"/>
-    <path d="M35 93C55 110 80 79 101 85C126 92 95 120 64 120C37 120 16 100 16 74C16 48 38 28 61 28C79 28 91 41 91 50C91 60 67 54 57 65C48 78 114 74 112 58Q111 47 91 45"/>
-    <path d="M38 53Q45 61 53 51M65 47Q70 52 76 45" stroke-width="6.5"/>
+<a class="logo" href="/" aria-label="VEA Lab home"><svg width="24" height="24" viewBox="0 0 128 128" fill="currentColor" aria-hidden="true"><g class="pulas-antenna">
+    <path d="M66 25Q71 17 82 12" fill="none" stroke="currentColor" stroke-width="7.5" stroke-linecap="round"/>
+    <circle cx="82" cy="12" r="8"/>
   </g>
-  <circle cx="82" cy="12" r="8"/></svg>VEA <em>Lab</em></a>
+  <g fill="none" stroke="currentColor" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round">
+    <path class="pulas-head" d="M16 88C9 55 30 25 61 25C79 25 93 36 96 46C99 56 71 52 58 59C42 68 74 73 101 65C121 59 115 46 96 46"/>
+    <path class="pulas-eyes" d="M38 47Q45 55 53 46M66 44Q72 50 78 42" stroke-width="6.5"/>
+    <path class="pulas-arms" d="M104 65C117 102 94 127 62 114M65 88.3C50 83 40 73 32 77C19 84 34 102.5 57 92C75 83.78 86 76 92 83C101 94 77 107 62 114C41 123.8 22 117 16 88"/>
+  </g></svg>VEA <em>Lab</em></a>
 <nav aria-label="Main">
 <small>Evaluate</small>
 <a data-icon="leaderboard" href="#leaderboard">Leaderboard</a>

@@ -85,6 +85,7 @@ for path, lang in (paths | tools).items():
     assert ('noindex' in page.one('meta', name='robots')['content']) == (path in tools)
     page.one('link', rel='icon', href='/favicon.svg?v=' + identity.ICON_VERSION)
     page.one('link', rel='apple-touch-icon', href='/apple-touch-icon.png?v=' + identity.ICON_VERSION, sizes='180x180')
+    assert src.count(identity.MOTION) == 1, path
     assert identity.SYMBOL in src and '%%SYMBOL%%' not in src, path
     page.one('link', rel='manifest', href='/site.webmanifest')
     assert page.one('meta', name='theme-color')['content'] == '#fcfaf8'
@@ -177,7 +178,14 @@ favicon = ET.fromstring(read('favicon.svg'))
 symbol = ET.fromstring(read('vea.svg'))
 assert favicon.attrib['viewBox'] == symbol.attrib['viewBox']
 assert [ET.tostring(e).strip() for e in favicon[1:]] == [ET.tostring(e).strip() for e in symbol]
-assert len(symbol.findall('.//{*}path')) == 3 and symbol.find('{*}circle') is not None
+assert len(symbol.findall('.//{*}path')) == 4 and symbol.find('.//{*}circle') is not None
+assert 'prefers-reduced-motion: no-preference' in identity.MOTION
+assert 'infinite' not in identity.MOTION
+for part in ('head', 'eyes', 'arms', 'antenna'):
+    assert symbol.find(f'.//*[@class="pulas-{part}"]') is not None
+    assert f'.pulas-{part} ' in identity.MOTION
+for asset in ('vea.svg', 'favicon.svg'):
+    assert '@keyframes' not in read(asset) and '<animate' not in read(asset)
 texts = ast.literal_eval(read('_vea/data.py').split('\nTEXTS = ', 1)[1])
 assert texts and 'memory' not in texts
 print('Discovery checks passed for all pages, social image, crawler rules and public guides.')

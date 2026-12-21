@@ -1,0 +1,41 @@
+/* One sleepy nod, a deeper dip and a startled blink. The static SVG is the resting pose.
+   Keep the same path commands at every pose so the bill stays attached to the face. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (d: path("M0 0L1 1")) {
+    .pulas-head { animation: pulas-nod 4.8s ease-in-out; }
+    .pulas-eyes { animation: pulas-blink 4.8s ease-in-out; }
+    .pulas-arms { animation: pulas-tuck 4.8s ease-in-out; }
+    .pulas-antenna { transform-origin: 66px 25px; animation: pulas-sway 4.8s ease-in-out; }
+  }
+}
+@keyframes pulas-nod {
+  0%, 16%, 38%, 42%, 74%, 96%, 100% { d: path("M16 88C9 55 30 25 61 25C79 25 93 36 96 46C99 56 71 52 58 59C42 68 74 73 101 65C121 59 115 46 96 46"); }
+  30% { d: path("M16 88C8 56 31 28 63 28C81 28 95 40 97 50C99 60 73 55 59 62C44 71 76 76 102 69C121 64 116 51 97 50"); }
+  59%, 63% { d: path("M16 88C8 58 32 32 65 33C84 34 97 47 98 58C99 66 73 60 60 66C45 73 77 78 103 73C122 70 117 58 98 58"); }
+  67% { d: path("M16 88C9 52 28 21 58 21C76 21 90 29 94 39C98 49 70 47 57 55C41 65 73 69 99 59C119 51 112 38 94 39"); }
+}
+@keyframes pulas-tuck {
+  0%, 16%, 38%, 42%, 74%, 96%, 100% { d: path("M104 65C117 102 94 127 62 114M65 88.3C50 83 40 73 32 77C19 84 34 102.5 57 92C75 83.78 86 76 92 83C101 94 77 107 62 114C41 123.8 22 117 16 88"); }
+  30% { d: path("M105 69C117 102 94 127 62 114M65 90C50 85 40 74 32 78C19 85 34 104 57 93.5C75 85 86 78 92 85C101 96 77 107 62 114C41 123.8 22 117 16 88"); }
+  59%, 63% { d: path("M106 73C117 104 94 127 62 114M65 92C50 87 40 76 32 80C19 87 34 105 57 95.5C75 88 86 82 92 89C100 98 77 107 62 114C41 123.8 22 117 16 88"); }
+  67% { d: path("M102 59C117 98 94 127 62 114M65 86C50 81 40 71 32 75C19 82 34 101 57 90C75 81 86 74 92 81C101 92 77 107 62 114C41 123.8 22 117 16 88"); }
+}
+@keyframes pulas-blink {
+  0%, 5%, 24%, 46%, 76%, 94%, 100% { d: path("M38 47Q45 55 53 46M66 44Q72 50 78 42"); }
+  10%, 15%, 36%, 39%, 86% { d: path("M43 47Q46 48 49 46M70 44Q73 45 76 43"); }
+  30% { d: path("M40 50Q47 58 55 50M67 46Q73 52 79 45"); }
+  59%, 63% { d: path("M41 52Q48 60 56 53M68 50Q74 56 80 50"); }
+  67%, 69% { d: path("M44 38Q44 41 44 45M70 33Q70 36 70 39"); }
+  73%, 79%, 82% { d: path("M46 43Q46 46 46 49M73 39Q73 42 73 45"); }
+}
+@keyframes pulas-sway {
+  0%, 16%, 38%, 42%, 84%, 100% { transform: translate(0,0) rotate(0deg); }
+  30% { transform: translate(2px,3px) rotate(12deg); }
+  40% { transform: translate(0,0) rotate(-7deg); }
+  59% { transform: translate(4px,8px) rotate(20deg); }
+  63% { transform: translate(4px,8px) rotate(24deg); }
+  67% { transform: translate(-3px,-4px) rotate(16deg); }
+  71% { transform: translate(-1px,-1px) rotate(-6deg); }
+  75% { transform: translate(0,0) rotate(8deg); }
+  79% { transform: translate(0,0) rotate(-4deg); }
+}

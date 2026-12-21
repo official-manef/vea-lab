@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 
 import discovery
+import identity
 from public_views import inline, load, read, skill_sources, source_script
 
 HERE = Path(__file__).resolve().parent
@@ -158,7 +159,7 @@ def write(out, core, graph, engine, texts, version):
         data = base64.b64encode((overview / (face + '.woff2')).read_bytes()).decode('ascii')
         css = css.replace('%%' + face + '%%', data)
     parts = {
-        'META': discovery.head('', library=True),
+        'META': discovery.head('', library=True), 'SYMBOL': identity.SYMBOL,
         'NOTICES': '<!-- dmsans' + read(overview / 'template.html').split('<!-- dmsans', 1)[1].split('-->', 1)[0] + '-->',
         'CSS': css, 'ROWS': '\n'.join(row(k, i) for k, i in skills.items()),
         'COUNT': str(len(skills)), 'FLOWS': str(len(flows)),

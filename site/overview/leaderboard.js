@@ -10,7 +10,7 @@ const date=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short'
 const action=(cmd,content,cls='',title='',extra='')=>`<button type="button" class="${cls}" data-do="${esc(cmd)}" ${title?'aria-label="'+esc(title)+'"':''} ${extra}>${content}</button>`
 const icon=(i,n=16,cls='')=>`<svg width="${n}" height="${n}" class="${cls}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="${['google','deepseek'].includes(i)?'none':'currentColor'}" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">${ICONS[i]||ICONS.overall}</svg>`
 const outside=(url,name,cls='')=>`<a href="${esc(url)}" class="${cls}" target="_blank" rel="noopener noreferrer">${esc(name)} ${icon('arrow-up-right',13)}</a>`
-const mark=`<a class="logo" href="#overview" aria-label="VEA Lab overview"><svg width="24" height="24" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M1 16h7l4 7 8-14 7-1.8L14 30H9zM21 7l3-5 7-1-2.5 4.3z"/></svg>VEA Lab</a>`
+const mark=`<a class="logo" href="#overview" aria-label="VEA Lab overview">%%SYMBOL%%VEA Lab</a>`
 const segment=(cmd,opts,sel,label)=>`<div class="seg" role="group" aria-label="${esc(label)}">${opts.map(([k,v])=>action(cmd+':'+k,v,'','','aria-pressed="'+(sel===k)+'"')).join('')}</div>`
 const main=$('#content'), modal=$('#modal'), tip=$('#tip')
 const S=RAW.study, files=S['three-files'], runs=files.obs

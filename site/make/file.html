@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filemu | VEA Lab</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#fcfaf8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>%%CSS%%
+.ready{padding-top:44px;padding-bottom:56px}
+.ready h1{font-size:clamp(36px,4vw,52px);max-width:none}
+.ready #state{font-size:17px;margin:12px 0 22px;overflow-wrap:anywhere}
+.ready .get{text-decoration:none;min-height:48px;padding:10px 22px;font-size:16px}
+.ready iframe{display:block;width:100%;height:min(1100px,82vh);margin-top:30px;border:1px solid #e6e1db;border-radius:12px;background:white}
+.ready .note{max-width:62ch;margin-top:18px}
+</style>
+</head>
+<body>
+<header><nav class="frame" aria-label="Utama">
+<a class="logo" href="/" aria-label="Beranda VEA Lab">%%SYMBOL%%VEA Lab</a>
+<div class="actions"><a class="install" href="/buat">Buat file</a></div>
+</nav></header>
+<main class="frame ready">
+<h1 id="title">Menyiapkan filemu</h1>
+<p id="state" role="status">Biasanya selesai dalam beberapa detik.</p>
+<noscript><p>Nyalakan JavaScript untuk membuka file ini.</p></noscript>
+<a class="get" id="get" hidden>Unduh</a>
+<button class="copy" id="again" type="button" hidden>Coba lagi</button>
+<p class="note">Isi file ditulis oleh orang yang membuatnya, bukan oleh VEA Lab. Siapa pun yang punya tautan ini bisa membukanya.</p>
+<div id="view"></div>
+</main>
+<footer class="frame"><span>VEA Lab · Oleh %%BYLINE%%</span><a href="/NOTICE.txt">Atribusi</a></footer>
+<script>
+const at = id => document.getElementById(id)
+const types = {pdf: 'application/pdf', html: 'text/html', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation'}
+let address
+const tell = (title, text) => { at('title').textContent = title; at('state').textContent = text }
+async function show() {
+  at('get').hidden = at('again').hidden = true
+  at('view').replaceChildren()
+  if (address) URL.revokeObjectURL(address)
+  address = ''
+  const key = location.hash.slice(1)
+  if (!key) return tell('Tautan belum lengkap', 'Salin seluruh tautan dari chat, lalu buka lagi.')
+  tell('Menyiapkan filemu', 'Biasanya selesai dalam beberapa detik.')
+  let answer, raw
+  try {
+    answer = await fetch('/api/file', {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: key})
+    raw = await answer.arrayBuffer()
+  } catch { answer = null }
+  if (key !== location.hash.slice(1)) return
+  if (answer && answer.status === 400) return tell('Tautan rusak', 'Ada bagian yang hilang atau berubah. Salin seluruh tautan dari chat, atau minta AI membuat filenya lagi.')
+  if (answer && answer.status === 422) return tell('File perlu dibuat ulang', 'Aturan file ini sudah berubah. Minta AI membuatnya lagi.')
+  if (!answer || !answer.ok) {
+    at('again').hidden = false
+    return tell('File belum bisa dibuka', 'Periksa koneksi internetmu, lalu coba lagi.')
+  }
+  const name = answer.headers.get('Content-Disposition').match(/filename="([a-z0-9.-]+)"/)[1]
+  const kind = name.split('.').pop()
+  address = URL.createObjectURL(new Blob([raw], {type: types[kind]}))
+  tell('Filemu siap', `${name} · ${Math.max(1, Math.round(raw.byteLength / 1024))} KB`)
+  Object.assign(at('get'), {href: address, download: name, textContent: 'Unduh ' + kind.toUpperCase(), hidden: false})
+  if (kind === 'pptx' || (kind === 'pdf' && !navigator.pdfViewerEnabled)) return
+  const frame = document.createElement('iframe')
+  frame.title = 'Pratinjau file'
+  // A page made by someone else gets no scripts and no access to this site.
+  if (kind === 'html') { frame.setAttribute('sandbox', 'allow-popups allow-popups-to-escape-sandbox'); frame.srcdoc = new TextDecoder().decode(raw) }
+  else frame.src = address
+  at('view').append(frame)
+}
+at('again').onclick = show
+addEventListener('hashchange', show)
+show()
+</script>
+</body>
+</html>

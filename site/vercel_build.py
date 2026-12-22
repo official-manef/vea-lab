@@ -33,7 +33,7 @@ def build():
             checked('node', 'site/test_' + test + '.mjs')
         checked(*py, 'site/package.py', core, export)
         checked('node', 'site/test_library.mjs', export)
-        for test in ('http', 'export', 'discovery'):
+        for test in ('http', 'make', 'export', 'discovery'):
             checked(*py, 'site/test_' + test + '.py', export)
 
         shutil.copytree(export / '_vea', runtime)
@@ -46,6 +46,7 @@ def build():
                 shutil.copyfile(file, public / file.name)
         # Smoke-test the two actual Vercel entry points with the same fixture suite.
         checked(*py, 'site/test_http.py', ROOT)
+        checked(*py, 'site/test_make.py', ROOT)
 
 
 if __name__ == '__main__':

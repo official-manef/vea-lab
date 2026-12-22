@@ -68,14 +68,14 @@
       }
     },
     {
-      "src": "^/(planner|leaderboard|prompt-studio|guide|panduan|buat|benchmarks|pilot)\\.html$",
+      "src": "^/(planner|leaderboard|prompt-studio|guide|panduan|buat|file|benchmarks|pilot)\\.html$",
       "status": 308,
       "headers": {
         "Location": "/$1"
       }
     },
     {
-      "src": "^/(planner|leaderboard|prompt-studio|guide|panduan|buat|benchmarks|pilot)$",
+      "src": "^/(planner|leaderboard|prompt-studio|guide|panduan|buat|file|benchmarks|pilot)$",
       "dest": "/$1.html"
     },
     {

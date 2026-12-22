@@ -33,6 +33,13 @@ lib.mkdir(exist_ok=True)
 for name in ['vea_rank.py','vea_engine.py','vea_mcp.py','vea_cases.py']:
     shutil.copyfile(root/name,lib/name)
 shutil.copyfile(site/'api/mcp.py',out/'api/mcp.py')
+# The file-making functions run the maker package of the same pinned core.
+maker_files={'_vea/'+p.relative_to(root).as_posix() for p in (root/'maker').rglob('*') if p.suffix in ('.py','.json','.md')}
+shutil.copyfile(root/'vea_validate.py',lib/'vea_validate.py')
+shutil.copytree(root/'maker',lib/'maker',ignore=shutil.ignore_patterns('__pycache__','example.pdf','example.html','example.pptx'))
+shutil.copyfile(site/'api/make.py',lib/'make_transport.py')
+for name in ('make.py','file.py'):
+    shutil.copyfile(site.parent/'api'/name,out/'api'/name)
 # The standalone planner remains the source for historical links and exports.
 planner_head = discovery.head('planner')
 assert discovery.head('') in index
@@ -49,7 +56,8 @@ for name in ('LICENSE','NOTICE','LICENSE-APACHE-2.0'):
 transport=(site/'api/mcp.py').read_text()
 assert transport.count('compact=False')==1
 (out/'api/compact.py').write_text(transport.replace('compact=False','compact=True'))
-expected=library_files | make_files | brand_files | {
+expected=library_files | make_files | brand_files | maker_files | {
+    'api/make.py','api/file.py','_vea/make_transport.py','_vea/vea_validate.py',
     'planner.html', 'leaderboard.html', 'prompt-studio.html', 'benchmarks.html', 'pilot.html', 'guide.html', 'panduan.html', 'sitemap.xml', 'robots.txt', 'llms.txt',
     'index.html','LICENSE.txt','NOTICE.txt','LICENSE-APACHE-2.0.txt',
     'api/mcp.py','api/compact.py',

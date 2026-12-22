@@ -18,6 +18,10 @@ required = {
 required |= {'favicon.ico', 'favicon.svg', 'vea.svg', 'apple-touch-icon.png',
              'site.webmanifest', 'icon-192.png', 'icon-512.png'}
 make = Path(__file__).resolve().parent / 'make'
+required |= {'file.html', 'api/make.py', 'api/file.py', '_vea/make_transport.py', '_vea/vea_validate.py'}
+required |= {'_vea/maker/' + n + '.py' for n in ('__init__', 'deck', 'invoice', 'metrics', 'page', 'rules', 'server')}
+required |= {f'_vea/maker/skills/{s}/{n}' for s in ('invoice', 'landing-page', 'pitch-deck') for n in ('SKILL.md', 'schema.json', 'rules.json', 'example.json')}
+required |= {'_vea/maker/skills/palette.json'}
 required |= {'buat.html', 'contoh/invoice.pdf', 'contoh/landing-page.html', 'contoh/pitch-deck.pptx'}
 required |= {'contoh/' + p.name for p in make.glob('*.webp')}
 required |= {card[0] for card in identity.CARDS.values()}

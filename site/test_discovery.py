@@ -14,7 +14,7 @@ from urllib.robotparser import RobotFileParser
 out = Path(sys.argv[1])
 origin = 'https://vea.manef.dev/'
 author = 'Rahman Fakhru'
-paths = {'': 'en', 'guide': 'en', 'panduan': 'id', 'benchmarks': 'en', 'pilot': 'en'}
+paths = {'': 'en', 'guide': 'en', 'panduan': 'id', 'benchmarks': 'en', 'pilot': 'en', 'buat': 'id'}
 
 
 class Page(HTMLParser):
@@ -145,6 +145,13 @@ for path, lang in (paths | tools).items():
         if dest.startswith('/'):
             file = dest[1:] or 'index'
             assert (out / (file if '.' in file else file + '.html')).is_file(), dest
+    if path == 'buat':
+        assert len(page.find('script')) == 2 and not any('src' in s for s in page.find('script'))
+        assert origin + path in read('llms.txt') and '%%' not in src
+        assert len(page.find('input', type='radio')) == len(page.find('a', **{'class': 'get'})) == 3
+        for image in page.find('img'):
+            assert image['alt'] and (out / image['src'].lstrip('/')).is_file()
+        continue
     if path:
         assert len(page.find('script')) == 1 and 'src' not in page.one('script')
         assert origin + path in read('llms.txt')
@@ -166,7 +173,7 @@ for path, lang in (paths | tools).items():
         assert 'python3 vea.py start website --profile core --skill growth-seo' in src
     else:
         page.one('section', id='planner-help')
-        for target in ('/guide', '/panduan', '/benchmarks', '/pilot'):
+        for target in ('/guide', '/panduan', '/benchmarks', '/pilot', '/buat'):
             assert page.find('a', href=target)
 assert len(titles) == len(descriptions) == len(cards) == len(paths | tools)
 assert dimensions((out / 'apple-touch-icon.png').read_bytes()) == (180, 180)

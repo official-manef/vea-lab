@@ -5,6 +5,7 @@ import shutil
 import discovery
 import identity
 import library_build
+import make_page
 import build_evidence
 import public_views
 import json
@@ -37,6 +38,7 @@ planner_head = discovery.head('planner')
 assert discovery.head('') in index
 (out/'planner.html').write_text(index.replace(discovery.head(''), planner_head), encoding='utf8')
 library_files = library_build.write(out, root, graph, vea_engine, texts, vea.VERSION)
+make_files = make_page.write(out, *library_build.shared())
 brand_files = identity.write(out)
 discovery.write_public(out,vea.VERSION,evidence['studies'])
 for name,html in public_views.compile_views(root,vea,evidence).items():
@@ -47,7 +49,7 @@ for name in ('LICENSE','NOTICE','LICENSE-APACHE-2.0'):
 transport=(site/'api/mcp.py').read_text()
 assert transport.count('compact=False')==1
 (out/'api/compact.py').write_text(transport.replace('compact=False','compact=True'))
-expected=library_files | brand_files | {
+expected=library_files | make_files | brand_files | {
     'planner.html', 'leaderboard.html', 'prompt-studio.html', 'benchmarks.html', 'pilot.html', 'guide.html', 'panduan.html', 'sitemap.xml', 'robots.txt', 'llms.txt',
     'index.html','LICENSE.txt','NOTICE.txt','LICENSE-APACHE-2.0.txt',
     'api/mcp.py','api/compact.py',

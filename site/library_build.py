@@ -131,6 +131,17 @@ def row(key, item):
 </article>"""
 
 
+def shared():
+    """Styles with embedded fonts, and the font notices, for every page in this design."""
+    overview = HERE / 'overview'
+    base = read(overview / 'leaderboard.css').splitlines()
+    css = '\n'.join(base[:7]) + '\n' + read(LIB / 'style.css')
+    for face in ('newsreader', 'newsreader-italic', 'dm-sans'):
+        data = base64.b64encode((overview / (face + '.woff2')).read_bytes()).decode('ascii')
+        css = css.replace('%%' + face + '%%', data)
+    return css, '<!-- dmsans' + read(overview / 'template.html').split('<!-- dmsans', 1)[1].split('-->', 1)[0] + '-->'
+
+
 def write(out, core, graph, engine, texts, version):
     skills, flows = directory(core, graph, engine, texts)
     write_guides(out, texts, skills, flows, version)
@@ -152,16 +163,11 @@ def write(out, core, graph, engine, texts, version):
                 record.update(checked_utc=checked['reviewed_utc'], default_head_at_check=checked['revision'],
                               review_notes='See public_skill_pins for the latest review per guide. The registry revision remains the baseline.')
             writer.writerow(dict(record, public_skill_pins=json.dumps(pins, separators=(',', ':'))))
-    overview = HERE / 'overview'
-    base = read(overview / 'leaderboard.css').splitlines()
-    css = '\n'.join(base[:7]) + '\n' + read(LIB / 'style.css')
-    for face in ('newsreader', 'newsreader-italic', 'dm-sans'):
-        data = base64.b64encode((overview / (face + '.woff2')).read_bytes()).decode('ascii')
-        css = css.replace('%%' + face + '%%', data)
+    css, notices = shared()
     parts = {
         'META': discovery.head('', library=True), 'SYMBOL': identity.SYMBOL,
         'LOADING': identity.loading('Loading skills…'),
-        'NOTICES': '<!-- dmsans' + read(overview / 'template.html').split('<!-- dmsans', 1)[1].split('-->', 1)[0] + '-->',
+        'NOTICES': notices,
         'CSS': css, 'ROWS': '\n'.join(row(k, i) for k, i in skills.items()),
         'COUNT': str(len(skills)), 'FLOWS': str(len(flows)),
         'MULTI': str(sum(len(i['repos']) > 1 for i in skills.values())),

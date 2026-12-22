@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+%%META%%
+<style>%%CSS%%</style>
+</head>
+<body>
+<a class="skip" href="#contoh">Langsung ke contoh</a>
+<header><nav class="frame" aria-label="Utama">
+<a class="logo" href="/" aria-label="Beranda VEA Lab">%%SYMBOL%%VEA Lab</a>
+<div class="sections"><a href="/">Skill</a><a href="/buat" aria-current="page">Buat file</a><a href="/prompt-studio">Studio Prompt</a><a href="/panduan">Panduan</a></div>
+<div class="actions"><a class="git" href="https://github.com/rahmanef63/vea">GitHub<span class="arrow" aria-hidden="true"></span></a>
+<a class="install" href="#pasang">Cara pasang</a></div>
+</nav></header>
+<main class="frame">
+<section class="maker" id="contoh" tabindex="-1">
+<div class="ask">
+<h1>Bilang maunya, terima <em>filenya</em></h1>
+<p class="lead">Tulis kebutuhanmu di chat. Aplikasi AI mengisi datanya, lalu kode VEA membuat dan memeriksa filenya.</p>
+<fieldset><legend>Pilih contoh</legend>
+%%PICKS%%
+</fieldset>
+%%REQUESTS%%
+<p class="note">Semua nama, nomor dan angka di contoh ini fiktif.</p>
+</div>
+<div class="results">%%RESULTS%%</div>
+</section>
+<section class="facts" aria-label="Rincian contoh">%%FACTS%%</section>
+<section class="setup" id="pasang">
+<div>%%SETUP%%</div>
+<div class="how"><h2>Yang terjadi setelah kamu minta</h2>
+<p>AI membaca aturan untuk jenis file itu dan bertanya paling banyak satu kali kalau ada data wajib yang kurang.</p>
+<p>Kode yang menghitung, menata dan membuat file. Data yang sama selalu menghasilkan file yang sama.</p>
+<p>Kalau satu pemeriksaan gagal, file tidak dikirim. AI menerima daftar perbaikannya dan mencoba lagi.</p>
+<p><a href="https://github.com/rahmanef63/vea/tree/main/maker/skills">Baca aturan setiap skill<span class="arrow" aria-hidden="true"></span></a></p></div>
+</section>
+</main>
+<footer class="frame"><span>VEA Lab · Oleh %%BYLINE%%</span><a href="https://github.com/rahmanef63/vea">VEA di GitHub<span class="arrow" aria-hidden="true"></span></a><a href="/NOTICE.txt">Atribusi</a></footer>
+<span class="sr" id="said" role="status"></span>
+<script>
+document.querySelectorAll('[data-copy]').forEach(button => {
+  button.hidden = false
+  button.onclick = async () => {
+    const text = document.getElementById(button.dataset.copy)
+    let label = 'Tersalin'
+    try { await navigator.clipboard.writeText(text.textContent) }
+    catch { getSelection().selectAllChildren(text); label = 'Sudah dipilih' }
+    button.textContent = document.getElementById('said').textContent = label
+    setTimeout(() => { button.textContent = 'Salin' }, 2500)
+  }
+})
+const open = () => { const pick = document.getElementById('pilih-' + location.hash.slice(1)); if (pick) pick.checked = true }
+addEventListener('hashchange', open)
+open()
+</script>
+%%NOTICES%%
+</body>
+</html>

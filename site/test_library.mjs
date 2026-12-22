@@ -93,7 +93,7 @@ for(const file of ['/agent.md','/skills/code-review.md','/skills/vea-video-clip.
 assert.equal(resolve('/api/mcp','text/markdown').file,'/api/mcp')
 console.log('Root Markdown before filesystem, HTML fallback and guide headers verified.')
 
-const pages=['planner','leaderboard','prompt-studio','guide','panduan','benchmarks','pilot']
+const pages=['planner','leaderboard','prompt-studio','guide','panduan','benchmarks','pilot','buat']
 for (const slug of pages) {
   const url='/'+slug
   assert.deepEqual(resolve(url+'.html','text/html'),{status:308,location:url})
@@ -103,6 +103,7 @@ for (const slug of pages) {
 }
 for (const [url,location] of [['/index.html','/'],['/lab.html','/planner'],['/lab','/planner']])
   assert.deepEqual(resolve(url,'text/html'),{status:308,location})
+assert.equal(resolve('/contoh/landing-page','text/html').file,'/contoh/landing-page.html')
 assert.ok(home.includes('href="/planner"'))
 assert.ok(nav.includes('href="https://github.com/rahmanef63/vea"'))
 for(const name of ['index',...pages]){

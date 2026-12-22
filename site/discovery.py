@@ -24,12 +24,14 @@ PAGES = {
                    'Use VEA to plan a workshop registration page. Follow the CLI example, inspect the skill order and test the finished form. A guide by Rahman Fakhru.'),
     'panduan': ('id', 'Cara menyusun alur kerja agen AI dengan VEA | VEA Lab',
                      'Pelajari cara memakai VEA untuk membuat halaman pendaftaran lokakarya, dari memilih skill hingga menguji formulir. Panduan oleh Rahman Fakhru.'),
+    'buat': ('id', 'Buat invoice, landing page dan pitch deck | VEA Lab',
+             'Tulis kebutuhanmu di chat, lalu terima invoice PDF, landing page HTML atau pitch deck PPTX yang sudah diperiksa kode. Lihat dan unduh contohnya.'),
     'benchmarks': ('en', 'VEA benchmarks – AI agent skills and workflow tests', 'Compare AI agent results with and without VEA guides. Review file quality, booking page timings, planner consistency and the limits of each test.'),
     'pilot': ('en', 'Sponsor VEA benchmarks | API credits and testing partners', 'Sponsor a 100-request calibration or review one task. VEA Lab seeks API credits and testing partners for a proposed 3,000-run AI skills benchmark.'),
 }
 GUIDES = ('guide', 'panduan')
 # Editorial revision of the page templates, not a build or upstream review timestamp.
-MODIFIED = '2026-12-21'
+MODIFIED = '2026-12-22'
 BYLINE = f'<a rel="author" href="{PROFILE}">{AUTHOR}</a>'
 LINKS = '<a href="/guide" hreflang="en">Quick guide</a> · <a href="/panduan" lang="id" hreflang="id">Panduan Indonesia</a>'
 
@@ -169,7 +171,8 @@ th:first-child{{text-align:left;width:45%}}
 
 def write_public(out, version, studies):
     for path in PAGES:
-        if path:
+        # make_page.py builds /buat from the skills.
+        if path and path != 'buat':
             (out / (path + '.html')).write_text(article(path, version, studies), encoding='utf8')
     urls = ''.join(f'<url><loc>{BASE}{path}</loc></url>\n' for path in PAGES)
     (out / 'sitemap.xml').write_text(
@@ -179,6 +182,7 @@ def write_public(out, version, studies):
     (out / 'llms.txt').write_text(
         f'# VEA Lab\n\n> Open skill library and workflow planning by {AUTHOR}. VEA selects and orders skills. Compare measured pilots separately from the proposed Field 1 study. The user or agent performs the work.\n\n'
         f'## Apply VEA\n\n- [Skill library]({BASE})\n- [Choose and follow a skill]({BASE}agent.md)\n- [Audit security or audit keamanan]({BASE}skills/code-review.md) for authorized read-only code review.\n\n'
+        f'## Make files\n\n- [Invoice PDF, landing page HTML and pitch deck PPTX]({BASE}buat) with examples, the trial MCP address and local setup, in Indonesian.\n\n'
         f'## Explore\n\n- [Task leaderboards]({BASE}planner#leaderboard)\n- [Studio for chat prompts and local JSON or SRT checks]({BASE}planner#studio)\n- [Workflow optimizer]({BASE}planner#optimize)\n- [30 bilingual prompts]({BASE}planner#prompts)\n- [Field 1 protocol and rubrics](https://github.com/official-manef/vea-lab/tree/main/evals/field_v1)\n\n'
         f'## Guides\n\n- [Getting started]({BASE}guide)\n- [Panduan Indonesia]({BASE}panduan)\n'
         f'- [Benchmarks and limitations]({BASE}benchmarks)\n- [Independent pilot proposal]({BASE}pilot)\n'

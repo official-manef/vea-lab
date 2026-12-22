@@ -9,8 +9,8 @@ import discovery
 import identity
 
 HERE = Path(__file__).resolve().parent / 'make'
-# Set the HTTPS address of a running `vea serve` to replace the local setup steps.
-MAKE_URL = ''
+# Set the HTTPS address of a running `vea serve` to offer it before the local setup steps.
+MAKE_URL = 'https://vea-mcp.rahmanef.com'
 TICK = '<svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m1.5 7 3.4 3.4L11.5 3"/></svg>'
 
 
@@ -20,16 +20,20 @@ def command(key, text):
 
 
 def setup():
-    last = '<li>Tulis permintaanmu seperti contoh di atas.</li></ol>'
-    if MAKE_URL:
-        if not re.fullmatch(r'https://[a-z0-9.-]+(?:/[a-z0-9/-]*)?', MAKE_URL):
-            raise ValueError('Use the HTTPS address of the server')
-        return ('<h2>Pakai di aplikasi AI-mu</h2><p>Tidak ada yang perlu dipasang.</p><ol><li>Tambahkan alamat ini sebagai konektor MCP.'
-                + command('alamat', MAKE_URL.rstrip('/') + '/mcp') + '</li>' + last)
-    return ('<h2>Pakai dari komputermu</h2><p>Server online untuk umum belum dibuka. Sekarang VEA bisa dijalankan di komputermu dengan Git, '
-            'Python 3.10 atau lebih baru, dan Claude Code. File tersimpan di folder <code>vea-output</code>.</p><ol><li>Unduh VEA.'
-            + command('unduh', 'git clone --depth 1 https://github.com/rahmanef63/vea.git') + '</li><li>Hubungkan, lalu buka Claude Code dari folder yang sama.'
-            + command('hubungkan', 'claude mcp add vea-make -- python3 "$PWD/vea/vea.py" mcp --make --out "$PWD/vea-output"') + '</li>' + last)
+    ask = '<li>Tulis permintaanmu seperti contoh di atas.</li></ol>'
+    local = ('<p>Jalankan di komputermu dengan Git, Python 3.10 atau lebih baru, dan Claude Code. File tersimpan di folder <code>vea-output</code>.</p>'
+             '<ol><li>Unduh VEA.' + command('unduh', 'git clone --depth 1 https://github.com/rahmanef63/vea.git')
+             + '</li><li>Hubungkan, lalu buka Claude Code dari folder yang sama.'
+             + command('hubungkan', 'claude mcp add vea-make -- python3 "$PWD/vea/vea.py" mcp --make --out "$PWD/vea-output"') + '</li>' + ask)
+    if not MAKE_URL:
+        return '<h2>Pakai dari komputermu</h2><p>Server online untuk umum belum dibuka.</p>' + local
+    if not re.fullmatch(r'https://[a-z0-9.-]+(?:/[a-z0-9/-]*)?', MAKE_URL):
+        raise ValueError('Use the HTTPS address of the server')
+    return ('<h2>Pakai di aplikasi AI-mu</h2><p>Tidak ada yang perlu dipasang.</p><ol><li>Tambahkan alamat ini sebagai konektor MCP. '
+            'Di Claude, buka Settings, lalu Connectors.' + command('alamat', MAKE_URL.rstrip('/') + '/mcp') + '</li>' + ask
+            + '<p>Server ini masih uji coba dan kadang offline. Belum ada login. File disimpan paling lama 24 jam, dan siapa pun yang punya tautannya '
+            'bisa membukanya. Untuk data rahasia, pakai cara di bawah.</p>'
+            '<details class="local"><summary>Jalankan di komputermu sendiri</summary>' + local + '</details>')
 
 
 def section(title, rows, kind=''):

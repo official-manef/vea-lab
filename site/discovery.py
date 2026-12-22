@@ -182,7 +182,7 @@ def write_public(out, version, studies):
     (out / 'llms.txt').write_text(
         f'# VEA Lab\n\n> Open skill library and workflow planning by {AUTHOR}. VEA selects and orders skills. Compare measured pilots separately from the proposed Field 1 study. The user or agent performs the work.\n\n'
         f'## Apply VEA\n\n- [Skill library]({BASE})\n- [Choose and follow a skill]({BASE}agent.md)\n- [Audit security or audit keamanan]({BASE}skills/code-review.md) for authorized read-only code review.\n\n'
-        f'## Make files\n\n- [Invoice PDF, landing page HTML and pitch deck PPTX]({BASE}buat) with examples and local setup, in Indonesian.\n\n'
+        f'## Make files\n\n- [Invoice PDF, landing page HTML and pitch deck PPTX]({BASE}buat) with examples, the trial MCP address and local setup, in Indonesian.\n\n'
         f'## Explore\n\n- [Task leaderboards]({BASE}planner#leaderboard)\n- [Studio for chat prompts and local JSON or SRT checks]({BASE}planner#studio)\n- [Workflow optimizer]({BASE}planner#optimize)\n- [30 bilingual prompts]({BASE}planner#prompts)\n- [Field 1 protocol and rubrics](https://github.com/official-manef/vea-lab/tree/main/evals/field_v1)\n\n'
         f'## Guides\n\n- [Getting started]({BASE}guide)\n- [Panduan Indonesia]({BASE}panduan)\n'
         f'- [Benchmarks and limitations]({BASE}benchmarks)\n- [Independent pilot proposal]({BASE}pilot)\n'

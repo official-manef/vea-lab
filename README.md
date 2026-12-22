@@ -93,7 +93,7 @@ robots.txt, sitemap.xml and llms.txt. Edit discovery.py for shared metadata and 
 The planner and its introductory HTML share one template. Only the six public HTML URLs
 belong in the sitemap. The API and hash-based views are excluded.
 
-`/buat` shows the file-making skills in Indonesian. `site/make_page.py` runs each example in the pinned core, so the files, totals and requests on the page are real output. Indonesian copy is in `site/make/skills.json`. The build stops if a check has no translation or a preview does not match its example. Refresh previews with `python3 -B site/make/previews.py /path/to/vea`. Set `MAKE_URL` once `vea serve` has a public HTTPS address. The site itself receives no user content.
+`/buat` shows the file-making skills in Indonesian. `site/make_page.py` runs each example in the pinned core, so the files, totals and requests on the page are real output. Indonesian copy is in `site/make/skills.json`. The build stops if a check has no translation or a preview does not match its example. Refresh previews with `python3 -B site/make/previews.py /path/to/vea`. `MAKE_URL` is the public address of `vea serve`. Leave it empty to show only the local setup. The site itself receives no user content.
 
 Two standalone tools are linked from the Lab sidebar. **Overview** opens `/leaderboard` with six archived studies. **Prompt Studio** opens `/prompt-studio` with 47 public guides and 13 host profiles plus the portable default. Both views are marked noindex and kept out of the sitemap. Open the exported files through a local HTTP server that applies the rewrites and redirects in `vercel.json` for browser QA.
 

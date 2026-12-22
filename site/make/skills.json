@@ -1,0 +1,44 @@
+{
+  "invoice": {
+    "name": "Invoice", "file": "PDF", "alt": ["Invoice Studio Senja untuk PT Arunika Kopi dengan total Rp5.300.000 dan sisa Rp4.300.000"],
+    "result": "Total {total}, sisa tagihan {amount_due}. Keduanya dihitung oleh kode.",
+    "bring": ["Nama pengirim dan penerima", "Barang atau jasa beserta harganya", "Rekening, DP dan jatuh tempo, kalau ada"],
+    "checks": {
+      "arithmetic": "Total di file sama dengan hasil hitung ulang semua item.",
+      "stated_total": "Totalnya cocok dengan angka yang kamu sebut, kalau ada.",
+      "dates": "Jatuh tempo tidak lebih awal dari tanggal invoice.",
+      "glyphs": "Semua huruf bisa ditampilkan.",
+      "layout": "Tidak ada teks yang keluar margin atau bertumpuk.",
+      "content": "Semua data yang kamu berikan terbaca di PDF."
+    },
+    "avoid": ["Faktur pajak resmi seperti Coretax", "Penawaran, kontrak dan bukti pembayaran"]
+  },
+  "landing-page": {
+    "name": "Landing page", "file": "HTML", "alt": ["Halaman Kopi Senja dengan judul Kopi pagi siap sebelum kamu sampai, tombol WhatsApp, jam buka dan daftar menu"],
+    "result": "Satu file HTML tanpa script. Tombolnya membuka WhatsApp.",
+    "bring": ["Nama usaha dan apa yang ditawarkan", "Tujuan tombol: WhatsApp, email, telepon atau tautan", "Harga, alamat dan jam buka, kalau ada"],
+    "checks": {
+      "structure": "Struktur halaman utuh dan punya satu judul utama.",
+      "headings": "Urutan judul tidak melompat.",
+      "links": "Semua tautan memakai alamat yang diizinkan.",
+      "standalone": "Halaman tidak memuat script atau file dari situs lain.",
+      "contrast": "Kontras setiap teks minimal {minimum_contrast}:1.",
+      "content": "Semua teks yang kamu berikan muncul di halaman."
+    },
+    "avoid": ["Toko online dengan checkout atau login", "Mengubah situs yang sudah punya kode sendiri"]
+  },
+  "pitch-deck": {
+    "name": "Pitch deck", "file": "PPTX", "alt": ["Sampul deck Kasirin", "Slide masalah stok di kedai kecil", "Slide tiga langkah kerja Kasirin", "Slide angka uji coba di 12 kedai", "Slide grafik jumlah kedai aktif", "Slide perbandingan buku catatan dan Kasirin", "Slide penutup dengan permintaan dana Rp500 juta"],
+    "result": "{slides} slide dengan teks dan bentuk yang bisa kamu edit.",
+    "bring": ["Nama dan penjelasan singkat usaha", "Masalah, solusi dan angka yang kamu punya", "Permintaan ke audiens, seperti jumlah dana"],
+    "checks": {
+      "story": "Ada slide masalah dan slide solusi.",
+      "titles": "Tidak ada judul slide yang sama.",
+      "variety": "Tata letak yang sama tidak muncul lebih dari dua kali berturut-turut.",
+      "layout": "Semua teks muat tanpa mengecilkan huruf.",
+      "package": "Isi file PPTX utuh.",
+      "content": "Semua teks yang kamu berikan ada di slide."
+    },
+    "avoid": ["Mengedit PPTX yang sudah ada", "Slide yang bergantung pada foto"]
+  }
+}

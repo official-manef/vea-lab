@@ -17,6 +17,9 @@ required = {
 }
 required |= {'favicon.ico', 'favicon.svg', 'vea.svg', 'apple-touch-icon.png',
              'site.webmanifest', 'icon-192.png', 'icon-512.png'}
+make = Path(__file__).resolve().parent / 'make'
+required |= {'buat.html', 'contoh/invoice.pdf', 'contoh/landing-page.html', 'contoh/pitch-deck.pptx'}
+required |= {'contoh/' + p.name for p in make.glob('*.webp')}
 required |= {card[0] for card in identity.CARDS.values()}
 texts = ast.literal_eval((out / '_vea/data.py').read_text().split('\nTEXTS = ', 1)[1])
 required |= {'agent.md', 'sources.csv'} | {'skills/' + k + '.md' for k in texts}

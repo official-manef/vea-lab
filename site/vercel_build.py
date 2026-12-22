@@ -6,7 +6,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
-CORE = 'f0f0ad54288f8f5598d46da0bb89e2f797a4c8f1'
+CORE = '494fa879a1d9e440aa84fdb27987a9d727aef96e'
 REMOTE = 'https://github.com/rahmanef63/vea.git'
 
 
@@ -39,7 +39,8 @@ def build():
         shutil.copytree(export / '_vea', runtime)
         shutil.copyfile(export / 'api/mcp.py', runtime / 'transport.py')
         public.mkdir()
-        shutil.copytree(export / 'skills', public / 'skills')
+        for folder in ('skills', 'contoh'):
+            shutil.copytree(export / folder, public / folder)
         for file in export.iterdir():
             if file.is_file():
                 shutil.copyfile(file, public / file.name)

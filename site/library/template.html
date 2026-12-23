@@ -11,19 +11,13 @@
 <body>
 %%LOADING%%
 <a class="skip" href="#all">Skip to skills</a>
-<header><nav class="frame" aria-label="Main">
-<a class="logo" href="./" aria-label="VEA Lab home">%%SYMBOL%%VEA Lab</a>
-<div class="sections"><a href="#all" aria-current="page">Skills</a><a href="#workflows">Workflows</a>
-<a href="#sources">Sources</a><a href="/leaderboard">Benchmarks</a><a href="/buat" lang="id" hreflang="id">Buat file</a></div>
-<div class="actions"><a class="git" href="https://github.com/rahmanef63/vea">GitHub<span class="arrow" aria-hidden="true"></span></a>
-<a class="install" href="https://github.com/rahmanef63/vea/blob/main/docs/install.md"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 4 4 4-4 4m6 0h6"/></svg>Install CLI</a></div>
-</nav></header>
+%%HEADER%%
 <main class="frame">
-<section class="intro" id="planner-help">
+<section class="intro" id="about">
 <div>
 <h1>A skill library for <em>AI agents</em></h1>
 <p>VEA combines techniques from open-source projects into reusable skills. Pick one for a specific task or combine several into a workflow your agent can follow.</p>
-<div class="numbers"><a href="#all"><b>%%COUNT%%</b> skills</a><a href="#workflows"><b>%%FLOWS%%</b> workflows</a><a href="#sources"><b>94</b> sources</a></div>
+<div class="numbers"><a href="#all"><b>%%COUNT%%</b> skills</a><a href="#workflows"><b>%%FLOWS%%</b> workflows</a><a href="#sources"><b>%%SOURCES%%</b> sources</a></div>
 </div>
 <div class="try">
 <div class="line"><h2>Try it in your agent</h2><a href="/panduan" lang="id">Panduan<span class="arrow" aria-hidden="true"></span></a></div>
@@ -48,31 +42,32 @@
 <div id="empty" hidden><h3>What would you like to make or check?</h3><p>Try “audit keamanan”, “video” or a GitHub owner.</p><button>Show all skills</button></div>
 </section>
 <section id="workflows">
-<h2>Start with a workflow</h2><p>Follow a sequence from the VEA planner. Each step has its own inputs and checks.</p>
-<div id="recipes"></div><a href="/planner">Open workflow planner<span class="arrow" aria-hidden="true"></span></a>
+<h2>Start with a workflow</h2><p>Follow a sequence of skills. Each workflow has an example brief, and each step has its own inputs and checks.</p>
+<div id="recipes"></div><a href="/prompts">See %%PROMPTS%% more ready-made briefs<span class="arrow" aria-hidden="true"></span></a>
 </section>
 <section class="notes">
 <div><h2>How a skill is built</h2>
 <p>Take a code review. VEA combines debugging and review practices from three repositories into one guide. You bring a diff. Your agent traces a failure and proposes a fix with a regression test.</p>
-<p>%%MULTI%% of %%COUNT%% public skills combine multiple sources. Eight draw on one each. Check the exact repositories and revisions inside any skill.</p>
+<p>%%MULTI%% of %%COUNT%% public skills combine multiple sources. %%SINGLE%% draw on one each. Check the exact repositories and revisions inside any skill.</p>
 <a href="/guide">Quick guide<span class="arrow" aria-hidden="true"></span></a> · <a href="/prompt-studio">Prompt Studio<span class="arrow" aria-hidden="true"></span></a></div>
 <div><h2>How agents use VEA</h2>
 <p>Read the <a href="https://vea.manef.dev/agent.md">skill directory</a>. Match the task to a guide, follow its steps and report the checks performed. Combine guides in order for larger tasks. Ask for context when the goal is unclear.</p>
 <p>For “audit security” or “audit keamanan”, follow the read-only security profile in Code &amp; security review. Ask for authorized code or a redacted diff. Memory stays local.</p>
 <a href="/benchmarks">Benchmark results<span class="arrow" aria-hidden="true"></span></a> · <a href="/pilot">Pilot proposal<span class="arrow" aria-hidden="true"></span></a></div>
 </section>
-<details class="basis"><summary>Source review · 94 references</summary>
-<p>Only 29 repositories supply the 47 public guides. The full index also covers research, prompting documentation and other projects. In the core registry, 51 entries allow adaptation, 11 are reference-only and 9 have unclear or restrictive terms. The 23 prompting references are listed separately.</p>
-<p>Each guide shows the commit date and the date VEA reviewed that revision. Different skills can use different revisions of the same repository. The CSV lists the pins for each guide separately. A second reference may help with writing or design without independently validating the topic. For example, 15 guides draw on Hyperframes. Counts show where a skill came from. See the benchmarks for measured results.</p>
+<details class="basis"><summary>Source review · %%SOURCES%% references</summary>
+<p>Only %%REPOS%% repositories supply the %%COUNT%% public guides. The full index also covers research, prompting documentation and other projects. In the core registry, %%ADAPT%% entries allow adaptation, %%REFERENCE%% are reference-only and %%BLOCKED%% have unclear or restrictive terms. The %%PROMPTREFS%% prompting references are listed separately.</p>
+<p>Each guide shows the commit date and the date VEA reviewed that revision. Different skills can use different revisions of the same repository. The CSV lists the pins for each guide separately. A second reference may help with writing or design without independently validating the topic. For example, %%TOPCOUNT%% guides draw on %%TOPNAME%%. Counts show where a skill came from. See the benchmarks for measured results.</p>
 <a href="./sources.csv" download>Download the source review (CSV)</a></details>
 <vea-sources></vea-sources>
 </main>
-<footer class="frame"><span>VEA Lab · By %%BYLINE%%</span><a href="https://github.com/rahmanef63/vea">VEA on GitHub<span class="arrow" aria-hidden="true"></span></a><a href="./NOTICE.txt">Attribution</a><a href="#planner-help">Back to top ↑</a></footer>
+%%FOOTER%%
 <aside id="selection" hidden aria-label="Your workflow"><strong></strong><button id="clear">Clear</button><button id="combine" class="primary">View workflow →</button></aside>
 <dialog aria-labelledby="title"><div class="line top"><span id="eyebrow"></span><button id="close" aria-label="Close" autofocus>×</button></div><div id="detail"></div></dialog>
 <span id="announcement" role="status" aria-live="polite"></span>
 <script>%%STRIP%%</script>
 <script type="application/json" id="directory">%%DATA%%</script>
+<script>%%LEGACY%%</script>
 <script>%%ROUTER%%</script>
 <script>%%APP%%</script>
 %%NOTICES%%

@@ -93,7 +93,12 @@ for(const file of ['/agent.md','/skills/code-review.md','/skills/vea-video-clip.
 assert.equal(resolve('/api/mcp','text/markdown').file,'/api/mcp')
 console.log('Root Markdown before filesystem, HTML fallback and guide headers verified.')
 
-const pages=['planner','leaderboard','prompt-studio','guide','panduan','benchmarks','pilot','buat']
+// The sitemap and llms.txt come from the page list in discovery.py. vercel.json must serve exactly those pages.
+const pages=[...read('llms.txt').split('## Pages')[1].split('##')[0].matchAll(/\]\(https:\/\/vea\.manef\.dev\/([a-z-]*)\)/g)].map(m=>m[1]).filter(Boolean)
+assert.ok(pages.length>5)
+const served=routes.map(r=>/^\^\/\(([a-z|-]+)\)/.exec(r.src)?.[1].split('|').filter(p=>p!=='file').sort().join()).filter(Boolean)
+assert.ok(served.length)
+for(const list of served) assert.equal(list,[...pages].sort().join())
 for (const slug of pages) {
   const url='/'+slug
   assert.deepEqual(resolve(url+'.html','text/html'),{status:308,location:url})
@@ -101,15 +106,15 @@ for (const slug of pages) {
   assert.equal(file,url+'.html')
   assert.ok(read(file.slice(1)).includes('rel="canonical" href="https://vea.manef.dev'+url+'"'),url)
 }
-for (const [url,location] of [['/index.html','/'],['/lab.html','/planner'],['/lab','/planner']])
-  assert.deepEqual(resolve(url,'text/html'),{status:308,location})
+// The browser keeps the part after # when it follows these redirects, and legacy.js maps it.
+for (const url of ['/index.html','/lab.html','/lab','/planner','/planner.html'])
+  assert.deepEqual(resolve(url,'text/html'),{status:308,location:'/'})
 assert.equal(resolve('/contoh/landing-page','text/html').file,'/contoh/landing-page.html')
-assert.ok(home.includes('href="/planner"'))
 assert.ok(nav.includes('href="https://github.com/rahmanef63/vea"'))
 for(const name of ['index',...pages]){
   const html=read(name+'.html')
   assert.doesNotMatch(html,/href=["'](?:https:\/\/vea\.manef\.dev|\.)?\/[^"'#?]*\.html["'#?]/,name)
   assert.doesNotMatch(html,/["']https:\/\/github\.com\/official-manef\/vea-lab["']/,name)
-  assert.ok(!html.includes('lab.html'),name)
+  assert.ok(!/lab\.html|\/planner\b/.test(html),name)
 }
 console.log('Clean routes, redirects, canonical links and VEA repository links verified.')

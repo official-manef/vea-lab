@@ -1,56 +1,18 @@
 <!doctype html>
 <html lang="id"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data: https://vea.manef.dev/favicon.svg https://vea.manef.dev/apple-touch-icon.png; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; font-src data:; img-src data: https://vea.manef.dev/favicon.svg https://vea.manef.dev/apple-touch-icon.png; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light">
 %%META%%
-<style>
-:root{--red:#bd3c16;--ink:#1f2326;--muted:#646867;--base:#f7f7f4;--line:#d9dcd7;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
-*{box-sizing:border-box}body{color:var(--ink);background:var(--base);font:15px/1.52 Arial,Helvetica,sans-serif;margin:0}
-header{border-bottom:1px solid var(--line);background:white}
-nav,main,footer{width:min(1336px,94vw);margin:auto}nav,nav>div,.row,.brand,button,.toolbar,footer{display:flex;align-items:center}nav,footer,.row,.toolbar{justify-content:space-between;gap:12px}nav{height:68px}
-.brand{font-size:23px;font-weight:850;letter-spacing:-1.5px;gap:8px}.brand+span{border-left:1px solid var(--line);padding-left:16px;margin-left:17px;font-size:15px;letter-spacing:-.3px;font-weight:600}
-button,input,select,textarea{font:inherit;color:inherit}button,select{cursor:pointer}button{font-weight:600;border:1px solid var(--line);border-radius:9px;padding:10px 14px;gap:7px;justify-content:center;line-height:1.25;background:white;font-size:14px;min-height:42px}
-button:hover,select:hover{background:#f2f3ee;border-color:#a6aca5}button:active{transform:translateY(1px)}.soft{border:0;background:transparent;color:var(--muted);padding:8px 9px;font-size:13px}.soft:hover{color:var(--ink);background:#e8eae5}
-svg{flex-shrink:0}.primary{background:var(--ink);color:white;border-color:var(--ink)}.primary:hover{background:#393c3c}
-:focus-visible{outline:3px solid #1766be;outline-offset:3px}nav .soft{font-size:14px;color:var(--ink)}
-main{display:grid;grid-template-columns:minmax(385px,435px) minmax(0,1fr);gap:clamp(26px,4.6vw,78px);padding:36px 0 26px}
-h1,h2,h3,p{margin:0}h1{font-weight:600;font-size:clamp(34px,3vw,44px);line-height:1.1;letter-spacing:-2.2px;margin:0 0 10px}
-.muted,small{color:var(--muted)}.intro{margin-bottom:24px;max-width:39ch;font-size:15px}
-.split{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}.field{display:block;min-width:0;margin-bottom:13px}.field>span,.label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}
-select,textarea{width:100%;min-width:0;border-radius:9px;border:1px solid #cdd1cd;display:block;background:white;padding:11px 12px;line-height:1.45;font-size:15px}
-select{min-height:46px;text-overflow:ellipsis;padding-right:8px}textarea{resize:vertical;min-height:74px}textarea::placeholder{color:#747977;font-size:14px}
-#fields{border-top:1px solid var(--line);margin-top:9px;padding:10px 0 0}.field .counter{color:var(--muted);font-weight:400}.field .row{display:flex}
-h2{font-size:19px;letter-spacing:-.55px}#fields .row{margin-bottom:8px}#sample{color:var(--red);font-size:14px;padding-right:4px}#sample[hidden]{display:none}
-.privacy{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:#5e625e;margin-top:15px}.privacy svg{margin-top:2px}
-.output{background:white;border:1px solid var(--line);box-shadow:0 4px 12px #2b383205;align-self:start;min-width:0;border-radius:16px;overflow:hidden;position:sticky;top:18px}
-.bar{padding:18px 22px;border-bottom:1px solid var(--line)}
-.path{display:flex;align-items:center;gap:11px;min-width:0;font:500 14px var(--mono);color:#323631;overflow-wrap:anywhere}
-.path svg{color:var(--red)}.path strong{font-weight:500}.modes{display:flex;align-items:center;gap:5px}
-.modes button{border:0;min-height:35px;background:transparent;font-size:13px;font-weight:500;color:#656865;border-radius:6px;padding:8px 11px}.modes button[aria-pressed=true]{background:#e8eae6;color:var(--ink);font-weight:600}.modes button:hover{color:var(--ink);background:#eeefeb}
-.toolbar{padding:11px 20px;border-bottom:1px solid #e6e8e3}.meter{color:var(--muted);font:12px var(--mono);white-space:nowrap}
-pre{font:14px/1.7 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap;margin:0;tab-size:2}
-#prompt{padding:22px 27px;height:clamp(365px,calc(100vh - 360px),650px);overflow:auto;color:#282d2d;scrollbar-color:#bdc1bc transparent;scrollbar-width:thin}
-#prompt:focus-visible{outline-offset:-4px}#prompt b{color:#9f381f;font-weight:600}#prompt em{font-style:normal;background:#ffeadc;color:#783613}
-.filetools{display:flex;gap:8px}.filetools>button{white-space:nowrap}
-.bottom{border-top:1px solid var(--line);padding:9px 15px;background:#fcfcfb}.bottom .soft{font-weight:500;color:#474c47;text-align:left}
-#notice{font-size:13px;color:#276045;overflow-wrap:anywhere;margin-right:7px}#view{display:none}
-footer{border-top:1px solid var(--line);padding:18px 0 30px;font-size:13px;color:#5f6460}
-footer .soft{padding:3px 0;min-height:32px;font-weight:400}dialog{color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px;width:min(640px,93vw);max-height:85dvh}dialog::backdrop{background:#191c1c66}
-dialog .row{margin-bottom:15px}dialog h3{font-size:16px;margin:18px 0 7px}dialog a{font-weight:600;color:var(--red);text-decoration:underline;text-underline-offset:3px}dialog article{padding:12px 0;border-top:1px solid var(--line)}dialog p{font-size:14px}dialog details{margin-top:15px}dialog pre{font-size:12px}summary{cursor:pointer;font-weight:600;padding:6px 0}
-.chip{display:inline-flex;color:#396044;font-size:13px;gap:7px;align-items:center;margin-right:13px}.chip::before{content:"";width:7px;height:7px;background:#438853;border-radius:50%}
-@media(max-width:1080px){main{grid-template-columns:minmax(330px,36%) minmax(0,1fr);gap:26px}.bar{padding:14px}.path{font-size:13px}.filetools button{font-size:13px;padding:10px}#download span{display:none}.meter{font-size:11px}.toolbar{padding:10px 13px}.modes{gap:1px}#prompt{padding:22px}}
-@media(max-width:815px){main{display:block;padding:24px 0;max-width:680px}nav,main,footer{width:min(92vw,680px)}nav{height:59px}.brand{font-size:20px}.brand+span{margin-left:10px;padding-left:10px;font-size:14px}.chip{display:none}.intro{font-size:14px;margin-bottom:18px}h1{font-size:34px}#view{display:flex}.output{position:relative;top:auto;margin-top:22px;scroll-margin-top:12px}.bar{flex-wrap:wrap}.filetools{gap:6px}.path{flex:1}.path svg{display:none}.meter{display:none}.modes{justify-content:space-between;width:100%}.modes button{flex:1;min-height:40px;padding:7px 5px}#prompt{height:min(62vh,515px);font-size:13px;line-height:1.58;padding:17px}.toolbar{padding:5px 9px}.privacy{margin:10px 0 15px}.field{margin-bottom:11px}select,textarea{font-size:16px}textarea{min-height:70px}.bottom{padding:7px 8px;flex-wrap:wrap;gap:0}#notice{padding-left:8px}footer{padding-top:12px;font-size:12px}nav .soft{font-size:13px;padding:7px 4px}}
-@media(max-width:375px){.brand+span{display:none}.filetools>button svg{width:15px}.path{font-size:12px}.bar{gap:5px;padding:12px}.bar button{padding:8px}.modes button{font-size:12px}.split{gap:8px}footer{flex-wrap:wrap}}
-@media(prefers-reduced-motion:reduce){button:active{transform:none}}
-</style></head>
+<style>%%CSS%%</style></head>
 <body>
 %%LOADING%%
-<header><nav aria-label="Studio Prompt"><div><div class="brand">%%SYMBOL%%VEA</div><span>Studio Prompt</span></div>
-<div><span class="chip">Lokal</span><button class="soft" id="sources"><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>23 panduan</button></div></nav></header>
-<main>
+<a class="skip" href="#right">Langsung ke prompt</a>
+%%HEADER%%
+<main class="frame">
+<div class="studio">
 <section aria-labelledby="head">
-<h1 id="head">Racik prompt.</h1>
+<h1 id="head">Racik <em>prompt</em></h1>
 <p class="muted intro">Pilih skill, sesuaikan dengan platform, lalu salin prompt ke alat AI pilihanmu.</p>
 <label class="field"><span>Skill</span><select id="skill"></select></label><div id="skill-references"></div>
 <div class="split"><label class="field"><span>Platform</span><select id="host"></select></label><label class="field"><span>Hasil yang diminta</span><select id="format"><option value="">Sesuai skill</option><option value="json">JSON</option><option value="html">HTML</option><option value="srt">SRT</option></select></label></div>
@@ -69,110 +31,20 @@ dialog .row{margin-bottom:15px}dialog h3{font-size:16px;margin:18px 0 7px}dialog
 <button id="copy" class="primary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5q0-2-2-2H5q-2 0-2 2v9q0 2 2 2h3"/></svg><span>Salin prompt</span></button></div></div>
 <div class="toolbar"><div class="modes" role="group" aria-label="Bagian yang ditampilkan"><button data-mode="all" aria-pressed="true">Lengkap</button><button data-mode="system" aria-pressed="false">Instruksi</button><button data-mode="input" aria-pressed="false">Input</button><button data-mode="json" aria-pressed="false" title="Objek VEA untuk diintegrasikan">JSON</button></div><div class="meter" id="count"></div></div>
 <pre tabindex="0" id="prompt" aria-label="Isi prompt"></pre>
-<div class="row bottom"><button id="explain" class="soft">Panduan platform</button><span id="notice" role="status"></span></div>
+<div class="row bottom"><button id="explain" class="soft">Panduan platform</button><button id="sources" class="soft">Semua sumber</button><button id="licence" class="soft">Lisensi</button><span id="notice" role="status"></span></div>
 </section>
+</div>
+<details class="check"><summary>Cek jawaban JSON atau SRT</summary>
+<p>Tempel jawaban dari aplikasi AI. Halaman ini hanya memeriksa format. Cocokkan sendiri fakta, nama dan waktu dengan tugasmu.</p>
+<label class="field"><span>Jawaban</span><textarea id="answer" rows="5" autocomplete="off" spellcheck="false"></textarea></label>
+<div class="split"><label class="field"><span>Format jawaban</span><select id="answer-format"><option value="json">JSON</option><option value="srt">SRT</option></select></label><button id="check">Cek format</button></div>
+<p id="verdict" role="status"></p></details>
+<vea-sources></vea-sources>
 </main>
-<div style="width:min(1336px,92vw);margin:auto"><vea-sources></vea-sources></div>
-<footer><a href="/planner#studio" style="color:inherit">VEA Lab · 47 skill publik · 13 profil</a><small>Oleh <a rel="author" href="https://github.com/rahmanef63">Rahman Fakhru</a></small><button id="licence" class="soft">Lisensi &amp; atribusi</button></footer>
+%%FOOTER%%
 <dialog id="dialog" aria-labelledby="modalhead"><div class="row"><h2 id="modalhead"></h2><button id="close">Tutup</button></div><div id="inside"></div></dialog>
 <script>%%STRIP%%</script>
-<script type="application/json" id="veadata">/*__DATA__*/</script>
-<script>
-'use strict';
-const $=id=>document.getElementById(id);
-const {db,names,strings,sources,common,refs,legal}=JSON.parse($('veadata').textContent);
-const fields=['src','ctx','req'].map($), modes=[...document.querySelectorAll('[data-mode]')], draft=new Map();
-const skill=$('skill'),host=$('host'),fmt=$('format'),box=$('prompt'),note=$('notice'),panel=$('inside'),dlg=$('dialog');
-const examples={
-'vea-data-funnel':['D1 · 120 masuk, 72 mulai checkout, 36 selesai. D2 · Tidak ada peserta pada kelompok B.','Per orang, satu minggu lengkap, urutan masuk lalu checkout lalu selesai. Nyatakan rasio dari 0 sampai 1.','Hitung checkout_to_finish, overall dan group_b. Gunakan null bila penyebut nol.'],
-'code-review':['D1 · search.js menampilkan semua respons begitu diterima. D2 · Hanya hasil pencarian terakhir yang boleh ditampilkan.','Permintaan “cat” dimulai dahulu. Permintaan “car” dimulai belakangan dan selesai lebih dulu.','Jelaskan satu urutan kegagalan dan satu uji regresi dalam bahasa Indonesia.'],
-'vea-video-analyze':['T1 · 00:04–00:07 “Select Export.” Hanya transkrip yang tersedia.','Pisahkan pengamatan visual dan ucapan menurut rentang waktu.','Apa yang bisa dikonfirmasi tentang kamera dan ucapan pada rentang itu?'],
-'vea-design-ui':['R1 · Tabel berisi nama model, kondisi pengujian, nilai dan jumlah sampel.','Pembaca ingin membandingkan dua model di layar 390 px atau 1440 px. Nama model terpanjang berisi 42 karakter.','Susun hierarki tabel dan perilaku saat skor seri serta saat filter tidak menemukan hasil. Jelaskan cara menguji navigasi papan ketik.'],
-'vea-video-generate':['R1 · Foto produk berupa cangkir kopi putih dengan label biru, disetujui untuk konsep.','Satu adegan 5 detik tanpa suara. Label dan bentuk cangkir harus tetap sama.','Buat prompt untuk gerakan kamera mendekat perlahan saat uap naik. Hanya teks untuk ditinjau. Jangan jalankan render.']
-};
-let id='vea-data-funnel',mode='all',text='';
-for (const [v,k] of Object.entries(db).sort((a,b)=>a[1].title.localeCompare(b[1].title,'id'))) skill.add(new Option(k.title+'  ·  '+v.replace(/^vea-/,''),v));
-for (const [k,v] of Object.entries(names)) host.add(new Option(v,k));
-skill.value=id;host.value='claude';fmt.value='json';
-function values(){return fields.map(t=>t.value)}
-function setFields(arr){fields.forEach((n,i)=>n.value=arr[i]||'')}
-function node(parent,tag,txt){const n=document.createElement(tag);n.textContent=txt;parent.append(n);return n}
-function escapeTag(s){return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
-function render(scroll=true){
- const sourceEl=$('skill-references');
- if(sourceEl.dataset.skill!==id){sourceEl.innerHTML=window.VEASourceRefs.render(id,true);sourceEl.dataset.skill=id}
-
- const provider=host.value, [parts,i]=db[id].templates[provider][fmt.value], instructions=parts.map(p=>strings[p]).join('\n\n');
- let j=0;
- const input=strings[i].replace(/\[([^\]]+)\]/g, (all,placeholder)=>{
-    const hints=[
-      ({cohere:'ID dokumen dan bagian yang mendukung jawaban',copilot:'File, fungsi, dan tes yang relevan',gemini:'Sumber beserta halaman atau penanda waktu',azure:'Kebijakan resmi, cakupan, dan masa berlaku'})[provider]||'Materi yang boleh dipakai beserta ID sumber',
-      db[id].context,
-      ({openai:'Tujuan, audiens, dan kriteria keberhasilan',copilot:'Perubahan, batasan, dan kasus regresi',mistral:'Tujuan, label, dan contoh',bedrock:'Pola hasil dan aturan untuk data kosong',qwen:'Tujuan, izin alat, dan kapan harus berhenti',grok:'Tujuan, skema, dan makna nilai',deepseek:fmt.value==='json'?'Tujuan, batasan, dan contoh struktur JSON':''})[provider]||'Tujuan, batasan, dan audiens'
-    ];
-    const field=fields[j];field.placeholder=hints[j++];
-    return field.value.trim()?provider==='claude'?escapeTag(field.value):field.value:all;
- });
- const obj={skill_id:id,provider:provider||'portable',instructions,input};
- text=({all:instructions+'\n\n'+input,system:instructions,input,json:JSON.stringify(obj,null,2)})[mode];
- const pos=box.scrollTop;box.replaceChildren();
- if(mode==='json')box.textContent=text;
- else for(const s of text.split(/(^#{1,3} [^\n]+|^\*\*Check the result\.\*\*|^\d+\. |\[[^\]\n]+\])/gm)){
-    if(s.startsWith('#')||s.startsWith('**')||/^\d+\. $/.test(s))node(box,'b',s);
-    else if(s.startsWith('['))node(box,'em',s);else box.append(document.createTextNode(s));
- }
- $('filename').textContent=id.replace(/^vea-/,'')+(mode==='json'?'.json':'.txt');
- $('count').textContent=Array.from(text).length.toLocaleString('id')+' karakter';
- $('sample').hidden=!examples[id]||values().some(v=>v.trim());
- $('explain').textContent=names[provider]+' · Lihat panduan dan sumber';
- $('copy').querySelector('span').textContent=({all:'Salin prompt',input:'Salin input',system:'Salin instruksi',json:'Salin JSON'})[mode];
- note.textContent='';box.scrollTop=scroll?0:pos;
-}
-function choose(next){
- mode=next;
- modes.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.mode===mode)));render()
-}
-modes.forEach(b=>b.onclick=()=>choose(b.dataset.mode));
-skill.onchange=()=>{
- draft.set(id,{values:values(),format:fmt.value});id=skill.value;
- const saved=draft.get(id);setFields(saved?.values||[]);
- fmt.value=saved?.format??({'vea-data-funnel':'json','vea-code-frontend':'html','vea-video-caption':'srt'}[id]||'');choose('all')
-};
-host.onchange=fmt.onchange=()=>render();
-fields.forEach(f=>f.oninput=()=>{if(mode==='system')choose('input');else render(false);if(mode==='all')box.scrollTop=box.scrollHeight});
-$('sample').onclick=()=>{setFields(examples[id]);choose('all');box.scrollTop=box.scrollHeight;note.textContent='Contoh fiktif siap disunting.';$('src').focus()};
-$('clear').onclick=()=>{setFields([]);choose('all');$('src').focus()};
-$('view').onclick=()=>{box.focus({preventScroll:true});$('right').scrollIntoView({block:'start'})};
-$('copy').onclick=async()=>{
- const active=text;
- try{await navigator.clipboard.writeText(active);if(active===text)note.textContent='Disalin.'}
- catch{box.focus();const s=getSelection();s.removeAllRanges();const r=document.createRange();r.selectNodeContents(box);s.addRange(r);note.textContent='Teks dipilih. Tekan Ctrl+C atau ⌘C.'}
-};
-$('download').onclick=()=>{
- const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:mode==='json'?'application/json':'text/plain'}));
- a.href=url;a.download='vea-'+(host.value||'universal')+'-'+mode+'-'+$('filename').textContent;
- document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)
-};
-function info(kind){
- panel.replaceChildren();$('modalhead').textContent=kind==='legal'?'Lisensi dan atribusi':kind==='all'?'Sumber resmi':db[id].title;
- if(kind==='legal'){
-   for(const [title,body] of Object.entries(legal)){const d=node(panel,'details','');node(d,'summary',title);node(d,'pre',body)}
- }else{
-   if(kind!=='all'){
-     node(panel,'p',names[host.value]+' · '+id);
-     node(panel,'p','Gunakan kolom Instruksi untuk aturan tetap dan Input untuk bahan tugas. JSON di pratinjau berisi kedua bagian. Format hasil di formulir mengatur jawaban yang diminta.');
-     node(panel,'h3','Rujukan skill dan platform')
-   }
-   node(panel,'p','Ditinjau 19 Desember 2026. Tautan membuka dokumentasi daring. Saran disesuaikan untuk VEA, tanpa menguji keluaran model.');
-   const keys=kind==='all'?Object.keys(sources):new Set([...db[id].refs,...(refs[host.value]||[]),...common]);
-   for(const k of keys){
-     const ref=sources[k],row=node(panel,'article',''),a=node(row,'a',ref.source+'');
-     a.href=ref.url;a.target='_blank';a.rel='noreferrer noopener';node(row,'p',ref.practice);
-     if(ref.sample!=='response body')node(row,'small','Ditinjau dari cuplikan terindeks.')
-   }
- }
- dlg.showModal();dlg.scrollTop=0;$('close').focus()
-}
-$('close').onclick=()=>dlg.close();$('licence').onclick=()=>info('legal');$('sources').onclick=()=>info('all');$('explain').onclick=()=>info('current');
-render();
-</script></body></html>
+<script type="application/json" id="veadata">%%DATA%%</script>
+<script>%%CHECK%%</script>
+<script>%%APP%%</script>%%NOTICES%%
+</body></html>

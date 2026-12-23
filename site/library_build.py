@@ -1,14 +1,14 @@
 """Build the web directory and agent instructions from one verified VEA catalog."""
 from html import escape
-import base64
+from collections import Counter
 import csv
 import json
 from pathlib import Path
 import re
 
 import discovery
-import identity
-from public_views import inline, load, read, skill_sources, source_script
+import shell
+from public_views import inline, load, read, reference_rows, skill_sources, source_script
 
 HERE = Path(__file__).resolve().parent
 LIB = HERE / 'library'
@@ -63,7 +63,7 @@ user consent. Do not fetch, store or publish private memory through this website
 """
 
 
-def directory(core, graph, engine, texts):
+def directory(core, graph, engine, texts, cases):
     credits = skill_sources(core)
     sources = credits['skills']
     practice = load(core / 'registry/adaptations.json')
@@ -87,7 +87,9 @@ def directory(core, graph, engine, texts):
         stages = engine.plan(graph, key, profile='core')['stages']
         assert all(k in skills for stage in stages for k in stage)
         title, *aliases = names.split('|')
-        flows[key] = dict(title=title, aliases=aliases, stages=stages)
+        case = cases[key]
+        flows[key] = dict(title=title, aliases=aliases, stages=stages,
+                          example=dict(en=case['brief'], id=case['prompt_id'], sample=case['sample'], check=case['check']))
     return skills, flows
 
 
@@ -131,19 +133,20 @@ def row(key, item):
 </article>"""
 
 
-def shared():
-    """Styles with embedded fonts, and the font notices, for every page in this design."""
-    overview = HERE / 'overview'
-    base = read(overview / 'leaderboard.css').splitlines()
-    css = '\n'.join(base[:7]) + '\n' + read(LIB / 'style.css')
-    for face in ('newsreader', 'newsreader-italic', 'dm-sans'):
-        data = base64.b64encode((overview / (face + '.woff2')).read_bytes()).decode('ascii')
-        css = css.replace('%%' + face + '%%', data)
-    return css, '<!-- dmsans' + read(overview / 'template.html').split('<!-- dmsans', 1)[1].split('-->', 1)[0] + '-->'
+def review(core, skills):
+    """Counts for the source review, taken from the registers."""
+    rows = reference_rows(core)
+    rights = Counter(row[3] for row in rows if row[0] != 'prompt')
+    used = Counter((owner, repo) for item in skills.values() for owner, repo in {(o, r) for o, r, _ in item['repos']})
+    (top, count), = used.most_common(1)
+    return dict(SOURCES=len(rows), PROMPTREFS=sum(row[0] == 'prompt' for row in rows), REPOS=len(used),
+                ADAPT=rights['permitted_adapt'], REFERENCE=rights['permitted_reference_only'],
+                BLOCKED=rights['blocked_unclear_rights'] + rights['blocked_restrictive'],
+                TOPNAME=escape('/'.join(top)), TOPCOUNT=count)
 
 
-def write(out, core, graph, engine, texts, version):
-    skills, flows = directory(core, graph, engine, texts)
+def write(out, core, graph, engine, texts, version, cases, prompts):
+    skills, flows = directory(core, graph, engine, texts, cases)
     write_guides(out, texts, skills, flows, version)
     # A shared repository can supply different audited revisions to different skills.
     with (LIB / 'sources.csv').open(encoding='utf8', newline='') as source, (
@@ -163,19 +166,13 @@ def write(out, core, graph, engine, texts, version):
                 record.update(checked_utc=checked['reviewed_utc'], default_head_at_check=checked['revision'],
                               review_notes='See public_skill_pins for the latest review per guide. The registry revision remains the baseline.')
             writer.writerow(dict(record, public_skill_pins=json.dumps(pins, separators=(',', ':'))))
-    css, notices = shared()
-    parts = {
-        'META': discovery.head('', library=True), 'SYMBOL': identity.SYMBOL,
-        'LOADING': identity.loading('Loading skills…'),
-        'NOTICES': notices,
-        'CSS': css, 'ROWS': '\n'.join(row(k, i) for k, i in skills.items()),
-        'COUNT': str(len(skills)), 'FLOWS': str(len(flows)),
-        'MULTI': str(sum(len(i['repos']) > 1 for i in skills.values())),
-        'BYLINE': discovery.BYLINE + discovery.support_link(),
-        'STRIP': source_script(core).replace('window.VEASourceRefs = {', 'window.VEASourceRefs = {photo,'),
-        'DATA': inline(dict(skills=skills, flows=flows)),
-        'ROUTER': read(LIB / 'router.js'), 'APP': read(LIB / 'app.js'),
-    }
-    template = read(LIB / 'template.html')
-    (out / 'index.html').write_text(re.sub(r'%%([A-Z]+)%%', lambda m: parts[m[1]], template), encoding='utf8')
-    return {'agent.md', 'sources.csv'} | {'skills/' + k + '.md' for k in skills}
+    multi = sum(len(item['repos']) > 1 for item in skills.values())
+    facts = dict(skills=len(skills), prompts=len(prompts))
+    parts = dict(review(core, skills), COUNT=len(skills), FLOWS=len(flows), PROMPTS=len(prompts), MULTI=multi, SINGLE=len(skills) - multi)
+    page = shell.render('', 'library/template.html', 'library/style.css', loading='Loading skills…', facts=facts,
+                        ROWS='\n'.join(row(k, i) for k, i in skills.items()),
+                        STRIP=source_script(core).replace('window.VEASourceRefs = {', 'window.VEASourceRefs = {photo,'),
+                        DATA=inline(dict(skills=skills, flows=flows)), LEGACY=read(LIB / 'legacy.js'),
+                        ROUTER=read(LIB / 'router.js'), APP=read(LIB / 'app.js'), **{k: str(v) for k, v in parts.items()})
+    (out / 'index.html').write_text(page, encoding='utf8')
+    return {'agent.md', 'sources.csv'} | {'skills/' + k + '.md' for k in skills}, skills, facts

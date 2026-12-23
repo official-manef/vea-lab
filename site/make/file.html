@@ -18,10 +18,7 @@
 </style>
 </head>
 <body>
-<header><nav class="frame" aria-label="Utama">
-<a class="logo" href="/" aria-label="Beranda VEA Lab">%%SYMBOL%%VEA Lab</a>
-<div class="actions"><a class="install" href="/buat">Buat file</a></div>
-</nav></header>
+%%HEADER%%
 <main class="frame ready">
 <h1 id="title">Menyiapkan filemu</h1>
 <p id="state" role="status">Biasanya selesai dalam beberapa detik.</p>
@@ -31,7 +28,7 @@
 <p class="note">Isi file ditulis oleh orang yang membuatnya, bukan oleh VEA Lab. Siapa pun yang punya tautan ini bisa membukanya.</p>
 <div id="view"></div>
 </main>
-<footer class="frame"><span>VEA Lab · Oleh %%BYLINE%%</span><a href="/NOTICE.txt">Atribusi</a></footer>
+%%FOOTER%%
 <script>
 const at = id => document.getElementById(id)
 const types = {pdf: 'application/pdf', html: 'text/html', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation'}

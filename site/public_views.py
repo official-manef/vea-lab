@@ -1,7 +1,7 @@
 """Build the client-only views from approved, local VEA sources."""
 import base64
-import discovery
-import identity
+import chat
+import shell
 import json
 import re
 from pathlib import Path
@@ -151,10 +151,11 @@ def source_script(core):
             .replace('/*__CREDITS__*/{}', inline(skill_sources(core))))
 
 
-def prompt_studio(core, vea, strip):
+def prompt_studio(core, vea):
     import vea_prompt
     folder = HERE / 'prompt_studio'
     labels = load(folder / 'id.json')
+    briefs = {key: brief for key, _, _, brief in chat.examples()}
     reg = load(core / 'registry/prompt-sources.json')
     graph = vea.graph()
     if set(labels) != set(graph) - {'memory'} or set(HOSTS) - {''} != set(vea_prompt.GUIDANCE):
@@ -180,11 +181,11 @@ def prompt_studio(core, vea, strip):
                 sections = result['instructions'].split('\n\n')
                 variants[fmt] = [[intern(t) for t in sections], intern(result['input'])]
             templates[host] = variants
-        db[key] = dict(label, refs=reg['skills'][key], templates=templates)
+        db[key] = dict(label, brief=briefs[key], refs=reg['skills'][key], templates=templates)
     data = dict(db=db, names=HOSTS, sources=reg['sources'], refs=reg['profiles'],
                 common=reg['common'], strings=list(strings), legal=legal)
-    return (read(folder / 'template.html').replace('%%META%%', discovery.head('prompt-studio')).replace('/*__DATA__*/', inline(data))
-            .replace('%%LOADING%%', identity.loading('Memuat Studio…')).replace('%%STRIP%%', strip))
+    return shell.render('prompt-studio', 'prompt_studio/template.html', 'prompt_studio/style.css', loading='Memuat Studio…',
+                        DATA=inline(data), STRIP=source_script(core), CHECK=read(folder / 'check.js'), APP=read(folder / 'app.js'))
 
 
 def public_results(evidence):
@@ -218,25 +219,8 @@ def public_results(evidence):
     return dict(study=result, tasks=load(base / 'tasks.json'), news=evidence['changes'][:7])
 
 
-def overview(evidence, strip):
-    meta = discovery.head('leaderboard')
+def leaderboard(core, evidence):
     folder = HERE / 'overview'
-    css = read(folder / 'leaderboard.css')
-    for name in ('newsreader', 'newsreader-italic', 'dm-sans'):
-        encoded = base64.b64encode((folder / (name + '.woff2')).read_bytes()).decode('ascii')
-        css = css.replace('%%' + name + '%%', encoded)
     script = read(folder / 'leaderboard.js').replace('/*__DATA__*/{}', inline(public_results(evidence)))
-    return (read(folder / 'template.html').replace('%%CSS%%', css)
-            .replace('%%META%%', meta).replace('%%LOADING%%', identity.loading('Loading leaderboard…'))
-            .replace('%%STRIP%%', strip).replace('%%OVERVIEW%%', script))
-
-
-def compile_views(core, vea, evidence):
-    strip = source_script(core)
-    views = {'leaderboard.html': overview(evidence, strip),
-             'prompt-studio.html': prompt_studio(core, vea, strip)}
-    for name, html in views.items():
-        views[name] = html = html.replace('%%SYMBOL%%', identity.SYMBOL)
-        if '%%' in html or '<vea-sources>' not in html:
-            raise ValueError('Incomplete view ' + name)
-    return views
+    return shell.render('leaderboard', 'overview/template.html', 'overview/leaderboard.css', loading='Loading leaderboard…',
+                        STRIP=source_script(core), LEGACY=read(HERE / 'library/legacy.js'), OVERVIEW=script)

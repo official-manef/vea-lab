@@ -1,0 +1,62 @@
+.studio{display:grid;grid-template-columns:minmax(370px,430px) minmax(0,1fr);gap:clamp(26px,4.6vw,72px);padding:44px 0 28px}
+.studio h1{font-size:clamp(42px,4.2vw,58px);margin-bottom:10px}
+.studio h2,dialog h2{font-size:23px}
+.studio button,.check button,dialog button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 14px;border:1px solid #cfc6bc;border-radius:8px;background:white;font-weight:600}
+.studio button:hover,.check button:hover,dialog button:hover{background:#efe8e0}
+.studio .soft{border:0;background:transparent;color:var(--muted);font-size:13px;padding:8px 9px;text-align:left}
+.studio .soft:hover{color:var(--ink);background:var(--soft)}
+.studio .primary{background:var(--ink);color:white;border-color:var(--ink)}
+.studio .primary:hover{background:#554c44}
+.row,.toolbar,.path,.modes,.filetools{display:flex;align-items:center}
+.row,.toolbar{justify-content:space-between;gap:12px}
+.muted{color:var(--muted)}
+.studio .intro{margin-bottom:24px;max-width:39ch;font-size:17px;line-height:1.55}
+.split{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
+.field{display:block;min-width:0;margin-bottom:13px}
+.field>span{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.field select,.field textarea{display:block;width:100%;border:1px solid #d5cdc4;border-radius:8px;background:white;padding:11px 12px;font-size:15px;line-height:1.45}
+.field select{min-height:46px;text-overflow:ellipsis;cursor:pointer}
+.field textarea{resize:vertical;min-height:74px}
+textarea:focus-visible{outline:2px solid #116fc4;outline-offset:2px}
+textarea::placeholder{color:var(--muted);font-size:14px}
+#fields{border-top:1px solid #e7e2dc;margin-top:9px;padding-top:10px}
+#fields .row{margin-bottom:8px}
+#sample{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.privacy{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--muted);margin-top:15px}
+.privacy svg{margin-top:2px}
+.output{background:white;border:1px solid #e6e1db;border-radius:12px;overflow:hidden;align-self:start;min-width:0;position:sticky;top:18px}
+.bar{padding:16px 20px;border-bottom:1px solid #e6e1db}
+.path{gap:11px;min-width:0;font:500 14px var(--mono);overflow-wrap:anywhere}
+.path strong{font-weight:500}
+.filetools{gap:8px}
+.studio .modes{gap:5px}
+.studio .modes button{border:0;min-height:36px;background:transparent;font-size:13px;font-weight:500;color:var(--muted);padding:8px 11px}
+.studio .modes button:hover{background:var(--soft);color:var(--ink)}
+.studio .modes button[aria-pressed=true]{background:var(--select);color:var(--ink);font-weight:600}
+.toolbar{padding:10px 18px;border-bottom:1px solid #eeeae5}
+.meter{color:var(--muted);font:12px var(--mono);white-space:nowrap}
+.studio pre,dialog pre{font:14px/1.7 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap;margin:0;tab-size:2}
+#prompt{padding:22px 26px;height:clamp(365px,calc(100vh - 330px),650px);overflow:auto;scrollbar-width:thin}
+#prompt:focus-visible{outline-offset:-4px}
+#prompt b{font-weight:700}
+#prompt em{font-style:normal;background:var(--select)}
+.bottom{border-top:1px solid #e6e1db;padding:8px 12px;flex-wrap:wrap;gap:0 4px;justify-content:flex-start}
+#notice{font-size:13px;color:var(--green);margin-left:auto;padding-right:8px;overflow-wrap:anywhere}
+.studio #view{display:none}
+.check{border-block:1px solid #e7e2dc;padding:14px 0;margin-top:10px}
+.check>:not(summary){max-width:640px}
+.check summary,dialog summary{cursor:pointer;font-weight:600;font-size:15px;min-height:28px}
+.check p{margin:8px 0 14px}
+.check .split{align-items:end}
+.check .split button{margin-bottom:13px;min-height:46px}
+dialog{color:var(--ink);border:1px solid #e6e1db;border-radius:12px;padding:20px 24px;width:min(640px,93vw);max-height:85dvh}
+dialog::backdrop{background:#261b1466}
+dialog .row{margin-bottom:15px}
+dialog h3{font-size:18px;margin:18px 0 7px}
+dialog a{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+dialog article{padding:12px 0;border-top:1px solid #e7e2dc}
+dialog details{margin-top:15px}
+dialog pre{font-size:12px}
+@media(max-width:1080px){.studio{grid-template-columns:minmax(320px,36%) minmax(0,1fr);gap:26px}.bar{padding:14px}.path{font-size:13px}#download span{display:none}#prompt{padding:20px}}
+@media(max-width:860px){.studio{display:block;padding:28px 0}.studio #view{display:flex}.output{position:relative;top:auto;margin-top:22px;scroll-margin-top:12px}.bar{flex-wrap:wrap}.path{flex:1}.path svg,.meter{display:none}.modes{justify-content:space-between;width:100%}.modes button{flex:1}#prompt{height:min(62vh,515px);font-size:13px;padding:17px}.field select,.field textarea{font-size:16px}.studio button,.check button,dialog button{min-height:44px}}
+@media(max-width:375px){.studio .modes button{font-size:12px;padding:7px 4px}.filetools button{padding:8px}}

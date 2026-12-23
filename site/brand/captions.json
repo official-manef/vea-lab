@@ -1,6 +1,6 @@
 {
   "index": ["A skill library", "for AI agents"],
-  "planner": ["Plan your", "AI workflow"],
+  "prompts": ["Ready briefs", "for AI agents"],
   "guide": ["Your first", "VEA workflow"],
   "panduan": ["Alur kerja", "pertama di VEA"],
   "leaderboard": ["Compare", "model results"],

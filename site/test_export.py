@@ -1,16 +1,20 @@
 """Check the public Vercel export from site/package.py without network access."""
 import ast
 import csv
+import discovery
 import json
 import identity
 import re
 import sys
 from pathlib import Path
+from zipfile import ZipFile
+
+import build_evidence
 
 out = Path(sys.argv[1]).resolve()
 required = {
-    'planner.html', 'leaderboard.html', 'prompt-studio.html', 'benchmarks.html', 'pilot.html', 'guide.html', 'panduan.html', 'sitemap.xml', 'robots.txt', 'llms.txt', 'vea-lab.png',
-    'index.html', 'LICENSE.txt', 'NOTICE.txt', 'LICENSE-APACHE-2.0.txt',
+    'sitemap.xml', 'robots.txt', 'llms.txt', 'vea-lab.png',
+    'vea-chat.zip', 'LICENSE.txt', 'NOTICE.txt', 'LICENSE-APACHE-2.0.txt',
     'api/mcp.py', 'api/compact.py',
     '_vea/__init__.py', '_vea/data.py', '_vea/vea_rank.py', '_vea/vea_engine.py',
     '_vea/vea_mcp.py', '_vea/vea_cases.py',
@@ -22,7 +26,8 @@ required |= {'file.html', 'api/make.py', 'api/file.py', '_vea/make_transport.py'
 required |= {'_vea/maker/' + n + '.py' for n in ('__init__', 'deck', 'invoice', 'metrics', 'page', 'rules', 'server')}
 required |= {f'_vea/maker/skills/{s}/{n}' for s in ('invoice', 'landing-page', 'pitch-deck') for n in ('SKILL.md', 'schema.json', 'rules.json', 'example.json')}
 required |= {'_vea/maker/skills/palette.json'}
-required |= {'buat.html', 'contoh/invoice.pdf', 'contoh/landing-page.html', 'contoh/pitch-deck.pptx'}
+required |= {(p or 'index') + '.html' for p in discovery.PAGES}
+required |= {'contoh/invoice.pdf', 'contoh/landing-page.html', 'contoh/pitch-deck.pptx'}
 required |= {'contoh/' + p.name for p in make.glob('*.webp')}
 required |= {card[0] for card in identity.CARDS.values()}
 texts = ast.literal_eval((out / '_vea/data.py').read_text().split('\nTEXTS = ', 1)[1])
@@ -33,38 +38,38 @@ assert not any('__pycache__' in p.parts or p.suffix in ('.pyc', '.env') or p.nam
                for p in out.rglob('*')), 'cache or hidden private file in export'
 
 home = (out / 'index.html').read_text(encoding='utf8')
-html = (out / 'planner.html').read_text(encoding='utf8')
-assert 'noindex,follow' in html and 'noindex' not in home
+board = (out / 'leaderboard.html').read_text(encoding='utf8')
+assert 'noindex,follow' in board and 'noindex' not in home
 assert '<meta name="theme-color" content="#fcfaf8">' in home and '%%' not in home
-assert '<vea-sources>' in home and 'id="directory"' in home and 'const RAW=' not in home and 'const DATA=' not in home
-assert '%%' not in html, 'unreplaced template placeholder'
-assert not re.search(r'<script[^>]+\bsrc\s*=', html, re.I), 'external script tag in standalone export'
-assert not re.search(r'<link[^>]+rel=["\']?stylesheet', html, re.I), 'external stylesheet in standalone export'
-for token in ('const DATA=', 'window.VEAR', 'evidence', 'rona', 'three-files', 'compare', 'methodology'):
-    assert token in html, 'missing built token: ' + token
-for forbidden in ('session_token', 'api_key', 'BEGIN PRIVATE KEY', 'OLLAMA_API_KEY', 'GITHUB_TOKEN'):
-    assert forbidden not in html and forbidden not in home, 'private token leaked: ' + forbidden
-assert 'raw restricted' in html, 'restricted-access marker missing'
+assert '<vea-sources>' in home and 'id="directory"' in home and 'const RAW=' not in home
+for path in discovery.PAGES:
+    name = (path or 'index') + '.html'
+    html = (out / name).read_text(encoding='utf8')
+    assert not re.search(r'%%[A-Za-z-]+%%', html), 'unreplaced template placeholder in ' + name
+    assert not re.search(r'<script[^>]+\bsrc\s*=', html, re.I), 'external script in ' + name
+    assert not re.search(r'<link[^>]+rel=["\']?stylesheet', html, re.I), 'external stylesheet in ' + name
+    for forbidden in ('session_token', 'api_key', 'BEGIN PRIVATE KEY', 'OLLAMA_API_KEY', 'GITHUB_TOKEN'):
+        assert forbidden not in html, 'private token leaked: ' + forbidden + ' in ' + name
 for name in ('api/mcp.py', 'api/compact.py'):
     text = (out / name).read_text(encoding='utf8')
     assert 'GRAPH' in text and 'TEXTS' in text
 assert (out / 'api/compact.py').read_text(encoding='utf8').count('compact=True') == 1
 assert (out / 'api/mcp.py').read_text(encoding='utf8').count('compact=False') == 1
-print('Export checks passed: %d files, standalone index.html' % len(actual))
+print('Export checks passed: %d files, %d standalone pages' % (len(actual), len(discovery.PAGES)))
 
 # The new views share the same sources, guides and original study measurements.
 def embedded(source, prefix):
     return json.JSONDecoder().raw_decode(source.split(prefix,1)[1])[0]
 
 def page(name):
-    assert f'href="/{Path(name).stem}"' in html, 'missing Lab navigation link'
+    assert f'href="/{Path(name).stem}"' in home, 'missing Lab navigation link'
     content=(out/name).read_text(encoding='utf8')
     assert '%%' not in content and '<vea-sources>' in content
     assert not re.search(r'<script[^>]+\bsrc\s*=', content, re.I)
     assert embedded(content, '(() => {\n  const sources = ') == refs
     return content
 
-refs=embedded(html, '(() => {\n  const sources = ')
+refs=embedded(home, '(() => {\n  const sources = ')
 assert len(refs)==len({r[2] for r in refs})==94
 with (out / 'sources.csv').open(encoding='utf8') as handle:
     audit = list(csv.DictReader(handle))
@@ -74,7 +79,7 @@ assert 'Copyright 2020 The Newsreader Project Authors' in home
 assert all(r[2].startswith('https://') for r in refs)
 assert {k:sum(row[0]==k for row in refs) for k in ('method','skill','prompt')}=={'method':22,'skill':49,'prompt':23}
 studio=embedded(page('prompt-studio.html'),'<script type="application/json" id="veadata">')
-assert set(studio['db'])==set(embedded(html,'const DATA=')['skills'])-{'memory'}
+assert set(studio['db'])==set(texts)
 assert len(studio['db'])==47 and len(studio['names'])==14
 for row in studio['db'].values():
     assert row['templates'].keys()==studio['names'].keys()
@@ -110,8 +115,7 @@ assert len(motion['repos']) == 2 and all(d[0] == '2026-12-21' for d in motion['d
 assert motion['repos'][0][2] != directory['skills']['vea-code-animation']['repos'][0][2]
 assert 'Defensive security review' in (out/'skills/code-review.md').read_text()
 assert embedded(home, '(() => {\n  const sources = ') == refs
-assert home.split('<style>',1)[1].splitlines()[:7] == page('leaderboard.html').split('<style>',1)[1].splitlines()[:7]
-evidence=embedded(html,'const DATA=')['evidence']
+evidence=build_evidence.build(Path(__file__).resolve().parent)
 assert set(overview['study'])==set(evidence['studies'])
 for key, study in overview['study'].items():
     source=evidence['studies'][key]
@@ -125,8 +129,8 @@ print('All 94 sources, six published studies and 47 public prompt skills verifie
 
 # Keep upstream adaptation links and the reviewed source list distinct.
 import base64
-credits = embedded(html, 'const credits = ')
-assert set(credits['skills']) == set(embedded(html, 'const DATA=')['skills'])
+credits = embedded(home, 'const credits = ')
+assert set(credits['skills']) - {'memory'} == set(texts)
 assert all(rows and len(rows) == len({tuple(row) for row in rows}) for rows in credits['skills'].values())
 owners = set()
 for rows in credits['skills'].values():
@@ -155,5 +159,18 @@ for name in ('index.html','leaderboard.html','prompt-studio.html'):
     view = (out/name).read_text(encoding='utf8')
     assert embedded(view, 'const credits = ') == credits
     assert 'Rahman Fakhru' in view
-assert 'data:image/jpeg;base64,' in html and 'prefers-reduced-motion:reduce' in html
+assert 'data:image/jpeg;base64,' in home and 'prefers-reduced-motion:reduce' in home
 print('Skill source pins, local thumbnails and bylines verified')
+
+# The counts written on the home page come from the same registers.
+text = re.sub(r'<[^>]+>', '', home)
+rights = [r['registry_rights'] for r in audit if r['type'] != 'prompt'] if 'type' in audit[0] else [r[3] for r in refs if r[0] != 'prompt']
+used = {(o, r) for i in directory['skills'].values() for o, r, _ in i['repos']}
+for claim in (f'{len(refs)} sources', f'{len(used)} repositories supply the {len(texts)} public guides',
+              f"{rights.count('permitted_adapt')} entries allow adaptation"):
+    assert claim in text, claim
+assert all(flow['example']['en'] and flow['example']['id'] and flow['example']['check'] for flow in directory['flows'].values())
+with ZipFile(out / 'vea-chat.zip') as chat:
+    names = set(chat.namelist())
+assert {f'vea-chat/guides/{k}.md' for k in texts} | {'vea-chat/SKILL.md', 'vea-chat/LICENSE.txt'} <= names and 'vea-chat/guides/memory.md' not in names
+print('Page counts, workflow examples and the chat package verified')

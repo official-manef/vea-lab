@@ -61,21 +61,21 @@
       }
     },
     {
-      "src": "^/lab(?:\\.html)?$",
+      "src": "^/(?:lab|planner)(?:\\.html)?$",
       "status": 308,
       "headers": {
-        "Location": "/planner"
+        "Location": "/"
       }
     },
     {
-      "src": "^/(planner|leaderboard|prompt-studio|guide|panduan|buat|file|benchmarks|pilot)\\.html$",
+      "src": "^/(prompts|leaderboard|prompt-studio|guide|panduan|buat|file|benchmarks|pilot)\\.html$",
       "status": 308,
       "headers": {
         "Location": "/$1"
       }
     },
     {
-      "src": "^/(planner|leaderboard|prompt-studio|guide|panduan|buat|file|benchmarks|pilot)$",
+      "src": "^/(prompts|leaderboard|prompt-studio|guide|panduan|buat|file|benchmarks|pilot)$",
       "dest": "/$1.html"
     },
     {

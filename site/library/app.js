@@ -35,11 +35,16 @@
        ${window.VEASourceRefs.render(id)}`)
     if (back) $('#return').onclick=back
   }
-  function workflow(title, stages, instruction) {
-    const restart=()=>workflow(title,stages,instruction)
+  const example = e => !e ? '' : `<details class="example"><summary>Example brief and result</summary>
+    <div class="command"><span id="brief">${plain(e.en)}</span><button data-copy="brief">Copy</button></div>
+    <div class="command"><span id="brief-id" lang="id">${plain(e.id)}</span><button data-copy="brief-id">Copy</button></div>
+    <h3>Illustrative result</h3><p>${plain(e.sample)}</p><h3>How to check it</h3><p>${plain(e.check)}</p>
+    <p class="aside">Written for this brief. It is not a recorded model response.</p></details>`
+  function workflow(title, stages, instruction, sample) {
+    const restart=()=>workflow(title,stages,instruction,sample)
     display('Workflow · '+stages.flat().length+' skills',title,
       `<p>Use each result as input for the next step. Skills on the same line can run together.</p>
-       ${box(instruction)}<ol class="steps"></ol>`)
+       ${box(instruction)}<ol class="steps"></ol>${example(sample)}`)
     stages.forEach((stage,i)=>{
       const item=document.createElement('li'), names=document.createElement('div')
       item.append(make('span',String(i+1).padStart(2,'0')),names)
@@ -49,7 +54,7 @@
   }
   function recipe(id) {
     const flow=flows[id]
-    workflow(flow.title,flow.stages,flow.aliases[0])
+    workflow(flow.title,flow.stages,flow.aliases[0],flow.example)
   }
   const custom=ids=>workflow('Your workflow',ids.map(id=>[id]),ids.map(id=>id==='code-review'?'audit security':id).join(' → '))
   function updateSelection() {
@@ -172,12 +177,14 @@
   $('.examples button').click()
   search('All')
   function route(){
-    const name=location.hash.slice(1).split('/')[0]
-    if(location.hash==='#planner')return $('#workflows').scrollIntoView()
-    if(['studio','leaderboard','prompts','optimize','skills','setup','planner','results'].includes(name))
-      return location.replace('/planner'+location.search+location.hash)
-    if(['board','methodology'].includes(name))
-      return location.replace('/leaderboard'+location.search+location.hash)
+    const moved=legacy(location.hash,'/')
+    if(moved)return location.replace(moved)
+    const [name,id]=location.hash.slice(1).split('/')
+    if(name==='workflows'&&Object.hasOwn(flows,id)){
+      $('#workflows').scrollIntoView()
+      return recipe(id)
+    }
+    if(name==='skills')return Object.hasOwn(skills,id)?guide(id):$('#all').scrollIntoView()
     if(name==='sources'){
       const strip=$('vea-sources')
       const expanded=strip.offsetHeight>innerHeight-90

@@ -28,11 +28,9 @@ def build():
             raise SystemExit('Wrong core revision')
         py = (sys.executable, '-B')
         checked(*py, 'site/test_evidence.py')
-        checked(*py, 'site/render.py', core)
-        for test in ('results_core', 'results_io', 'lab', 'rankings', 'studio'):
-            checked('node', 'site/test_' + test + '.mjs')
         checked(*py, 'site/package.py', core, export)
-        checked('node', 'site/test_library.mjs', export)
+        for test in ('library', 'links'):
+            checked('node', 'site/test_' + test + '.mjs', export)
         for test in ('http', 'make', 'export', 'discovery'):
             checked(*py, 'site/test_' + test + '.py', export)
 

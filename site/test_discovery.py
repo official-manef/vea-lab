@@ -14,7 +14,7 @@ from urllib.robotparser import RobotFileParser
 out = Path(sys.argv[1])
 origin = 'https://vea.manef.dev/'
 author = 'Rahman Fakhru'
-paths = {'': 'en', 'guide': 'en', 'panduan': 'id', 'benchmarks': 'en', 'pilot': 'en', 'buat': 'id'}
+paths = {p: d['lang'] for p, d in discovery.PAGES.items() if d.get('index', True)}
 
 
 class Page(HTMLParser):
@@ -61,7 +61,7 @@ for bot in ('Googlebot', 'Bingbot', 'OAI-SearchBot', 'Twitterbot'):
         assert robots.can_fetch(bot, origin + path)
     assert not robots.can_fetch(bot, origin + 'api/mcp')
 titles, descriptions = set(), set()
-tools = {'planner': 'en', 'leaderboard': 'en', 'prompt-studio': 'id'}
+tools = {p: d['lang'] for p, d in discovery.PAGES.items() if p not in paths}
 cards = set()
 
 
@@ -70,8 +70,14 @@ def dimensions(data):
     return struct.unpack('>II', data[16:24])
 
 
+shell_css = (Path(__file__).parent / 'shell.css').read_text(encoding='utf8').split('body{font-size', 1)[1]
 for path, lang in (paths | tools).items():
     src = read((path or 'index') + '.html')
+    # Every page uses the same frame.
+    assert src.count(shell_css) == 1, path
+    assert src.count('<header class="site-head">') == src.count('<footer class="site-foot frame">') == 1, path
+    foot = src.split('<footer', 1)[1].split('</footer>', 1)[0]
+    assert all(f'href="/{p}"' in foot for p in discovery.PAGES), path
     page = Page(src)
     assert page.one('html')['lang'] == lang
     if path in paths:
@@ -127,8 +133,6 @@ for path, lang in (paths | tools).items():
         assert page.one('meta', property='article:modified_time')['content'] == doc['dateModified']
     titles.add(doc['name'])
     descriptions.add(doc['description'])
-    if path in tools:
-        continue
     page.one('footer')
     assert author not in src.split('<body>', 1)[1].split('<footer', 1)[0]
     assert author in src.split('<footer', 1)[1].split('</footer>', 1)[0]
@@ -145,6 +149,12 @@ for path, lang in (paths | tools).items():
         if dest.startswith('/'):
             file = dest[1:] or 'index'
             assert (out / (file if '.' in file else file + '.html')).is_file(), dest
+    if path in tools:
+        continue
+    if path == 'prompts':
+        assert len(page.find('article')) == len(page.find('p', lang='id')) == 30
+        assert not any('src' in s for s in page.find('script'))
+        continue
     if path == 'buat':
         assert len(page.find('script')) == 2 and not any('src' in s for s in page.find('script'))
         assert origin + path in read('llms.txt') and '%%' not in src
@@ -172,9 +182,7 @@ for path, lang in (paths | tools).items():
         assert origin + path in read('llms.txt')
         assert 'python3 vea.py start website --profile core --skill growth-seo' in src
     else:
-        page.one('section', id='planner-help')
-        for target in ('/guide', '/panduan', '/benchmarks', '/pilot', '/buat'):
-            assert page.find('a', href=target)
+        page.one('section', id='about')
 assert len(titles) == len(descriptions) == len(cards) == len(paths | tools)
 assert dimensions((out / 'apple-touch-icon.png').read_bytes()) == (180, 180)
 manifest = json.loads(read('site.webmanifest'))

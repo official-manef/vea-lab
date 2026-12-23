@@ -46,7 +46,6 @@ python3 evals/controls/test_controls.py ../vea
 python3 evals/controls/test_retrieval.py ../vea
 python3 evals/calibration/test_calibrate.py ../vea
 python3 evals/partner/test_pilot.py
-node site/test_lab.mjs
 ```
 
 ## Disclosure template

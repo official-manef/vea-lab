@@ -5,8 +5,7 @@ import json
 from pathlib import Path
 import re
 
-import discovery
-import identity
+import shell
 from vercel_build import CORE
 
 HERE = Path(__file__).resolve().parent / 'make'
@@ -42,7 +41,7 @@ def section(title, rows, kind=''):
     return f'<div><h2>{title}</h2><ul class="{kind}">' + ''.join(f'<li>{mark}<span>{escape(r)}</span></li>' for r in rows) + '</ul></div>'
 
 
-def write(out, css, notices):
+def write(out):
     """Return the exported paths. The core must already be importable."""
     import maker
     from maker import rules
@@ -83,10 +82,7 @@ def write(out, css, notices):
                      + section('Yang diperiksa kode', [c.format(**book['design']) for c in item['checks'].values()], 'passed')
                      + section('Tidak cocok untuk', item['avoid']) + '</div>')
     assert used == {p.name for p in HERE.glob('*.webp')}, 'Remove unused previews'
-    parts = dict(CORE=CORE, META=discovery.head('buat'), CSS=css + (HERE / 'style.css').read_text(encoding='utf8'), SYMBOL=identity.SYMBOL,
-                 PICKS='\n'.join(picks), REQUESTS='\n'.join(requests), RESULTS='\n'.join(results), FACTS='\n'.join(facts),
-                 SETUP=setup(), BYLINE=discovery.BYLINE + discovery.support_link('id'), NOTICES=notices)
-    for source, name in (('template.html', 'buat.html'), ('file.html', 'file.html')):
-        template = (HERE / source).read_text(encoding='utf8')
-        (out / name).write_text(re.sub(r'%%([A-Z]+)%%', lambda m: parts[m[1]], template), encoding='utf8')
+    parts = dict(CORE=CORE, PICKS='\n'.join(picks), REQUESTS='\n'.join(requests), RESULTS='\n'.join(results), FACTS='\n'.join(facts), SETUP=setup())
+    (out / 'buat.html').write_text(shell.render('buat', 'make/template.html', 'make/style.css', action=('Cara pasang', '#pasang'), **parts), encoding='utf8')
+    (out / 'file.html').write_text(shell.render('file', 'make/file.html', 'make/style.css', lang='id'), encoding='utf8')
     return files

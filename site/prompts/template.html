@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+%%META%%
+<style>%%CSS%%</style>
+</head>
+<body>
+<a class="skip" href="#briefs">Skip to prompts</a>
+%%HEADER%%
+<main class="frame">
+<section class="top">
+<div><h1>Prompts to <em>start from</em></h1>
+<p>%%COUNT%% briefs across %%FIELDS%% fields. Copy one as it is, or copy it with the skills your agent should follow.</p></div>
+<div class="seg" role="group" aria-label="Brief language" hidden><button data-lang="en" aria-pressed="true">English</button><button data-lang="id" lang="id" aria-pressed="false">Indonesia</button></div>
+</section>
+<div class="finder" hidden>
+<label class="search"><input type="search" id="query" autocomplete="off" aria-label="Search prompts or skills" placeholder="Search prompts or skills…"></label>
+<div id="fields" role="group" aria-label="Fields"><button aria-pressed="true" data-field="">All</button>%%BUTTONS%%</div>
+</div>
+<p id="count" role="status">%%COUNT%% prompts</p>
+<div id="briefs">
+%%CARDS%%
+</div>
+<p id="none" hidden>No prompt matches. Try a shorter word or choose All.</p>
+</main>
+%%FOOTER%%
+<span class="sr" id="said" role="status"></span>
+<script>%%APP%%</script>
+%%NOTICES%%
+</body>
+</html>

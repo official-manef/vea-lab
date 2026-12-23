@@ -1,0 +1,29 @@
+.top{display:flex;align-items:end;justify-content:space-between;gap:24px;padding:52px 0 30px}
+.top p{font-size:17px;line-height:1.55;margin-top:12px;max-width:34em;text-wrap:pretty}
+.seg{display:flex;flex:none;gap:4px;padding:4px;border-radius:10px;background:var(--soft)}
+.seg button{min-height:38px;padding:7px 14px;border-radius:7px;font-weight:500}
+.seg [aria-pressed=true]{background:white;font-weight:600}
+.finder{display:flex;flex-wrap:wrap;gap:14px;border-top:1px solid #e7e2dc;padding-top:24px}
+.finder .search{flex:1 1 280px;max-width:415px}
+#fields{display:flex;flex-wrap:wrap;gap:6px}
+#fields button{font-size:14px;line-height:20px;border-radius:20px;background:var(--soft);padding:9px 15px}
+#fields button:hover{background:#e9e3dc}
+#fields [aria-pressed=true]{color:white;background:var(--ink)}
+#count{margin:18px 0 12px;font-size:13px;color:var(--muted)}
+#briefs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;margin-bottom:48px}
+.brief{border:1px solid #e6e1db;border-radius:12px;background:white;padding:22px;scroll-margin-top:16px}
+.brief:target{border-color:#71675f}
+.brief h2{font-size:25px;margin:14px 0 8px}
+.brief>p{font-size:15px;line-height:1.6;text-wrap:pretty}
+.brief .buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.brief .copy:first-child{background:var(--ink);color:white;border-color:var(--ink)}
+.brief .copy:first-child:hover{background:#554c44}
+.brief details{border-top:var(--row);margin-top:18px;padding-top:12px}
+.brief summary{cursor:pointer;font-weight:550;min-height:28px}
+.brief h3{font-size:18px;margin:14px 0 4px}
+.brief li{padding:3px 0;color:var(--copy)}
+.brief ol,.brief ul{margin:0;padding-left:1.4em}
+.brief a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:650px){.top h1{font-size:42px}}
+@media(max-width:830px){#briefs{grid-template-columns:minmax(0,1fr)}.top{display:block;padding:30px 0 22px}.seg{width:fit-content;margin-top:18px}}
+@media(max-width:650px){.brief{padding:18px}.seg button,.copy,#fields button{min-height:44px}.finder .search{max-width:none}.finder{padding-top:18px}}

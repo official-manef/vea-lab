@@ -2680,7 +2680,7 @@ class RightsSecretsOpsHygieneTests(unittest.TestCase):
                 self.assertEqual(int.from_bytes(data[8:12], "big"), len(data), rel)
                 text = data.decode("latin-1")
             elif rel == "site/vea-lab.png" or re.fullmatch(
-                r"site/brand/(icon-(16|32|48|180|192|512)|share-(benchmarks|guide|leaderboard|panduan|pilot|planner|prompt-studio))\.png",
+                r"site/brand/(icon-(16|32|48|180|192|512)|share-(benchmarks|buat|guide|leaderboard|panduan|pilot|prompts|prompt-studio))\.png",
                 rel,
             ) or re.fullmatch(
                 r"qa/evidence/(desktop-1440|mobile-390)-(light|dark)-(overview|compare|methodology)\.png",
@@ -2689,6 +2689,10 @@ class RightsSecretsOpsHygieneTests(unittest.TestCase):
                 self.assertTrue(data.startswith(b"\x89PNG\r\n\x1a\n"), rel)
                 self.assertTrue(data.endswith(b"\x00\x00\x00\x00IEND\xae\x42\x60\x82"), rel)
                 # Keep all bytes in the scan, including embedded ASCII metadata.
+                text = data.decode("latin-1")
+            elif re.fullmatch(r"site/make/(invoice|landing-page|pitch-deck)-[0-9a-f]{12}-\d\.webp", rel):
+                self.assertTrue(data.startswith(b"RIFF") and data[8:12] == b"WEBP", rel)
+                self.assertEqual(int.from_bytes(data[4:8], "little") + 8, len(data), rel)
                 text = data.decode("latin-1")
             else:
                 try:

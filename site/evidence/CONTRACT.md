@@ -1,8 +1,8 @@
 # Evidence data contract (R1)
 
 Single source of truth for every public number on Results. Public inputs live in `site/evidence/*.json`.
-`site/build_evidence.py` validates and aggregates them; `site/render.py` embeds the returned object in
-`DATA.evidence`. Do not edit `site/app.js` to add another source of numbers.
+`site/build_evidence.py` validates and aggregates them; `public_views.leaderboard()` embeds the returned
+object in `/leaderboard`. Do not add another source of numbers to the page scripts.
 
 ## Files
 
@@ -154,8 +154,7 @@ Single source of truth for every public number on Results. Public inputs live in
 - **Planner (`planner`)**: `evals/v3_3/results.json` + README. VEA 3.3.0, graph digest above,
   13 examples, 130 deterministic replays, 6 invalid requests blocked, 48 skills. Cases from
   `results.json['cases']`: recipeId, skills, stages, estimated_tokens, plan_id. Offline deterministic, not model quality.
-  `#results/board/planner` shows summary, plan_id match/replays, and table of 13 examples. Old `#results/planner`
-  shortcut should land here.
+  `/leaderboard#board/planner` shows the stages of the 13 examples. The old `#results/planner` link lands here.
 - **MCP (`mcp`)**: `evals/v3_3/traffic.json`. 13 recipes, 3 transports: `classic` (5 tools), `single`
   (compact one stage), `window2400` (compact window 2,400 estimated guide tokens). Totals [calls, bytes]:
   classic [80, 163694], single [58, 161457], window2400 [16, 143591]. Per-recipe values in
@@ -220,7 +219,7 @@ Output shape:
 - `models[key].summary.observations` is total observation rows across studies where the model appears.
 - Validation errors raise `ValueError` with a clear list of messages (duplicate ids, unknown references,
   negative values, checks out of bounds, unsafe/non-HTTPS/not-allowed URLs, MCP total mismatch, etc.).
-  Invalid data must stop `render.py` before it overwrites `site/index.html`.
+  Invalid data must stop `package.py` before it writes the pages.
 
 ## Tests (R4 / W03/W04)
 

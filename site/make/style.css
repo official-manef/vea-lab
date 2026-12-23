@@ -16,9 +16,7 @@ legend{padding:0;font-weight:600;margin-bottom:10px}
 .note{font-size:13px;color:var(--muted);margin-top:12px}
 .setup p code{white-space:nowrap}
 .request strong{font-weight:600}
-.copy,.get{display:inline-flex;align-items:center;justify-content:center;min-height:40px;border-radius:6px;padding:7px 14px;font-weight:600;white-space:nowrap}
-.copy{border:1px solid #cfc6bc;background:white}
-.copy:hover{background:#efe8e0}
+.get{display:inline-flex;align-items:center;justify-content:center;min-height:40px;border-radius:6px;padding:7px 14px;font-weight:600;white-space:nowrap}
 .get{background:var(--ink);color:white}
 .get:hover{background:#554c44}
 .result{border:1px solid #e6e1db;border-radius:12px;background:white;overflow:hidden}

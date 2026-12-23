@@ -7,8 +7,6 @@ git clone https://github.com/rahmanef63/vea.git ../vea
 git -C ../vea checkout dd83eafdd7e305b88d7455f1f16af8484edd79a3
 python3 evals/v3_1/check.py ../vea > /tmp/vea31-results.json
 diff -u evals/v3_1/results.json /tmp/vea31-results.json
-python3 site/render.py ../vea
-git diff --exit-code -- site/index.html
 python3 site/package.py ../vea /tmp/vea31
 python3 -B site/test_http.py /tmp/vea31
 ~~~
@@ -23,7 +21,7 @@ Six invalid cases test Memory, a false consent argument, an unsupported recipe, 
 
 ## UI verification
 
-The optional [browser suite](../../site/browser_check.py) uses Chromium in a disposable Playwright environment. Pass the file URL of the compiled page or the public site as the only argument. It does not add dependencies to VEA or the deployed site.
+This section describes the planner page and browser suite of that release. Both were removed on 2026-12-23. They remain in the Git history.
 
 The original mobile planner section began 1,928 CSS pixels down the page at 375 px width. The new task picker begins around 292 CSS pixels down at the same width. One is a section position and the other a control position. This is a layout observation, not a usability study.
 

@@ -224,8 +224,7 @@
     "Planner checks are offline deterministic structural checks, not a model ranking.",
     "130 deterministic replays = 13 example recipes x 10; all 130 matched and 6 invalid requests were blocked.",
     "48 workflow IDs resolve in the VEA 3.3.0 graph; graph digest 9847b355ff79a79bc92ac2f326921ebd4c4baf40b8b3942e81b09f87cdeb9ced.",
-    "Summary cases expose recipeId, stages, skills, estimatedTokens and planId for the 13 examples.",
-    "Old #results/planner shortcut should land on #results/board/planner."
+    "Summary cases expose recipeId, stages, skills, estimatedTokens and planId for the 13 examples."
   ],
   "followup": null
 }

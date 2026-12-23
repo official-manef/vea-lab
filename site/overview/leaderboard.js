@@ -10,7 +10,6 @@ const date=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short'
 const action=(cmd,content,cls='',title='',extra='')=>`<button type="button" class="${cls}" data-do="${esc(cmd)}" ${title?'aria-label="'+esc(title)+'"':''} ${extra}>${content}</button>`
 const icon=(i,n=16,cls='')=>`<svg width="${n}" height="${n}" class="${cls}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="${['google','deepseek'].includes(i)?'none':'currentColor'}" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">${ICONS[i]||ICONS.overall}</svg>`
 const outside=(url,name,cls='')=>`<a href="${esc(url)}" class="${cls}" target="_blank" rel="noopener noreferrer">${esc(name)} ${icon('arrow-up-right',13)}</a>`
-const mark=`<a class="logo" href="#overview" aria-label="VEA Lab overview">%%SYMBOL%%VEA Lab</a>`
 const segment=(cmd,opts,sel,label)=>`<div class="seg" role="group" aria-label="${esc(label)}">${opts.map(([k,v])=>action(cmd+':'+k,v,'','','aria-pressed="'+(sel===k)+'"')).join('')}</div>`
 const main=$('#content'), modal=$('#modal'), tip=$('#tip')
 const S=RAW.study, files=S['three-files'], runs=files.obs
@@ -53,16 +52,11 @@ const delta=(r,base=ref(r))=>!base||r.base?'—':(r.val>base.val?'+':'')+num(r.v
 const rank=r=>dict[r.board].noRank?'':`<span class="rank r${r.rank}" aria-label="Position ${r.rank}">${r.rank}</span>`
 const rowName=(r,sz=16,arm=true)=>`<span class="rowName">${rank(r)}${icon(r.icon,sz)}<span class="truncate">${esc(r.name)}${arm?` <small>${esc(r.arm)}</small>`:''}</span></span>`
 const SEG={overall:'three-files',time:'rona',guides:'guides',routing:'routing',mcp:'mcp',planner:'planner'}
-const pageNames={overview:'Overview',all:'All Leaderboards',methodology:'Methodology'}
+const pageNames={overview:'Overview',all:'All boards',methodology:'Methodology'}
 let current='overall',page='overview',group='models',scale='log',axis=0,sortKey='rank',sortDir=1,filter='',armFilter='all',newsIdx=0,sessionStart=0,paused=motion.matches,hold=false,releaseTimer,feedTimer,compare={model:'deepseek-1017',task:'funnel'},returnFocus=null
 const menuLinks=()=>Object.entries(pageNames).map(([id,name])=>`<a href="#${id}" class="navLink" ${page===id||page==='board'&&id==='all'?'aria-current="page"':''}>${name}</a>`).join('')
 function header(){
- $('#header').innerHTML=`<div class="mobileNav">${action('menu:nav',icon('menu',20),'icon','Leaderboard menu','aria-expanded="false"')}</div><div class="brand">${mark}${action('menu:brand',icon('chevron-down',14),'icon','VEA menu','aria-expanded="false"')}</div><nav class="nav" aria-label="Leaderboard pages">${menuLinks()}</nav><div class="actions">${action('search',icon('search',20),'icon','Search models and leaderboards')}${action('compare',icon('plus',13)+'<span>Compare</span>','black','Compare paired outputs')}</div><div id="drop" class="drop" hidden></div>`
-}
-function footer(){
- const col=(label,links)=>`<div><div class="label">${label}</div>${links.join('')}</div>`
- const link=(name,to)=>`<a href="#${to}">${name}</a>`
- $('#footer').innerHTML=`<div class="wrap"><div class="feet">${col('Explore',[link('Overview','overview'),link('All Leaderboards','all'),link('Methodology','methodology'),action('compare','Compare outputs'),action('search','Search models')])}${col('Leaderboards',arr.slice(0,4).map(b=>link(b.title,'board/'+b.id)))}${col('File checks',Object.keys(tasks).map(id=>link(tasks[id],'board/'+id)))}${col('Systems',arr.slice(7).map(b=>link(b.title,'board/'+b.id)))}${col('Resources',['<a href="/">VEA Lab</a>','<a href="/prompt-studio">Prompt Studio</a>',outside('https://github.com/rahmanef63/vea','VEA on GitHub'),action('credits','Credits & data')])}</div><div class="between end">${mark}<small>© 2026 VEA Lab · By <a rel="author" href="https://github.com/rahmanef63">Rahman Fakhru</a></small></div></div>`
+ $('#header').innerHTML=`<nav class="nav" aria-label="Leaderboard pages">${menuLinks()}</nav><div class="actions">${action('credits','Credits & data','navLink')}${action('allruns','Pilot sessions','navLink')}${action('search',icon('search',20),'icon','Search models and leaderboards')}${action('compare',icon('plus',13)+'<span>Compare</span>','black','Compare paired outputs')}</div>`
 }
 const searchRow=(id,model,arm='VEA 3.3')=>dict[id].rows.find(r=>r.model===model&&r.arm===arm)
 const latest=[['overall','deepseek-1017','VEA 3.3','Three files'],['time','deepseek-1214','VEA 3.3','RONA'],['guides','gemini-4-neon-high','VEA 3.2','Guides'],['tokens','gemini-4-neon-high','VEA 3.3','RONA'],['funnel','deepseek-1017','VEA 3.3','JSON funnel'],['form','deepseek-1214','VEA 3.3','HTML form'],['guides','deepseek-1214','VEA 3.1','Guides'],['time','gemini-4-neon-high','VEA 3.3','RONA'],['captions','deepseek-1017','VEA 3.3','SRT captions']]
@@ -347,9 +341,6 @@ function tooltip(el,e){
 }
 
 
-function closeDrop(){
- $('#drop').hidden=true;$$('[data-do^="menu:"]').forEach(x=>x.setAttribute('aria-expanded','false'))
-}
 function navigate(target){
  if(modal.open)modal.close()
  if(location.hash==='#'+target)route()
@@ -359,15 +350,7 @@ function focusCmd(cmd){let el=$('[data-do="'+cmd+'"]');if(el)el.focus({preventSc
 function runCommand(cmd,el){
  let [op,key,param]=cmd.split(':')
  hideTip()
- if(op!=='menu')closeDrop()
  switch(op){
- case'menu':{
-   let active=el.getAttribute('aria-expanded')==='true';closeDrop()
-   if(!active){let menu=$('#drop')
-   menu.innerHTML=key==='nav'?menuLinks():`<a href="#overview">${icon('overall')} Leaderboard</a>${action('compare',icon('columns-2')+' Compare outputs')}${action('allruns',icon('files')+' Pilot sessions')}<a href="/planner">Workflow planner</a><a href="/prompt-studio">Prompt Studio</a><a href="#sources">Sources &amp; profiles</a>${outside('https://github.com/rahmanef63/vea','GitHub repository')}`
-   menu.hidden=false;el.setAttribute('aria-expanded','true');$('a',menu).focus({preventScroll:true})}
-   break
- }
  case'go':navigate(key);break
  case'close':modal.close();break
  case'credits':dialog('Credits & data',`<p>VEA Lab · Results published December 16–17, 2026. This page reads the archived records locally. No new inference or voting takes place.</p><p>Layout reference: Arena Leaderboard. Typography: Newsreader and DM Sans. Interface icons: Lucide. Provider marks: LobeHub Icons. All trademarks belong to their respective owners.</p><div class="sources">${outside('https://arena.ai/leaderboard','Arena Leaderboard')}${outside('https://github.com/official-manef/vea-lab/tree/5e5fe57f5e9f2c4ac1e7e06abdb46d505d3bd579/site/evidence','VEA Lab data snapshot')}</div>`);break
@@ -405,18 +388,16 @@ function runCommand(cmd,el){
 }
 function route(){
  let [name,id]=location.hash.slice(1).split('/')
- // Hashes from links shared before Overview became the public home.
- if(['studio','leaderboard','prompts','optimize','skills','setup','planner','results'].includes(name)){
-   location.replace('/planner'+location.search+location.hash)
-   return
- }
- if(name==='content'&&main.querySelector('h1')&&!main.querySelector('#planner-help')){main.focus();return}
+ const moved=legacy(location.hash,'/leaderboard')
+ if(moved){location.replace(moved);return}
+ if(name==='content'&&main.querySelector('h1')){main.focus();return}
  if(modal.open)modal.close()
  hideTip();clearTimeout(feedTimer);clearTimeout(releaseTimer)
  page=Object.hasOwn(pageNames,name)||name==='board'?name:'overview'
- current=Object.hasOwn(dict,id)?id:'overall'
+ // Older links name the study, not the board.
+ current=Object.hasOwn(dict,id)?id:arr.find(b=>Object.hasOwn(S,id)&&b.study===S[id])?.id||'overall'
  group='models';scale='log';axis=0;filter='';armFilter='all';sortKey='rank';sortDir=1;hold=false
- header();footer();scrollTo({top:0,behavior:'instant'})
+ header();scrollTo({top:0,behavior:'instant'})
  if(page==='overview')overview()
  if(page==='methodology')methodology(id)
  if(page==='all')allBoards()
@@ -439,15 +420,14 @@ document.addEventListener('click',e=>{
  let el=e.target.closest('[data-do]')
  if(el){runCommand(el.dataset.do,el);return}
  if(e.target===modal){let b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)modal.close()}
- if(!e.target.closest('#drop'))closeDrop()
  let a=e.target.closest('a[href^="#"]')
  if(a&&a.hash!=='#content'&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();navigate(a.hash.slice(1));return}
  let tr=e.target.closest('tr[data-row]');if(tr)details(tr.dataset.row)
 })
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&!modal.open){let el=$('[aria-expanded=true]');closeDrop();el?.focus();hideTip()}
+ if(e.key==='Escape'&&!modal.open){hideTip()}
  if(e.key==='/'&&!modal.open&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();search();return}
- let k=e.key,box=e.target.closest('.rail,#drop,.seg,.squares,.searchBox')
+ let k=e.key,box=e.target.closest('.rail,.seg,.squares,.searchBox')
  if(box&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(k)&&!(e.target.tagName==='INPUT'&&!['ArrowUp','ArrowDown'].includes(k))){
  let list=$$('a, button:not([disabled]), input',box).filter(el=>!el.closest('.dialogHead')),i=list.indexOf(e.target)
  if(!list.length)return
@@ -457,7 +437,7 @@ document.addEventListener('keydown',e=>{
  }
  if(k==='Enter'&&e.target.id==='query')$('#hits .hit')?.click()
 })
-document.addEventListener('focusin',e=>{if(!e.target.closest('#drop,[data-do^="menu:"]'))closeDrop();let el=e.target.closest('[data-key]');if(el&&el.matches(':focus-visible'))tooltip(el,e)})
+document.addEventListener('focusin',e=>{let el=e.target.closest('[data-key]');if(el&&el.matches(':focus-visible'))tooltip(el,e)})
 document.addEventListener('focusout',hideTip)
 document.addEventListener('pointerover',e=>{let el=e.target.closest('[data-key]');if(el&&!el.contains(e.relatedTarget))tooltip(el,e)})
 document.addEventListener('pointermove',e=>{if(tip.hidden&&e.pointerType==='mouse'){let el=e.target.closest('[data-key]');if(el)tooltip(el,e)}})

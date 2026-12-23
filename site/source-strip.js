@@ -6,7 +6,11 @@
   const github = 'https://github.com/'
   const outbound = 'target="_blank" rel="noopener noreferrer"'
   const arrow = '<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M4 12 12 4M4 4h8v8"/></svg>'
-  const photo = (owner, size) => `<img class="owner-avatar" alt="" width="${size}" height="${size}" decoding="async" src="${credits.avatars[owner.toLowerCase()]}">`
+  const photo = (owner, size) => {
+    const src = credits.avatars[owner.toLowerCase()]
+    return src ? `<img class="owner-avatar" alt="" width="${size}" height="${size}" decoding="async" src="${src}">`
+      : `<span class="owner-avatar" aria-hidden="true" title="Portrait unavailable" style="display:inline-grid;place-items:center;flex:none;width:${size}px;height:${size}px;border-radius:50%;background:#eee;color:#555;font-size:10px">${owner.slice(0,2).toUpperCase()}</span>`
+  }
   const sourceHtml = (key, id=false) => {
     const label = id ? 'Repo rujukan skill' : 'Skill repository sources'
     const entries = asRefs(key).map(([owner,repo,rev])=>{

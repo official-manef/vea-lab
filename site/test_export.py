@@ -30,7 +30,13 @@ required |= {(p or 'index') + '.html' for p in discovery.PAGES}
 required |= {'contoh/invoice.pdf', 'contoh/landing-page.html', 'contoh/pitch-deck.pptx'}
 required |= {'contoh/' + p.name for p in make.glob('*.webp')}
 required |= {card[0] for card in identity.CARDS.values()}
-texts = ast.literal_eval((out / '_vea/data.py').read_text().split('\nTEXTS = ', 1)[1])
+data_src=(out / '_vea/data.py').read_text()
+texts = ast.literal_eval(data_src.split('\nTEXTS = ', 1)[1])
+graph=ast.literal_eval(data_src.split('GRAPH = ',1)[1].split('\nTEXTS = ',1)[0])
+public_refs={f'skills/{k}/references/{n}': digest for k in texts for n,digest in graph[k]['references'].items()}
+from hashlib import sha256
+required |= set(public_refs)
+assert all(sha256((out/path).read_bytes()).hexdigest()==digest for path,digest in public_refs.items())
 required |= {'agent.md', 'sources.csv'} | {'skills/' + k + '.md' for k in texts}
 actual = {p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file()}
 assert actual == required, (sorted(required - actual), sorted(actual - required))
@@ -70,14 +76,16 @@ def page(name):
     return content
 
 refs=embedded(home, '(() => {\n  const sources = ')
-assert len(refs)==len({r[2] for r in refs})==94
+assert len(refs)==len({r[2] for r in refs}) and refs
 with (out / 'sources.csv').open(encoding='utf8') as handle:
     audit = list(csv.DictReader(handle))
-assert len(audit) == 94 and {r['url'] for r in audit} == {r[2] for r in refs}
+assert len(audit) == len(refs) and {r['url'] for r in audit} == {r[2] for r in refs}
 assert all(r['registry_rights']=='permitted_adapt' for r in audit if r['public_skills'])
 assert 'Copyright 2020 The Newsreader Project Authors' in home
 assert all(r[2].startswith('https://') for r in refs)
-assert {k:sum(row[0]==k for row in refs) for k in ('method','skill','prompt')}=={'method':22,'skill':49,'prompt':23}
+assert {r[0] for r in refs} == {'method','skill','prompt'}
+assert {k:sum(row[0]==k for row in refs) for k in ('method','skill','prompt')} == {
+    k:sum(('prompt' if r['kind']=='prompt documentation' else 'skill' if r['kind']=='skill_repo' else 'method')==k for r in audit) for k in ('method','skill','prompt')}
 studio=embedded(page('prompt-studio.html'),'<script type="application/json" id="veadata">')
 assert set(studio['db'])==set(texts)
 assert len(studio['db'])==47 and len(studio['names'])==14
@@ -101,7 +109,10 @@ for key,body in texts.items():
     url='https://vea.manef.dev/skills/'+key+'.md'
     assert 'href="'+url+'"' in home and ']('+url+')' in manifest
     guide=(out/'skills'/(key+'.md')).read_text()
-    assert body.split('\n---\n',1)[1].strip() in guide and 'NOTICE.txt' in guide
+    expected_body=body.split('\n---\n',1)[1].strip()
+    for name in graph[key]['references']:
+        expected_body=expected_body.replace('](references/'+name+')', ']('+key+'/references/'+name+')')
+    assert expected_body in guide and 'NOTICE.txt' in guide
     for owner,repo,rev in directory['skills'][key]['repos']:
         assert f'https://github.com/{owner}/{repo}/tree/{rev}' in guide
         reviewed, committed = directory['skills'][key]['dates'][rev]
@@ -125,7 +136,7 @@ for key, study in overview['study'].items():
             assert all(v==measured[k] for k,v in showing.items() if k!='text')
             if key!='three-files':
                 assert 'text' not in showing
-print('All 94 sources, six published studies and 47 public prompt skills verified')
+print(f'All {len(refs)} sources, six published studies and 47 public prompt skills verified')
 
 # Keep upstream adaptation links and the reviewed source list distinct.
 import base64
@@ -141,14 +152,17 @@ for rows in credits['skills'].values():
         assert any(r[2] == 'https://github.com/' + owner + '/' + repo for r in refs)
         owners.add(owner.lower())
 repos = {row[2].split('github.com/')[1] for row in refs if row[2].startswith('https://github.com/')}
-assert len(repos) == 58 and {k.split('/')[0].lower() for k in repos} >= owners
+assert repos == {r['url'].removeprefix('https://github.com/') for r in audit if r['url'].startswith('https://github.com/')}
+assert {k.split('/')[0].lower() for k in repos} >= owners
 assert credits['upstream'] == {'isTurn/REA':'morluto/rea','felipotr/i-have-adhd-skill':'ayghri/i-have-adhd'}
 assert credits['upstream'].keys() <= repos
 profiles = {p['owner'] + '/' + p['repo'] for p in credits['profiles']}
 assert profiles == {'t3dotgg/tstack','poteto/how','karpathy/autoresearch'}
 assert 'multica-ai/andrej-karpathy-skills' in repos and not profiles.intersection(repos)
 repos.update(profiles, credits['related'], credits['upstream'].values())
-assert set(credits['avatars']) == {path.split('/')[0].lower() for path in repos}
+assert set(credits['avatars']).isdisjoint(credits['avatar_pending'])
+assert set(credits['avatars']) | set(credits['avatar_pending']) == {path.split('/')[0].lower() for path in repos}
+assert all(type(value) is int and value > 0 for value in credits['avatar_pending'].values())
 for owner, uri in credits['avatars'].items():
     mime, encoded = uri.split(',',1)
     image = base64.b64decode(encoded, validate=True)
@@ -172,5 +186,9 @@ for claim in (f'{len(refs)} sources', f'{len(used)} repositories supply the {len
 assert all(flow['example']['en'] and flow['example']['id'] and flow['example']['check'] for flow in directory['flows'].values())
 with ZipFile(out / 'vea-chat.zip') as chat:
     names = set(chat.namelist())
+    for path,digest in public_refs.items():
+        zipped='vea-chat/guides/'+path.removeprefix('skills/')
+        assert sha256(chat.read(zipped)).hexdigest()==digest
+    assert not any('/memory/' in name for name in names)
 assert {f'vea-chat/guides/{k}.md' for k in texts} | {'vea-chat/SKILL.md', 'vea-chat/LICENSE.txt'} <= names and 'vea-chat/guides/memory.md' not in names
 print('Page counts, workflow examples and the chat package verified')

@@ -36,6 +36,11 @@ def build(vea, graph):
             raw = vea.read_verified(entries[key])
             assert raw.startswith('---\n')
             body = raw.split('---\n', 2)[2].strip()
+            for name, entry in entries[key]['references'].items():
+                if not re.fullmatch(r'[a-z0-9-]+(?:[.][a-z0-9-]+)*[.]md', name):
+                    raise ValueError('Unexpected public reference filename')
+                add('guides/'+key+'/references/'+name, vea.read_verified(entry))
+                body=body.replace('](references/'+name+')', ']('+key+'/references/'+name+')')
             add('guides/'+key+'.md', body+'\n')
             index.append(f'- [{title} · {key}](guides/{key}.md)')
         index.extend(['## Source', f'Public guides from [VEA {vea.VERSION}](https://github.com/rahmanef63/vea). '

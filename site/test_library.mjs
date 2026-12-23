@@ -48,6 +48,11 @@ for (const [q,guides] of [
   ['audit',[]],['memory',[]],['unknown command',[]]
 ]) assert.deepEqual(route(q).guides,guides,q)
 assert.equal(route('memory').matches.length,0)
+assert.deepEqual(route('memori').matches,[])
+assert.deepEqual(route('/grill-me').guides,['requirements'])
+assert.deepEqual(route('do not grill me').guides,[])
+assert.deepEqual(route('grill chicken').guides,[])
+assert.ok(read('skills/requirements/references/grill-me.md').includes('Grill Me'))
 assert.ok(route('garrytan').matches.includes('code-review'))
 assert.equal(route('audit').matches.length>1,true)
 assert.match(manifest,/read-only profile|defensive security profile/)

@@ -20,6 +20,10 @@ function createRouter({skills, flows}) {
   return raw => {
     const query = clean(raw.replace(/^(?:(?:terapkan|use|apply|gunakan)\s+)?(?:https?:\/\/)?vea\.manef\.dev\/?\s*/i,''))
     if (!query) return {matches:keys, guides:[], workflows:[]}
+    // Reserved private Memory is never offered by this public directory.
+    if (['memory','memori','vea memory','vea memori'].includes(query)) return {matches:[],guides:[],workflows:[]}
+    // The named decision interview is opt-in, not a fuzzy word match.
+    if (query==='grill me') return {matches:['requirements'],guides:['requirements'],workflows:[]}
     const exact = keys.find(k=>clean(k)===query)
     const words = ' '+query+' '
     const hits = []

@@ -47,7 +47,7 @@ This inventory covers all **14 upstream sources** referenced by `registry/locks/
 
 The following sources are **excluded from adaptation** and remain link-only records with explicit block reasons. They must never be copied or adapted into VEA skills or packages.
 
-### 3.1 `blocked_unclear_rights` (4)
+### 3.1 `blocked_unclear_rights` (7)
 
 | Source ID | Kind | Canonical URL | License / Evidence | Block Reason |
 |---|---|---|---|---|
@@ -55,6 +55,10 @@ The following sources are **excluded from adaptation** and remain link-only reco
 | `self-improving-agent-pskoett` | `skill_repo` | https://github.com/pskoett/self-improving-agent | UNKNOWN (no LICENSE anywhere in tree, no package.json license field, no README license section) | Missing/unknown license; copying or adapting is blocked. |
 | `pro-workflow-rohitg00` | `skill_repo` | https://github.com/rohitg00/pro-workflow | UNKNOWN (only `package.json` declares "MIT", no LICENSE file or license text) | Declaration-only license with no license text; copying or adapting is blocked. |
 | `owasp-llm01-prompt-injection` | `method_article` | https://genai.owasp.org/llmrisk/llm01-prompt-injection/ | Unspecified (no license stated; default all rights reserved) | Unspecified license defaults to all rights reserved; link-only record, no copying or adapting. |
+
+| `multica-ai-andrej-karpathy-skills` | `skill_repo` | https://github.com/multica-ai/andrej-karpathy-skills | Unverified | Inventory only; no material may be copied or adapted. |
+| `vercel-labs-agent-skills` | `skill_repo` | https://github.com/vercel-labs/agent-skills | Unverified | Inventory only; no material may be copied or adapted. |
+| `remotion-dev-skills` | `skill_repo` | https://github.com/remotion-dev/skills | Unverified | Inventory only; no material may be copied or adapted. |
 
 ### 3.2 `blocked_restrictive` (2)
 

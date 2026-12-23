@@ -22,6 +22,8 @@ assert vea.VERSION=='3.3.0'
 graph,prompts=catalog.load(vea,vea_engine,vea_cases.CASES)
 evidence=build_evidence.build(site)
 texts={k:vea.read_verified(r) for k,r in vea.catalog().items() if k!='memory'}
+references={k:{name:vea.read_verified(ref) for name,ref in row['references'].items()}
+            for k,row in vea.catalog().items() if k in texts}
 (out/'api').mkdir(parents=True,exist_ok=True)
 lib=out/'_vea'
 lib.mkdir(exist_ok=True)
@@ -37,7 +39,7 @@ shutil.copytree(root/'maker',lib/'maker',ignore=shutil.ignore_patterns('__pycach
 shutil.copyfile(site/'api/make.py',lib/'make_transport.py')
 for name in ('make.py','file.py'):
     shutil.copyfile(site.parent/'api'/name,out/'api'/name)
-library_files, skills, facts = library_build.write(out, root, graph, vea_engine, texts, vea.VERSION, vea_cases.CASES, prompts)
+library_files, skills, facts = library_build.write(out, root, graph, vea_engine, texts, vea.VERSION, vea_cases.CASES, prompts, references)
 prompts_page.write(out, prompts, skills, facts)
 make_files = make_page.write(out)
 brand_files = identity.write(out)

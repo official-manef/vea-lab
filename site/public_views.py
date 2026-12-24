@@ -1,5 +1,6 @@
 """Build the client-only views from approved, local VEA sources."""
 import base64
+import hashlib
 import chat
 import shell
 import json
@@ -8,7 +9,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
-PUBLIC_CORE_GRAPH = '1363049a183c08e9a993ffd421248ec5acc8801d79b01d3e96f6cb0bd6193fec'
+PUBLIC_CORE_GRAPH = '39f3f376294d7c86c74cf7ffb5d8177bc828c5754fd25ae45d52f15613d02020'
+PUBLIC_SOURCE_REGISTRY_SHA256 = '2126866af1d2c4e0fc5f352eeebcb8a6c9c6c3c7a7b9016f0e1ffef768f50fa6'
 EVIDENCE_REF = '5e5fe57f5e9f2c4ac1e7e06abdb46d505d3bd579'
 HOSTS = {
     '': 'Universal', 'openai': 'OpenAI', 'claude': 'Claude', 'gemini': 'Gemini',
@@ -33,22 +35,27 @@ def inline(data):
 
 
 def evidence_graph(graph, engine, expected):
-    """Keep the old field protocol and plan IDs pinned. Only guide bodies changed."""
+    """Preserve the complete historical graph independently of later routing changes."""
     if engine.digest(graph) != PUBLIC_CORE_GRAPH:
         raise ValueError('Use the reviewed VEA prompt-guidance checkout documented in README')
     old = load(HERE / 'published-guides.json')
     if old.keys() != graph.keys() or any(set(v) != {'cost', 'sha256'} for v in old.values()):
         raise ValueError('Unexpected guide snapshot')
-    archived = {key: dict(row, **old[key]) for key, row in graph.items()}
+    archived = load(HERE / 'published-graph.json')
+    if archived.keys() != graph.keys() or any(
+            any(archived[key].get(field) != val for field, val in row.items())
+            for key, row in old.items()):
+        raise ValueError('Historical guide snapshot does not match the archived graph')
     if engine.digest(archived) != expected:
         raise ValueError('Historical graph does not match the published evidence')
     return archived
 
 
 def reference_rows(core):
-    registry = load(core / 'registry/sources.json')
-    if registry != load(HERE.parent / 'registry/sources.json'):
-        raise ValueError('The public source registers differ')
+    current_registry = (core / 'registry/sources.json').read_bytes()
+    if hashlib.sha256(current_registry).hexdigest() != PUBLIC_SOURCE_REGISTRY_SHA256:
+        raise ValueError('Use the reviewed Core source registry, not the historical Lab register')
+    registry = json.loads(current_registry)
     docs = load(core / 'registry/prompt-sources.json')
     if docs['use'] != 'reference_only':
         raise ValueError('Review the documentation usage policy')
@@ -132,8 +139,11 @@ def skill_sources(core):
         raise ValueError('Invalid public GitHub path')
     owners = {name.split('/')[0] for name in repos}
     avatars = load(HERE / 'owner_avatars.json')
-    if set(avatars) != owners:
-        raise ValueError('Missing or unused GitHub portraits')
+    pending = load(HERE / 'owner_avatar_pending.json')
+    if set(avatars).intersection(pending) or set(avatars) | set(pending) != owners:
+        raise ValueError('Unexpected portrait coverage')
+    if not all(type(value) is int and value > 0 for value in pending.values()):
+        raise ValueError('Missing verified public account identity')
     photos = {}
     for owner, photo in avatars.items():
         content = base64.b64decode(photo['image'], validate=True)
@@ -143,7 +153,7 @@ def skill_sources(core):
                 or not isinstance(photo['id'], int) or photo['id'] <= 0):
             raise ValueError('Invalid GitHub owner thumbnail')
         photos[owner.lower()] = f"data:image/{mime};base64," + photo['image']
-    return {'skills': refs, 'dates': dates, 'avatars': photos, **projects}
+    return {'skills': refs, 'dates': dates, 'avatars': photos, 'avatar_pending': {k.lower(): v for k,v in pending.items()}, **projects}
 
 
 def source_script(core):

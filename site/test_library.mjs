@@ -48,6 +48,11 @@ for (const [q,guides] of [
   ['audit',[]],['memory',[]],['unknown command',[]]
 ]) assert.deepEqual(route(q).guides,guides,q)
 assert.equal(route('memory').matches.length,0)
+assert.deepEqual(route('memori').matches,[])
+assert.deepEqual(route('/grill-me').guides,['requirements'])
+assert.deepEqual(route('do not grill me').guides,[])
+assert.deepEqual(route('grill chicken').guides,[])
+assert.ok(read('skills/requirements/references/grill-me.md').includes('Grill Me'))
 assert.ok(route('garrytan').matches.includes('code-review'))
 assert.equal(route('audit').matches.length>1,true)
 assert.match(manifest,/read-only profile|defensive security profile/)
@@ -87,7 +92,11 @@ for (const [accept,file] of [
   assert.ok(result.headers.Link.includes('rel="alternate"'))
   assert.equal(read(file.slice(1)),file==='/agent.md'?manifest:home)
 }
-for(const file of ['/agent.md','/skills/code-review.md','/skills/vea-video-clip.md']) {
+const demoRef = '/skills/vea-video-product/references/product-demo.md'
+assert.ok(manifest.includes('https://vea.manef.dev'+demoRef))
+assert.ok(read(demoRef.slice(1)).includes('Fictional 30-second portrait ledger'))
+assert.deepEqual(route('vea-video-product').guides,['vea-video-product'])
+for(const file of ['/agent.md','/skills/code-review.md','/skills/vea-video-clip.md',demoRef]) {
   assert.match(resolve(file,'*/*').headers['Content-Type'],/^text\/markdown/)
 }
 assert.equal(resolve('/api/mcp','text/markdown').file,'/api/mcp')

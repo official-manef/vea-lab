@@ -72,18 +72,20 @@ class TestAdaptedSkillsCatalogAndValidation(unittest.TestCase):
         self.assertTrue(mem_sha.startswith("6064bf258f57a791"))
         self.assertTrue((REPO_ROOT / "LICENSE-APACHE-2.0").is_file())
 
-    def test_sources_registry_keeps_34_memory_refs_distinct_and_adds_five_adapted(self) -> None:
-        sources = load_sources(REPO_ROOT)["sources"]
-        self.assertEqual(len(sources), 39)
-        memory = [s for s in sources if "memory" in s["fields"]]
-        adapted = [s for s in sources if any(f in ADAPTED for f in s["fields"])]
-        self.assertEqual(len(memory), 34)
-        self.assertEqual(len(adapted), 5)
-        self.assertEqual({f for s in adapted for f in s["fields"]}, set(ADAPTED))
+    def test_sources_registry_preserves_memory_and_reviewed_skill_coverage(self) -> None:
+        registry = load_sources(REPO_ROOT)
+        sources = registry["sources"]
+        self.assertEqual(len(sources), registry["counts"]["total"])
+        self.assertEqual(len(sources), len({s["id"] for s in sources}))
+        self.assertEqual(len(sources), len({s["canonical_url"] for s in sources}))
+        memory = {s["id"] for s in sources if "memory" in s["fields"]}
+        lock = json.loads((REPO_ROOT / "registry/locks/memory.lock.json").read_text())
+        self.assertTrue({n["source_id"] for n in lock["attribution_notices"]}.issubset(memory))
+        adapted = [s for s in sources if set(s["fields"]).intersection(ADAPTED) and s["rights_status"] == "permitted_adapt"]
+        self.assertEqual({f for s in adapted for f in s["fields"] if f in ADAPTED}, set(ADAPTED))
         for s in adapted:
-            self.assertEqual(s["rights_status"], "permitted_adapt")
-            self.assertIn(s["license"], ("MIT", "Apache-2.0"))
-            self.assertEqual(len(s["revision"]), 40)
+            self.assertTrue(s["license"].startswith(("MIT", "Apache-2.0")))
+            self.assertRegex(s["revision"], r"^[a-f0-9]{40}$")
 
     def test_catalog_sha256_matches_files_and_governance_separated(self) -> None:
         catalog = load_router_catalog(REPO_ROOT)

@@ -954,7 +954,7 @@ class OpsTests(unittest.TestCase):
             for source in sources_doc["sources"]
             if source["rights_status"].startswith("blocked")
         ]
-        self.assertEqual(len(blocked), 6)
+        self.assertEqual(len(blocked), sum(count for status, count in sources_doc["counts"].items() if status.startswith("blocked")))
         for status in ("blocked_unclear_rights", "blocked_restrictive"):
             self.assertIn(status, inventory)
         for source in blocked:

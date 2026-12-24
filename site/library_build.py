@@ -93,7 +93,7 @@ def directory(core, graph, engine, texts, cases):
     return skills, flows
 
 
-def write_guides(out, texts, skills, flows, version):
+def write_guides(out, texts, skills, flows, version, references):
     (out / 'skills').mkdir(exist_ok=True)
     manifest = [ROUTING, '## Workflows\n\nFollow the arrows in order. Steps joined by + can run together.\n']
     for key, flow in flows.items():
@@ -115,7 +115,23 @@ def write_guides(out, texts, skills, flows, version):
                 + f"\n\n## Attribution\n\nVEA {version} · [{key}]({BASE}) · {item['practice']}\n\n"
                 + '\n'.join(refs)
                 + f'\n\n[Notices]({BASE}NOTICE.txt) · [MIT]({BASE}LICENSE.txt) · [Apache 2.0]({BASE}LICENSE-APACHE-2.0.txt)\n')
+        for name, text in references[key].items():
+            if not re.fullmatch(r'[a-z0-9-]+(?:[.][a-z0-9-]+)*[.]md', name):
+                raise ValueError('Unexpected public reference filename')
+            target=out / 'skills' / key / 'references' / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding='utf8')
+            page=page.replace('](references/'+name+')', ']('+key+'/references/'+name+')')
+        if key == 'vea-video-product' and 'product-demo.md' in references[key]:
+            page += ('\nOptional [Video Demo Product recipe]('+BASE+
+                     'skills/vea-video-product/references/product-demo.md): launch story and cut-by-cut evidence QA. '
+                     'This is a plan, not a video renderer.\n')
         (out / 'skills' / (key + '.md')).write_text(page, encoding='utf8')
+    if 'grill-me.md' in references.get('requirements', {}):
+        manifest.append('\nOpt-in `/grill-me`: use Requirements and [its decision interview reference]('+BASE+'skills/requirements/references/grill-me.md). Do not load it by default.\n')
+    if 'product-demo.md' in references.get('vea-video-product', {}):
+        manifest.append('\nOptional [Video Demo Product recipe]('+BASE+'skills/vea-video-product/references/product-demo.md): '
+                        'use video-product for launch story and evidence QA. Do not load this reference by default.\n')
     manifest.append(f'\n[VEA {version}]({BASE}) · [Source notices]({BASE}NOTICE.txt)\n')
     (out / 'agent.md').write_text('\n'.join(manifest), encoding='utf8')
 
@@ -145,27 +161,51 @@ def review(core, skills):
                 TOPNAME=escape('/'.join(top)), TOPCOUNT=count)
 
 
-def write(out, core, graph, engine, texts, version, cases, prompts):
+def write(out, core, graph, engine, texts, version, cases, prompts, references):
     skills, flows = directory(core, graph, engine, texts, cases)
-    write_guides(out, texts, skills, flows, version)
+    write_guides(out, texts, skills, flows, version, references)
     # A shared repository can supply different audited revisions to different skills.
     with (LIB / 'sources.csv').open(encoding='utf8', newline='') as source, (
             out / 'sources.csv').open('w', encoding='utf8', newline='') as dest:
         reader = csv.DictReader(source)
         writer = csv.DictWriter(dest, fieldnames=reader.fieldnames + ['public_skill_pins'])
         writer.writeheader()
-        for record in reader:
+        historical = {r['id']: r for r in reader}
+        # The current Core registry controls membership, licensing and revision.
+        # Preserve prior recorded observations only when their source ID and URL match.
+        current = load(core / 'registry/sources.json')['sources']
+        for source_row in current:
+            old = historical.get(source_row['id'], {})
+            old = old if old.get('url') == source_row['canonical_url'] else {}
+            record = dict.fromkeys(reader.fieldnames, '')
+            record.update(old, id=source_row['id'], url=source_row['canonical_url'], kind=source_row['kind'],
+                          registry_rights=source_row['rights_status'], registry_license=source_row['license'],
+                          license_evidence_at_pin=source_row.get('license_evidence', ''),
+                          registry_revision_or_digest=source_row.get('revision', ''))
+            if not old:
+                record.update(checked_utc=source_row.get('review_extended_utc', source_row['access_date']),
+                              verification='Pinned Core registry review metadata; not a new upstream probe',
+                              review_notes='Reference only' if source_row['rights_status'] != 'permitted_adapt' else 'See pinned review')
             pins = {}
             for key, skill in skills.items():
                 for owner, repo, rev in skill['repos']:
                     if record['url'] == f'https://github.com/{owner}/{repo}':
                         reviewed, committed = skill['dates'][rev]
                         pins[key] = dict(revision=rev, commit_date=committed, reviewed_utc=reviewed)
+            record['public_skills'] = ' | '.join(sorted(pins))
+            record['use'] = 'public guide' if pins else ('local memory' if old.get('use')=='local memory' else 'index only')
             checked = max(pins.values(), key=lambda pin: pin['reviewed_utc'], default=None)
             if checked and checked['reviewed_utc'] > record['checked_utc']:
                 record.update(checked_utc=checked['reviewed_utc'], default_head_at_check=checked['revision'],
                               review_notes='See public_skill_pins for the latest review per guide. The registry revision remains the baseline.')
             writer.writerow(dict(record, public_skill_pins=json.dumps(pins, separators=(',', ':'))))
+        # Prompt documentation remains the separately reviewed reference-only register.
+        docs = load(core / 'registry/prompt-sources.json')['sources']
+        for key, source_row in docs.items():
+            record = historical[key]
+            if record['url'] != source_row['url'] or record['kind'] != 'prompt documentation':
+                raise ValueError('Prompt review changed; refresh the documented evidence before publication')
+            writer.writerow(dict(record, public_skill_pins='{}'))
     multi = sum(len(item['repos']) > 1 for item in skills.values())
     facts = dict(skills=len(skills), prompts=len(prompts))
     parts = dict(review(core, skills), COUNT=len(skills), FLOWS=len(flows), PROMPTS=len(prompts), MULTI=multi, SINGLE=len(skills) - multi)
@@ -175,4 +215,5 @@ def write(out, core, graph, engine, texts, version, cases, prompts):
                         DATA=inline(dict(skills=skills, flows=flows)), LEGACY=read(LIB / 'legacy.js'),
                         ROUTER=read(LIB / 'router.js'), APP=read(LIB / 'app.js'), **{k: str(v) for k, v in parts.items()})
     (out / 'index.html').write_text(page, encoding='utf8')
-    return {'agent.md', 'sources.csv'} | {'skills/' + k + '.md' for k in skills}, skills, facts
+    ref_files={'skills/'+k+'/references/'+n for k,rs in references.items() for n in rs}
+    return {'agent.md', 'sources.csv'} | {'skills/' + k + '.md' for k in skills} | ref_files, skills, facts

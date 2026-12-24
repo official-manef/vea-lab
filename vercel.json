@@ -45,7 +45,7 @@
       "continue": true
     },
     {
-      "src": "^/(agent|skills/[a-z0-9-]+)\\.md$",
+      "src": "^/(agent|skills/[a-z0-9-]+(?:/references/[a-z0-9.-]+)?)\\.md$",
       "headers": {
         "Content-Type": "text/markdown; charset=utf-8",
         "Content-Disposition": "inline",

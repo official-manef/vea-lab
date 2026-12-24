@@ -12,6 +12,13 @@
   },
   "routes": [
     {
+      "src": "^/(?:prompts|leaderboard|prompt-studio|guide|panduan|buat|agen|file|benchmarks|pilot)?$",
+      "headers": {
+        "Referrer-Policy": "no-referrer"
+      },
+      "continue": true
+    },
+    {
       "src": "^/$",
       "has": [
         {
@@ -81,6 +88,14 @@
     {
       "src": "^/contoh/landing-page$",
       "dest": "/contoh/landing-page.html"
+    },
+    {
+      "src": "^/vea-assets/font-[a-f0-9]{64}\\.woff2$",
+      "headers": {
+        "Cache-Control": "public, max-age=31536000, immutable",
+        "X-Content-Type-Options": "nosniff"
+      },
+      "continue": true
     },
     {
       "handle": "filesystem"

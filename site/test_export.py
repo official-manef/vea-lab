@@ -37,6 +37,8 @@ public_refs={f'skills/{k}/references/{n}': digest for k in texts for n,digest in
 from hashlib import sha256
 required |= set(public_refs)
 assert all(sha256((out/path).read_bytes()).hexdigest()==digest for path,digest in public_refs.items())
+team = [*json.loads((out / '_vea/agents.json').read_text(encoding='utf8')), 'index']
+required |= {'_vea/vea_agents.py', '_vea/agents.json'} | {f'{at}agents/{name}.md' for at in ('', '_vea/') for name in team}
 required |= {'agent.md', 'sources.csv'} | {'skills/' + k + '.md' for k in texts}
 actual = {p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file()}
 assert actual == required, (sorted(required - actual), sorted(actual - required))

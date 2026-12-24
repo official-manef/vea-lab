@@ -19,6 +19,10 @@ def command(key, text):
             f'<button class="copy" type="button" data-copy="{key}" hidden>Salin</button></div>')
 
 
+def script():
+    return '\n' + (HERE / 'copy.js').read_text(encoding='utf8')
+
+
 def setup():
     ask = '<li>Tulis permintaanmu seperti contoh di atas.</li></ol>'
     local = ('<p>Jalankan di komputermu dengan Git, Python 3.10 atau lebih baru, dan Claude Code. File tersimpan di folder <code>vea-output</code>.</p>'
@@ -83,6 +87,6 @@ def write(out):
                      + section('Tidak cocok untuk', item['avoid']) + '</div>')
     assert used == {p.name for p in HERE.glob('*.webp')}, 'Remove unused previews'
     parts = dict(CORE=CORE, PICKS='\n'.join(picks), REQUESTS='\n'.join(requests), RESULTS='\n'.join(results), FACTS='\n'.join(facts), SETUP=setup())
-    (out / 'buat.html').write_text(shell.render('buat', 'make/template.html', 'make/style.css', action=('Cara pasang', '#pasang'), **parts), encoding='utf8')
+    (out / 'buat.html').write_text(shell.render('buat', 'make/template.html', 'make/style.css', action=('Cara pasang', '#pasang'), SCRIPT=script(), **parts), encoding='utf8')
     (out / 'file.html').write_text(shell.render('file', 'make/file.html', 'make/style.css', lang='id'), encoding='utf8')
     return files

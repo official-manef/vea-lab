@@ -45,7 +45,7 @@
       "continue": true
     },
     {
-      "src": "^/(agent|skills/[a-z0-9-]+(?:/references/[a-z0-9.-]+)?)\\.md$",
+      "src": "^/(agent|agents/[a-z]+|skills/[a-z0-9-]+(?:/references/[a-z0-9.-]+)?)\\.md$",
       "headers": {
         "Content-Type": "text/markdown; charset=utf-8",
         "Content-Disposition": "inline",
@@ -68,14 +68,14 @@
       }
     },
     {
-      "src": "^/(prompts|leaderboard|prompt-studio|guide|panduan|buat|file|benchmarks|pilot)\\.html$",
+      "src": "^/(prompts|leaderboard|prompt-studio|guide|panduan|buat|agen|file|benchmarks|pilot)\\.html$",
       "status": 308,
       "headers": {
         "Location": "/$1"
       }
     },
     {
-      "src": "^/(prompts|leaderboard|prompt-studio|guide|panduan|buat|file|benchmarks|pilot)$",
+      "src": "^/(prompts|leaderboard|prompt-studio|guide|panduan|buat|agen|file|benchmarks|pilot)$",
       "dest": "/$1.html"
     },
     {

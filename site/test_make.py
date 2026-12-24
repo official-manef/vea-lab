@@ -40,9 +40,14 @@ def call(name, **arguments):
 
 mcp, download = serve(tools), serve(files)
 listed = json.loads(send(mcp, json.dumps(dict(jsonrpc='2.0', id=1, method='tools/list')))[1])['result']['tools']
-assert [t['name'] for t in listed] == ['vea_start', 'vea_make', 'vea_revise']
+assert [t['name'] for t in listed] == ['vea_start', 'vea_make', 'vea_revise', 'vea_agent']
 assert send(mcp, json.dumps(dict(jsonrpc='2.0', method='notifications/initialized')))[0].status == 202
 public = out / 'public' if (out / 'public').is_dir() else out
+# The connector and the public link return the same agent.
+for page in (public / 'agents').glob('*.md'):
+    if page.stem != 'index':
+        assert call('vea_agent', agent=page.stem) == (False, page.read_text(encoding='utf8'))
+assert call('vea_agent', agent='../agents')[0]
 for skill in rules.names():
     failed, text = call('vea_make', skill=skill, spec=rules.example(skill))
     made = json.loads(text)

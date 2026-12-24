@@ -31,12 +31,12 @@ with HTTPServer(('127.0.0.1',0),handler) as server:
     base={'jsonrpc':'2.0','id':1}
     assert request(dict(base,method='initialize'))['result']['serverInfo']['version']=='3.3.0'
     request(dict(jsonrpc='2.0',method='notifications/initialized'),202)
-    assert len(request(dict(base,method='tools/list'))['result']['tools'])==5
+    assert len(request(dict(base,method='tools/list'))['result']['tools'])==6
     request(dict(base,method='ping'),403,Origin='https://example.invalid')
     request(dict(base,method='ping'),400,**{'MCP-Protocol-Version':'bad'})
     for name,args,fail in [('vea_info',{'skill':'vea-code-ui'},False),
                            ('vea_load',{'skill':'memory'},True),('vea_load',{'skill':'vea-video-clip'},False),
-                           ('vea_plan',{'recipe':'video'},False),('vea_plan',{'allow_memory':True},True)]:
+                           ('vea_plan',{'recipe':'video'},False),('vea_agent',{'agent':'seo'},False),('vea_agent',{'agent':'../x'},True),('vea_plan',{'allow_memory':True},True)]:
         result=request(dict(base,method='tools/call',params={'name':name,'arguments':args}))['result']
         assert result['isError']==fail
     server.shutdown()

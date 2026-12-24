@@ -155,6 +155,15 @@ for path, lang in (paths | tools).items():
         assert len(page.find('article')) == len(page.find('p', lang='id')) == 30
         assert not any('src' in s for s in page.find('script'))
         continue
+    if path == 'agen':
+        agents = [i['id'].removeprefix('pilih-') for i in page.find('input', type='radio')]
+        assert agents[0] == 'seo' and {p.stem for p in (out / 'agents').glob('*.md')} == {*agents, 'index'}
+        for agent in agents:
+            # Both copied texts and the index point to a file that is really exported.
+            assert src.count(f'{origin}agents/{agent}.md') == 2 and f'{origin}agents/{agent}.md' in read('agents/index.md')
+        assert origin + 'agents/index.md' in read('agent.md') and origin + 'agents/index.md' in read('llms.txt')
+        assert '%%' not in src and not any('src' in s for s in page.find('script'))
+        continue
     if path == 'buat':
         assert len(page.find('script')) == 2 and not any('src' in s for s in page.find('script'))
         assert origin + path in read('llms.txt') and '%%' not in src

@@ -6,6 +6,7 @@
   "leaderboard": ["Compare", "model results"],
   "prompt-studio": ["Susun prompt", "dengan VEA"],
   "buat": ["Bilang maunya,", "terima filenya"],
+  "agen": ["Satu agent,", "semua project"],
   "benchmarks": ["How we test", "agent skills"],
   "pilot": ["Test VEA", "with your team"]
 }

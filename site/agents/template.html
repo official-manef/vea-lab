@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+%%META%%
+<style>%%CSS%%
+@supports selector(:has(a)){
+%%CHOSEN%%{display:block}
+}</style>
+</head>
+<body>
+<a class="skip" href="#pilih">Langsung ke pilihan agent</a>
+%%HEADER%%
+<main class="frame">
+<section class="maker" id="pilih" tabindex="-1">
+<div class="ask">
+<h1>Satu agent untuk <em>semua project</em></h1>
+<p class="lead">Aturannya disimpan di satu tempat. Saat diperbarui, semua project ikut, dan konteks tiap project tetap seperti semula.</p>
+<fieldset><legend>Pilih agent</legend>
+%%PICKS%%
+</fieldset>
+</div>
+<div class="agents">%%PANELS%%</div>
+</section>
+<section class="setup" id="banyak">
+<div><h2>Simpan aturan dan konteks di komputermu</h2>
+<p>Cocok kalau kamu punya banyak project atau ingin meninjau setiap pembaruan. Butuh Git dan Python 3.10 atau lebih baru. Jalankan dari folder yang berisi semua project.</p>
+<ol>
+<li>Unduh VEA.%%CLONE%%</li>
+<li>Pasang agent di satu project. Ganti nama project, lalu ulangi untuk yang lain.%%ADD%%</li>
+<li><span>Isi <code>context.md</code> project itu.</span></li>
+<li>Ambil versi terbaru untuk semua project.%%UPDATE%%</li>
+<li>Cari core lama, file yang hilang dan teks yang disalin dua kali.%%CHECK%%</li>
+</ol>
+<p>Contoh ini membuat penunjuk untuk Claude Code. <a href="https://github.com/rahmanef63/vea/blob/main/docs/agents.md">Pakai OpenCode, aplikasi lain atau agent buatanmu sendiri<span class="arrow" aria-hidden="true"></span></a></p>
+</div>
+<div class="how"><h2>Di mana menulis perubahan</h2>
+<dl>
+<dt>Berlaku di semua project</dt><dd><code>agent-hub/cores/seo/rules.md</code></dd>
+<dt>Berlaku di satu project</dt><dd><code>agent-hub/instances/seo-toko-kopi/context.md</code></dd>
+<dt>Diperbarui oleh VEA</dt><dd><code>agent-hub/cores/seo/charter.md</code> dan folder <code>methods</code></dd>
+<dt>Tidak perlu diubah lagi</dt><dd><code>toko-kopi/.claude/agents/seo.md</code></dd>
+</dl>
+<p>VEA berhenti kalau kamu pernah mengubah filenya dengan tangan, jadi perubahanmu tidak tertimpa.</p>
+<p>Project hanya menyimpan penunjuk, dan agent membaca ulang aturannya di tugas berikutnya. Percakapan yang sedang berjalan bisa masih memakai versi lama.</p>
+<p>Folder ini memakai format <a href="https://github.com/official-manef/agent-at-manef">Agent@Manef<span class="arrow" aria-hidden="true"></span></a>.</p>
+</div>
+</section>
+</main>
+%%FOOTER%%
+<span class="sr" id="said" role="status"></span>
+<script>%%SCRIPT%%</script>
+%%NOTICES%%
+</body>
+</html>

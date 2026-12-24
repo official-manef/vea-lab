@@ -2680,7 +2680,7 @@ class RightsSecretsOpsHygieneTests(unittest.TestCase):
                 self.assertEqual(int.from_bytes(data[8:12], "big"), len(data), rel)
                 text = data.decode("latin-1")
             elif rel == "site/vea-lab.png" or re.fullmatch(
-                r"site/brand/(icon-(16|32|48|180|192|512)|share-(benchmarks|buat|guide|leaderboard|panduan|pilot|prompts|prompt-studio))\.png",
+                r"site/brand/(icon-(16|32|48|180|192|512)|share-(agen|benchmarks|buat|guide|leaderboard|panduan|pilot|prompts|prompt-studio))\.png",
                 rel,
             ) or re.fullmatch(
                 r"qa/evidence/(desktop-1440|mobile-390)-(light|dark)-(overview|compare|methodology)\.png",

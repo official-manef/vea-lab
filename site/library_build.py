@@ -127,6 +127,9 @@ def write_guides(out, texts, skills, flows, version, references):
                      'skills/vea-video-product/references/product-demo.md): launch story and cut-by-cut evidence QA. '
                      'This is a plan, not a video renderer.\n')
         (out / 'skills' / (key + '.md')).write_text(page, encoding='utf8')
+    # The agents group these guides by owner. Listing them here keeps one entry point.
+    manifest.append('\n## Agents\n\nFor work in one role, such as SEO, read that agent instead of separate guides. '
+                    f'It holds its guides in order. [All agents]({BASE}agents/index.md)\n')
     if 'grill-me.md' in references.get('requirements', {}):
         manifest.append('\nOpt-in `/grill-me`: use Requirements and [its decision interview reference]('+BASE+'skills/requirements/references/grill-me.md). Do not load it by default.\n')
     if 'product-demo.md' in references.get('vea-video-product', {}):

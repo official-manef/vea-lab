@@ -9,7 +9,7 @@ import identity
 
 HERE = Path(__file__).resolve().parent
 # The menu, in order. Labels come from discovery.PAGES, except for sections of the home page.
-MENU = ('', '#workflows', 'prompts', 'prompt-studio', 'buat', 'leaderboard')
+MENU = ('', '#workflows', 'prompts', 'prompt-studio', 'buat', 'agen', 'leaderboard')
 SECTIONS = {'#workflows': dict(en='Workflows', id='Workflow'), '#sources': dict(en='Sources', id='Sumber')}
 INSTALL = discovery.CORE + '/blob/main/docs/install.md'
 TERMINAL = ('<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" '

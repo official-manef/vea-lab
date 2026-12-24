@@ -22,6 +22,8 @@ PAGES = {
                           description='Pilih skill dan profil agen, tulis tugas, lalu salin prompt untuk dipakai di aplikasi AI kamu.'),
     'buat': dict(lang='id', label=dict(en='Make files', id='Buat file'), title='Buat invoice, landing page dan pitch deck | VEA Lab',
                  description='Tulis kebutuhanmu di chat, lalu terima invoice PDF, landing page HTML atau pitch deck PPTX yang sudah diperiksa kode. Lihat dan unduh contohnya.'),
+    'agen': dict(lang='id', label=dict(en='Agents', id='Agent'), title='Satu agent AI untuk semua project | VEA Lab',
+                 description='Salin tautan agent SEO, penulis, desainer atau developer. Perbarui aturannya sekali, dan semua project ikut tanpa mengubah konteks masing-masing.'),
     'leaderboard': dict(lang='en', index=False, label=dict(en='Benchmarks', id='Hasil uji'), title='Model and guide results | VEA Lab',
                         description='Compare VEA pilot results, inspect paired outputs and explore the published guide, routing and transport tests.'),
     'benchmarks': dict(lang='en', article=True, label=dict(en='Findings', id='Temuan uji'), title='VEA benchmarks – AI agent skills and workflow tests',
@@ -154,7 +156,7 @@ def write_public(out, version, studies, facts):
     pages = '\n'.join(f"- [{page['label'][page['lang']]}]({BASE}{path}): {page['description'].format(**facts)}" for path, page in PAGES.items())
     (out / 'llms.txt').write_text(
         f'# VEA Lab\n\n> Open skill library and workflow planning by {AUTHOR}. VEA selects and orders skills. Compare measured pilots separately from the proposed Field 1 study. The user or agent performs the work.\n\n'
-        f'## Apply VEA\n\n- [Choose and follow a skill]({BASE}agent.md)\n- [Audit security or audit keamanan]({BASE}skills/code-review.md) for authorized read-only code review.\n\n'
+        f'## Apply VEA\n\n- [Choose and follow a skill]({BASE}agent.md)\n- [Audit security or audit keamanan]({BASE}skills/code-review.md) for authorized read-only code review.\n- [Work as one agent]({BASE}agents/index.md) such as SEO, writer or developer.\n\n'
         f'## Pages\n\n{pages}\n\n'
         f'## Source and data\n\n- [VEA source and CLI]({CORE})\n- [Worked examples]({CORE}/blob/main/docs/examples.md)\n'
         f'- [Evaluation methodology and data]({EVAL}/tree/main/evals)\n- [Field 1 protocol and rubrics]({EVAL}/tree/main/evals/field_v1)\n',

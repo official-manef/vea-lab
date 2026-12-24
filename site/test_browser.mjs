@@ -13,6 +13,8 @@ if (!binary || !fixturePath || !captures) throw Error('Use BROWSER FIXTURE CAPTU
 const browserDir = mkdtempSync(join(tmpdir(), 'vea-qa-'))
 mkdirSync(captures,{recursive:true})
 const origin = 'https://vea.manef.dev'
+const relay = 'https://vea-lab.vercel.app/vea-assets/measure.html'
+let loadCount = 0
 const sdk = 'https://www.googletagmanager.com/gtag/js?id=G-TEST000000'
 const browser = spawn(binary, [
   '--headless','--remote-debugging-pipe','--disable-background-networking','--disable-component-update',
@@ -37,12 +39,24 @@ const stub = `(() => {
   }
   window.dataLayer.forEach(emit)
   window.dataLayer.push = emit
+  try {
+    parent.document.title
+    throw Error('Host DOM accessible')
+  } catch(e) {
+    if (e.name !== 'SecurityError') throw e
+  }
+  document.cookie = 'vea_ga=stub; Path=/; SameSite=None; Secure; Partitioned'
   console.log('VEA_CONTEXT',JSON.stringify([document.referrer,location.href,document.baseURI,self.origin]))
 })()`
 async function intercept({requestId,request}){
   const url=new URL(request.url)
   const reply=(buffer,type)=>cdp('Fetch.fulfillRequest',{requestId,responseCode:200,
     responseHeaders:[{name:'Content-Type',value:type}],body:Buffer.from(buffer).toString('base64')})
+  if(request.url===relay){
+    assert.equal(request.headers.Referer||request.headers.referer,undefined)
+    loadCount++
+    return reply(read(join(source,'vea-assets/measure.html')),'text/html;charset=utf-8')
+  }
   if(url.origin===origin){
     const path=url.pathname
     if(/^\/(guide|panduan|prompts|pilot|benchmarks|agen|prompt-studio|leaderboard|file|buat)?$/.test(path))
@@ -77,7 +91,7 @@ browser.stdio[4].on('data',data=>{
       if(name==='VEA_CALL') calls.push(JSON.parse(p.args[1].value))
       if(name==='VEA_CONTEXT') {
         const [ref,href,base,frameOrigin]=JSON.parse(p.args[1].value)
-        if(ref || href!=='about:srcdoc' || base!==origin+'/' || frameOrigin!=='null') failed.push('Unsafe frame context')
+        if(ref || href!==relay || base!==relay || frameOrigin!==new URL(relay).origin) failed.push('Unsafe frame context')
       }
     } else if(msg.method==='Runtime.exceptionThrown') failed.push(p.exceptionDetails.exception?.description||p.exceptionDetails.text)
     else if(msg.method==='Page.loadEventFired') loaded++
@@ -222,6 +236,7 @@ try{
   await evaluate('scrollTo(0,document.body.scrollHeight)')
   await wait(150)
   await capture('consent-mobile')
+  assert.equal(loadCount,0)
   await choice('yes')
   await until(()=>calls.some(c=>c[1]==='page_view'),'missing page view')
   assert.deepEqual(hits,[[sdk,'']])
@@ -233,6 +248,17 @@ try{
   assert.equal(config.page_location,origin+'/panduan')
   assert.equal(config.page_referrer,'')
   assert.equal(config.user_id,undefined)
+  const defaults = calls.find(c=>c[0]==='set')
+  assert.deepEqual(defaults[1],config)
+  assert.ok(calls.indexOf(defaults)<calls.findIndex(c=>c[0]==='js'))
+  assert.equal(config.cookie_expires,0)
+  assert.equal(config.cookie_flags,'SameSite=None;Secure;Partitioned')
+  assert.deepEqual(clickEvents(),['page_view'])
+  await evaluate(`const child=document.querySelector('iframe[sandbox]').contentWindow
+    child.postMessage({page:'/file'},'https://vea-lab.vercel.app')
+    child.postMessage('PRIVATE','https://vea-lab.vercel.app')
+    true`)
+  await wait(150)
   assert.deepEqual(clickEvents(),['page_view'])
   await go('/?q=PRIVATE#about',390,844)
   await until(()=>clickEvents().length===2,'missing remembered opt-in')
@@ -267,7 +293,10 @@ try{
   await evaluate("document.cookie='vea_ga=QA;Path=/;Secure';document.cookie='other=QA;Path=/;Secure'")
   await click(summary)
   await choice('revoke')
+  await until(()=>evaluate('!document.querySelector("iframe[sandbox]")'),'frame cleanup')
   await noTag()
+  const jar=(await cdp('Storage.getCookies',{},undefined)).cookies
+  assert.equal(jar.some(c=>c.domain==='vea-lab.vercel.app' && c.name==='vea_ga'),false)
   assert.equal(await cookies(),'other=QA')
   await go('/?return=PRIVATE')
   await click('button[data-copy="prompt"]')
@@ -282,6 +311,7 @@ try{
   assert.equal(await evaluate('document.querySelector("[data-choice=yes]").disabled'),true)
   await noTag()
   assert.equal(hits.length,3)
+  assert.equal(loadCount,3)
   assert.ok(hits.every(r=>r[0]===sdk && !r[1]))
   assert.deepEqual(events,calls.filter(c=>c[0]==='event'))
   assert.deepEqual(failed,[])

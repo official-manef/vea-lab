@@ -6,7 +6,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
-CORE = '42550a9ee52d9990e95cad95bda9c81329e30737'
+CORE = '5f753f765178913b0f5d40027e220f0244643792'
 REMOTE = 'https://github.com/rahmanef63/vea.git'
 
 

@@ -9,8 +9,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
-PUBLIC_CORE_GRAPH = '39f3f376294d7c86c74cf7ffb5d8177bc828c5754fd25ae45d52f15613d02020'
-PUBLIC_SOURCE_REGISTRY_SHA256 = '2126866af1d2c4e0fc5f352eeebcb8a6c9c6c3c7a7b9016f0e1ffef768f50fa6'
+PUBLIC_CORE_GRAPH = '0bd82a4bc32794439b67525ffcad1c375fc5e0d7ce71905282c7143ac304974c'
+PUBLIC_SOURCE_REGISTRY_SHA256 = 'a527c2eb5c908149de32d50adebde76c878f252a252a40881f7a1ae7dbc27e7c'
 EVIDENCE_REF = '5e5fe57f5e9f2c4ac1e7e06abdb46d505d3bd579'
 HOSTS = {
     '': 'Universal', 'openai': 'OpenAI', 'claude': 'Claude', 'gemini': 'Gemini',

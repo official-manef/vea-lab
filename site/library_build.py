@@ -122,6 +122,9 @@ def write_guides(out, texts, skills, flows, version, references):
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(text, encoding='utf8')
             page=page.replace('](references/'+name+')', ']('+key+'/references/'+name+')')
+        if key == 'vea-design-ui' and 'open-ui.md' in references[key]:
+            page += ('\nOptional [Open UI interaction pairs](' + BASE +
+                     'skills/vea-design-ui/references/open-ui.md) for a specific behavior question.\n')
         if key == 'vea-video-product' and 'product-demo.md' in references[key]:
             page += ('\nOptional [Video Demo Product recipe]('+BASE+
                      'skills/vea-video-product/references/product-demo.md): launch story and cut-by-cut evidence QA. '

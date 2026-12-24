@@ -107,6 +107,28 @@ assert len(directory['flows']) == 13
 manifest=(out/'agent.md').read_text()
 assert 'audit security' in manifest and 'audit keamanan' in manifest
 assert '/skills/memory.md' not in manifest
+# One local Design UI pointer. The reference never joins the global prompt or adaptation credits.
+ui_ref = 'skills/vea-design-ui/references/open-ui.md'
+ui_link = '](https://vea.manef.dev/' + ui_ref + ')'
+assert public_refs[ui_ref] == 'e8fd10b268586d4ca9e24291a373935263c431cc5ee2be36e43e690ea8c0b56b'
+assert 'open-ui.md' not in manifest and '21ar/open-ui' not in manifest
+assert [p.name for p in (out/'skills').glob('*.md') if ui_link in p.read_text(encoding='utf8')] == ['vea-design-ui.md']
+ui_pin = '9cb21bdeb84792eefdb07a08a99145890113c048'
+ui_page = (out/ui_ref).read_text(encoding='utf8')
+prefix = 'https://github.com/21ar/open-ui/blob/' + ui_pin + '/guides/references/'
+assert len(set(re.findall(re.escape(prefix) + r'([0-9]{10})/DESIGN\.md\)', ui_page))) == 10
+ui_source, = (r for r in audit if r['id'] == '21ar-open-ui')
+assert ui_source['url'] == 'https://github.com/21ar/open-ui'
+assert ui_source['registry_revision_or_digest'] == ui_pin
+assert ui_source['registry_rights'] == 'permitted_reference_only' and not ui_source['public_skills']
+assert ui_source['review_notes'] == 'Reference only'
+routes = json.loads((Path(__file__).resolve().parents[1] / 'vercel.json').read_text(encoding='utf8'))['routes']
+markdown, = (r for r in routes if r.get('headers', {}).get('Content-Type', '').startswith('text/markdown')
+             and re.fullmatch(r['src'], '/' + ui_ref))
+assert markdown['continue'] and markdown['headers']['X-Content-Type-Options'] == 'nosniff'
+assert not re.fullmatch(markdown['src'], '/skills/vea-design-ui/references/../open-ui.md')
+assert not (out / 'skills/ui-audit/references/open-ui.md').exists()
+
 demo_ref = 'skills/vea-video-product/references/product-demo.md'
 assert demo_ref in public_refs and public_refs[demo_ref] == '176df6862ac03d91d054970763bcff4edf68b17c58148d5353c6248ded01e854'
 demo_href = 'https://vea.manef.dev/'+demo_ref

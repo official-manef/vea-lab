@@ -105,6 +105,12 @@ assert len(directory['flows']) == 13
 manifest=(out/'agent.md').read_text()
 assert 'audit security' in manifest and 'audit keamanan' in manifest
 assert '/skills/memory.md' not in manifest
+demo_ref = 'skills/vea-video-product/references/product-demo.md'
+assert demo_ref in public_refs and public_refs[demo_ref] == '176df6862ac03d91d054970763bcff4edf68b17c58148d5353c6248ded01e854'
+demo_href = 'https://vea.manef.dev/'+demo_ref
+assert ']('+demo_href+')' in manifest and ']('+demo_href+')' in (out/'skills/vea-video-product.md').read_text(encoding='utf8')
+assert 'not a video renderer' in (out/'skills/vea-video-product.md').read_text(encoding='utf8')
+
 for key,body in texts.items():
     url='https://vea.manef.dev/skills/'+key+'.md'
     assert 'href="'+url+'"' in home and ']('+url+')' in manifest

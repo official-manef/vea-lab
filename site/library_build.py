@@ -122,9 +122,16 @@ def write_guides(out, texts, skills, flows, version, references):
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(text, encoding='utf8')
             page=page.replace('](references/'+name+')', ']('+key+'/references/'+name+')')
+        if key == 'vea-video-product' and 'product-demo.md' in references[key]:
+            page += ('\nOptional [Video Demo Product recipe]('+BASE+
+                     'skills/vea-video-product/references/product-demo.md): launch story and cut-by-cut evidence QA. '
+                     'This is a plan, not a video renderer.\n')
         (out / 'skills' / (key + '.md')).write_text(page, encoding='utf8')
     if 'grill-me.md' in references.get('requirements', {}):
         manifest.append('\nOpt-in `/grill-me`: use Requirements and [its decision interview reference]('+BASE+'skills/requirements/references/grill-me.md). Do not load it by default.\n')
+    if 'product-demo.md' in references.get('vea-video-product', {}):
+        manifest.append('\nOptional [Video Demo Product recipe]('+BASE+'skills/vea-video-product/references/product-demo.md): '
+                        'use video-product for launch story and evidence QA. Do not load this reference by default.\n')
     manifest.append(f'\n[VEA {version}]({BASE}) · [Source notices]({BASE}NOTICE.txt)\n')
     (out / 'agent.md').write_text('\n'.join(manifest), encoding='utf8')
 

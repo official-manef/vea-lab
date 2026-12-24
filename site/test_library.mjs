@@ -92,7 +92,11 @@ for (const [accept,file] of [
   assert.ok(result.headers.Link.includes('rel="alternate"'))
   assert.equal(read(file.slice(1)),file==='/agent.md'?manifest:home)
 }
-for(const file of ['/agent.md','/skills/code-review.md','/skills/vea-video-clip.md']) {
+const demoRef = '/skills/vea-video-product/references/product-demo.md'
+assert.ok(manifest.includes('https://vea.manef.dev'+demoRef))
+assert.ok(read(demoRef.slice(1)).includes('Fictional 30-second portrait ledger'))
+assert.deepEqual(route('vea-video-product').guides,['vea-video-product'])
+for(const file of ['/agent.md','/skills/code-review.md','/skills/vea-video-clip.md',demoRef]) {
   assert.match(resolve(file,'*/*').headers['Content-Type'],/^text\/markdown/)
 }
 assert.equal(resolve('/api/mcp','text/markdown').file,'/api/mcp')

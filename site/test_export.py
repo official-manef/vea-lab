@@ -130,7 +130,7 @@ assert not re.fullmatch(markdown['src'], '/skills/vea-design-ui/references/../op
 assert not (out / 'skills/ui-audit/references/open-ui.md').exists()
 
 demo_ref = 'skills/vea-video-product/references/product-demo.md'
-assert demo_ref in public_refs and public_refs[demo_ref] == '176df6862ac03d91d054970763bcff4edf68b17c58148d5353c6248ded01e854'
+assert demo_ref in public_refs and public_refs[demo_ref] == '89d9e716fc0d6ad8669806d436c95222e2851257ac208f54139e9d0dcbc23b85'
 demo_href = 'https://vea.manef.dev/'+demo_ref
 assert ']('+demo_href+')' in manifest and ']('+demo_href+')' in (out/'skills/vea-video-product.md').read_text(encoding='utf8')
 assert 'not a video renderer' in (out/'skills/vea-video-product.md').read_text(encoding='utf8')
@@ -142,6 +142,8 @@ for key,body in texts.items():
     expected_body=body.split('\n---\n',1)[1].strip()
     for name in graph[key]['references']:
         expected_body=expected_body.replace('](references/'+name+')', ']('+key+'/references/'+name+')')
+    if key in ('vea-video-motion', 'vea-video-product'):
+        assert '**Creative.** ' in guide and '**Guided.** ' in guide
     assert expected_body in guide and 'NOTICE.txt' in guide
     for owner,repo,rev in directory['skills'][key]['repos']:
         assert f'https://github.com/{owner}/{repo}/tree/{rev}' in guide

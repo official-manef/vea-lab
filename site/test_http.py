@@ -39,6 +39,15 @@ with HTTPServer(('127.0.0.1',0),handler) as server:
                            ('vea_plan',{'recipe':'video'},False),('vea_agent',{'agent':'seo'},False),('vea_agent',{'agent':'../x'},True),('vea_plan',{'allow_memory':True},True)]:
         result=request(dict(base,method='tools/call',params={'name':name,'arguments':args}))['result']
         assert result['isError']==fail
+    for skill in ('video-motion', 'video-product'):
+        def motion(mode):
+            args={'skill':skill,'mode':mode}
+            data=request(dict(base,method='tools/call',params={'name':'vea_load','arguments':args}))['result']
+            assert not data['isError']
+            return data['content'][0]['text']
+        brief, guided=motion('creative'), motion('guided')
+        assert brief==motion('frontier') and 0<len(brief.split())<=22
+        assert brief not in guided and guided.count('\n1. ')==1 and '**Check the result.**' in guided
     server.shutdown()
     print('HTTP checks passed')
 

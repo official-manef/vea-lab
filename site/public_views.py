@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
-PUBLIC_CORE_GRAPH = '0bd82a4bc32794439b67525ffcad1c375fc5e0d7ce71905282c7143ac304974c'
+PUBLIC_CORE_GRAPH = '9b3d7d72a604eef1819f45af2f46f950fe37f2017acf9af13e6865a6669d7f44'
 PUBLIC_SOURCE_REGISTRY_SHA256 = 'a527c2eb5c908149de32d50adebde76c878f252a252a40881f7a1ae7dbc27e7c'
 EVIDENCE_REF = '5e5fe57f5e9f2c4ac1e7e06abdb46d505d3bd579'
 HOSTS = {

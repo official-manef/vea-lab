@@ -5,6 +5,9 @@ import shutil
 import sys
 import tempfile
 
+import analytics
+import host_assets
+
 ROOT = Path(__file__).resolve().parent.parent
 CORE = '359fa59fd731636f29d83496186bf1cd5edeb570'
 REMOTE = 'https://github.com/rahmanef63/vea.git'
@@ -28,6 +31,8 @@ def build():
             raise SystemExit('Wrong core revision')
         py = (sys.executable, '-B')
         checked(*py, 'site/test_evidence.py')
+        checked(*py, 'site/test_analytics.py')
+        checked(*py, 'site/test_host_assets.py')
         checked(*py, 'site/package.py', core, export)
         for test in ('library', 'links'):
             checked('node', 'site/test_' + test + '.mjs', export)
@@ -42,6 +47,9 @@ def build():
         for file in export.iterdir():
             if file.is_file():
                 shutil.copyfile(file, public / file.name)
+        pages, files = host_assets.externalize(public)
+        print(f"Hosted assets verified for {pages} pages and {files} unique files")
+        analytics.configure(public)
         # Smoke-test the two actual Vercel entry points with the same fixture suite.
         checked(*py, 'site/test_http.py', ROOT)
         checked(*py, 'site/test_make.py', ROOT)

@@ -56,6 +56,13 @@ robots.parse(read('robots.txt').splitlines())
 assert robots.site_maps() == [origin + 'sitemap.xml']
 tree = ET.parse(out / 'sitemap.xml')
 assert sorted(n.text for n in tree.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')) == sorted(origin + p for p in paths)
+revision = '2026-12-25'
+updated = {'', 'guide', 'panduan'}
+xmlns = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
+dates = {u.findtext(xmlns + 'loc'): u.findtext(xmlns + 'lastmod') for u in tree.getroot()}
+assert dates == {origin + p: revision if p in updated else None for p in paths}
+update_link = 'https://github.com/rahmanef63/vea/blob/main/docs/install.md#update-or-remove'
+assert update_link in read('llms.txt') and '47 public AI agent skills' in read('llms.txt')
 for bot in ('Googlebot', 'Bingbot', 'OAI-SearchBot', 'Twitterbot'):
     for path in [*paths, 'vea-lab.png', 'llms.txt']:
         assert robots.can_fetch(bot, origin + path)
@@ -128,7 +135,24 @@ for path, lang in (paths | tools).items():
     assert doc['image'] == doc['primaryImageOfPage']['url'] == image
     assert doc['name'] == page.one('meta', name='twitter:title')['content']
     assert doc['description'] == page.one('meta', name='twitter:description')['content'] == page.one('meta', property='og:description')['content']
-    assert doc['dateModified'] == discovery.MODIFIED
+    assert doc['dateModified'] == (revision if path in updated else '2026-12-23')
+    if path == '':
+        assert doc['name'] == 'VEA Lab – Find AI agent skills and plan workflows'
+        assert '47 public AI agent skills' in doc['description']
+        assert '<h1>Find the right <em>AI agent skills</em></h1>' in src
+        page.one('a', href='/guide#update')
+    if path in ('guide', 'panduan'):
+        page.one('h2', id='update')
+        page.one('h2', id='choose')
+        for fragment in ('vea search "vertical product demo" --explain',
+                         'vea route "review code and check accessibility" --debug',
+                         'vea start website', '41/45', '43/45', '8/9', '7/9', '130',
+                         '47', '48', 'Memory', 'vea-video-product', '/api/compact'):
+            assert fragment in src, (path, fragment)
+        assert page.find('a', href='/benchmarks')
+        page.one('a', href=update_link)
+        assert 'git pull --ff-only' in src and 'git status' in src and 'Rust' in src
+        assert src.index('git clone') < src.index('id="update"') < src.index('id="connect"')
     if doc['@type'] == 'TechArticle':
         assert page.one('meta', property='article:modified_time')['content'] == doc['dateModified']
     titles.add(doc['name'])

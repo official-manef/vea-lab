@@ -1,0 +1,62 @@
+"""Compare the hosted font output with the original offline pages."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+import shutil
+import tempfile
+import unittest
+
+import host_assets as host
+
+
+class Hosted(unittest.TestCase):
+    def test_only_approved_data_uris(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            public = Path(tmp)
+            other = b'data:font/woff2;base64,b3RoZXI='
+            data = b'"' + b'","'.join([*host.fonts(), other]) + b'"'
+            (public / 'index.html').write_bytes(data)
+            (public / 'file.html').write_bytes(data)
+            (public / 'docs').mkdir()
+            (public / 'docs/sample.html').write_bytes(data)
+            (public / 'vea-chat.zip').write_bytes(data)
+            self.assertEqual(host.externalize(public), (1, 3))
+            result = (public / 'index.html').read_bytes()
+            self.assertIn(other, result)
+            self.assertEqual(result.count(b'/vea-assets/font-'), 3)
+            for name in ('file.html', 'docs/sample.html', 'vea-chat.zip'):
+                self.assertEqual((public / name).read_bytes(), data)
+            with self.assertRaises(ValueError):
+                host.externalize(public)
+
+    def test_corrupt_font_and_stale_hosted_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            (site / 'overview').mkdir()
+            for face in ('dm-sans', 'newsreader', 'newsreader-italic'):
+                name = 'overview/' + face + '.woff2'
+                shutil.copyfile(host.HERE / name, site / name)
+            (site / name).write_bytes(b'wOF2')
+            with self.assertRaises(ValueError):
+                host.fonts(site)
+            for bad in (b'/vea-assets/stale', b'<html>missing</html>'):
+                (site / 'index.html').write_bytes(bad)
+                with self.assertRaises(ValueError):
+                    host.externalize(site)
+
+    def test_cache_only_for_hashed_files(self):
+        routes = json.loads((host.HERE.parent / 'vercel.json').read_text())['routes']
+        cache, = [rule for rule in routes if 'vea-assets' in rule.get('src', '')]
+        self.assertTrue(cache['continue'])
+        self.assertEqual(cache['headers']['Cache-Control'], 'public, max-age=31536000, immutable')
+        for name, content in host.fonts().values():
+            self.assertRegex('/vea-assets/' + name, cache['src'])
+            self.assertIn(sha256(content).hexdigest(), name)
+        for path in ['/vea-assets/font-a.woff2', '/vea-assets/font-' + '0'*64 + '.js',
+                     '/index.html', '/api/mcp', '/file', '/vea-assets/avatar-' + '0'*64 + '.woff2']:
+            self.assertIsNone(re.fullmatch(cache['src'], path))
+
+
+if __name__ == '__main__':
+    unittest.main()

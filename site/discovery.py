@@ -12,9 +12,9 @@ CORE = PROFILE + '/vea'
 # Every public page, once. The menu, footer, metadata, sitemap and routing test all read this list.
 # Numbers in braces are filled from the built catalog.
 PAGES = {
-    '': dict(lang='en', label=dict(en='Skills', id='Skill'), title='VEA Lab – Open skill library for AI agents',
-             description='Find a reusable AI skill for a task or combine several into a workflow. '
-                         'Explore verified source revisions, instructions and checks for {skills} public skills.'),
+    '': dict(lang='en', label=dict(en='Skills', id='Skill'), title='VEA Lab – Find AI agent skills and plan workflows',
+             description='Choose from {skills} public AI agent skills. Plan a workflow, check the sources behind each guide '
+                         'and learn how to update a local VEA installation.'),
     'prompts': dict(lang='en', label=dict(en='Prompts', id='Contoh prompt'), title='Prompt library for AI agents | VEA Lab',
                     description='Copy one of {prompts} briefs in English or Indonesian for video, data, writing, design and code. '
                                 'Each lists its skills and three checks.'),
@@ -40,6 +40,9 @@ ARTICLES = ('guide', 'panduan', 'benchmarks', 'pilot')
 GUIDES = ('guide', 'panduan')
 # Editorial revision of the page templates, not a build or upstream review timestamp.
 MODIFIED = '2026-12-23'
+# Editorial dates in Asia/Jakarta. Only publish lastmod for dated revisions.
+REVISIONS = {'': '2026-12-25', 'guide': '2026-12-25', 'panduan': '2026-12-25'}
+UPDATE = CORE + '/blob/main/docs/install.md#update-or-remove'
 BYLINE = f'<a rel="author" href="{PROFILE}">{AUTHOR}</a>'
 
 
@@ -56,6 +59,7 @@ def support_link(lang='en'):
 def head(path, facts, *, motion=False):
     page = PAGES[path]
     lang, title, description = page['lang'], page['title'], page['description'].format(**facts)
+    modified = REVISIONS.get(path, MODIFIED)
     article_page = page.get('article', False)
     card, alt, _ = identity.CARDS[path or 'index']
     image = BASE + card
@@ -71,7 +75,7 @@ def head(path, facts, *, motion=False):
         {'@type': 'TechArticle' if article_page else 'WebPage', '@id': url + '#page',
          'url': url, 'headline': title, 'name': title, 'description': description,
          'inLanguage': lang, 'isPartOf': website, 'author': author, 'about': software, 'image': image,
-         'dateModified': MODIFIED, 'primaryImageOfPage': {'@type': 'ImageObject',
+         'dateModified': modified, 'primaryImageOfPage': {'@type': 'ImageObject',
           'url': image, 'width': 1200, 'height': 630, 'caption': alt}},
     ]
     ld = json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False).replace('<', r'\u003c')
@@ -80,7 +84,7 @@ def head(path, facts, *, motion=False):
     if motion:
         tags.append(f'<style>{identity.MOTION}</style>')
     if article_page:
-        tags.append(f'<meta property="article:modified_time" content="{MODIFIED}">')
+        tags.append(f'<meta property="article:modified_time" content="{modified}">')
     if path in GUIDES:
         for code, target in [('en', 'guide'), ('id', 'panduan'), ('x-default', 'guide')]:
             tags.append(f'<link rel="alternate" hreflang="{code}" href="{BASE}{target}">')
@@ -105,9 +109,12 @@ def article(path, version, studies, skills):
     def t(en, idn):
         return idn if ind else en
     if path in GUIDES:
+        replays = studies['planner']['summary']['replays']
+        baseline, guided = pilot_totals(studies)
         return f"""<h1>{t('How to plan an AI agent workflow with VEA','Cara menyusun alur kerja agen AI dengan VEA')}</h1>
 <small>VEA {escape(version)}</small>
-<p>{t('VEA helps you decide which skills an AI agent needs, in what order to use them and how to verify each result. VEA Lab lets you inspect the plan before giving it to your agent.', 'VEA membantu kamu memilih keterampilan yang dibutuhkan agen AI, mengurutkan langkah kerja, dan menentukan cara memeriksa hasilnya. Di VEA Lab, kamu bisa meninjau rencana itu sebelum memberikannya ke agen.')}</p>
+<h2>{t('What is VEA?', 'Apa itu VEA?')}</h2>
+<p>{t(f'VEA is an open-source library and planner for AI agent skills. Choose from {skills} public guides. The local installation adds Memory for a total of {skills + 1}. VEA orders the work and lists checks. You or your agent carry out the plan using the model you choose.', f'VEA adalah pustaka skill sumber terbuka untuk menyusun rencana kerja agen AI. Ada {skills} panduan publik. Instalasi lokal menambahkan Memory sehingga totalnya {skills + 1}. VEA mengurutkan langkah dan menyarankan pemeriksaan. Kamu atau agenmu menjalankannya dengan model pilihanmu.')}</p>
 <h2>{t('Can I use VEA without a terminal?', 'Bisakah saya memakai VEA tanpa terminal?')}</h2>
 <p>{t('Open Prompt Studio, pick a skill and describe your task. Copy the prompt into a chat app. The prompt contains the guidance itself. Paste a JSON or SRT answer back into Prompt Studio to check its structure in your browser.', 'Buka Studio Prompt, pilih skill dan tulis tugasmu. Salin prompt beserta isi panduannya ke aplikasi chat. Tempel jawaban JSON atau SRT ke Studio Prompt untuk mengecek strukturnya di browser.')}</p>
 <p><a href="/prompt-studio">{t('Open Prompt Studio','Buka Studio Prompt')}</a> · <a href="/prompts#captions">{t('See a subtitle brief','Lihat contoh tugas takarir')}</a></p>
@@ -125,8 +132,18 @@ def article(path, version, studies, skills):
 cd vea
 python3 vea.py start website --profile core --skill growth-seo</code></pre>
 <p>{t('The first output is a brief. Review it before moving on to copy, design and implementation.', 'Hasil pertama yang perlu disiapkan adalah ringkasan kebutuhan. Periksa isinya sebelum menulis teks, mendesain, dan membuat halaman.')}</p>
-<h2 id="connect">{t('How do I connect VEA to my AI app?', 'Bagaimana cara menghubungkan VEA ke aplikasi AI?')}</h2>
-<p>{t('Add one of these addresses as a remote MCP server (Streamable HTTP).', 'Tambahkan salah satu alamat ini sebagai server MCP jarak jauh (Streamable HTTP).')}</p>
+<h2 id="choose">{t('How do I choose a skill?', 'Bagaimana cara memilih skill?')}</h2>
+<p>{t('Once the VEA command is installed, search for a task, check which guides match a brief, or start a complete workflow.', 'Setelah CLI VEA terpasang, cari skill untuk satu tugas, periksa panduan yang cocok, atau mulai satu alur kerja lengkap.')} <a href="{CORE}/blob/main/docs/install.md">{t('Install the CLI', 'Pasang CLI')}</a></p>
+<pre><code>vea search "vertical product demo" --explain
+vea route "review code and check accessibility" --debug
+vea start website</code></pre>
+<p>{t('The search puts <code>vea-video-product</code> first. The second command suggests <code>code-review</code> and <code>ui-audit</code>. The website plan starts with requirements, so you can clarify the brief before building.', 'Hasil pencarian teratas adalah <code>vea-video-product</code>. Perintah kedua menyarankan <code>code-review</code> dan <code>ui-audit</code>. Rencana website dimulai dari kebutuhan agar kamu bisa memperjelas tujuan sebelum membangun halaman.')}</p>
+<h2 id="update">{t('How do I update a local VEA installation?', 'Bagaimana cara memperbarui VEA di komputer?')}</h2>
+<p>{t('Updates to the public library leave local copies unchanged. In your VEA checkout, check that you are on <code>main</code> and <code>git status</code> shows a clean working tree. Then run', 'Pembaruan di situs ini tidak mengubah salinan lokal. Di folder VEA, pastikan kamu berada di branch <code>main</code> dan <code>git status</code> menunjukkan tidak ada perubahan lokal. Lalu jalankan')}</p>
+<pre><code>git pull --ff-only</code></pre>
+<p>{t('Review the changes, then repeat the install step you used. If you use the optional Rust CLI, rebuild it too. For an imported skill package, review the new version and reimport it in your app.', 'Tinjau perubahannya, lalu ulangi langkah instalasi yang kamu gunakan. Jika memakai CLI Rust, jalankan build ulang. Jika kamu memakai paket skill impor, periksa versi baru dan impor ulang di aplikasimu.')} <a href="{UPDATE}">{t('Update or remove VEA', 'Perbarui atau hapus VEA')}</a></p>
+<h2 id="connect">{t('Do I need MCP?', 'Apakah saya perlu MCP?')}</h2>
+<p>{t('No. You can use the public guides or the CLI directly. If your app supports remote MCP servers, choose an address below (Streamable HTTP).', 'Tidak. Kamu bisa memakai panduan publik atau CLI secara langsung. Jika aplikasimu mendukung server MCP jarak jauh, pilih salah satu alamat berikut (Streamable HTTP).')}</p>
 <ul>
 <li><code>{BASE}api/make</code><br>{t('Makes an invoice, a landing page or a pitch deck and returns a link to the file.', 'Membuat invoice, landing page atau pitch deck, lalu memberi tautan filenya.')} <a href="/buat">{t('See the examples (in Indonesian)', 'Lihat contohnya')}</a></li>
 <li><code>{BASE}api/mcp</code><br>{t('Lists, explains and plans skills, and loads one public guide at a time. Read-only.', 'Mendaftar, menjelaskan dan mengurutkan skill, lalu memuat satu panduan publik. Hanya baca.')}</li>
@@ -134,8 +151,8 @@ python3 vea.py start website --profile core --skill growth-seo</code></pre>
 </ul>
 <p>{t('Keep private content out of these requests. Memory works only in a local installation.', 'Jangan kirim data pribadi lewat alamat ini. Memory hanya jalan di pemasangan lokal.')}</p>
 <p>{t(f'No MCP in your app? Import <a href="/vea-chat.zip">vea-chat.zip</a> as a custom skill in Claude. It contains the {skills} public guides and their licenses.', f'Aplikasimu belum mendukung MCP? Impor <a href="/vea-chat.zip">vea-chat.zip</a> sebagai skill kustom di Claude. Isinya {skills} panduan publik beserta lisensinya.')}</p>
-<h2>{t('Does VEA run the work?', 'Apakah VEA menjalankan tugasnya?')}</h2>
-<p>{t('VEA supplies a plan and guides. You or your agent carry out the steps. Replaying a plan checks routing consistency. It cannot establish how well a model will perform on your task.', 'VEA menyediakan rencana dan panduan. Kamu atau agenmu yang menjalankan langkahnya. Pengujian ulang rencana memeriksa konsistensi pemilihan keterampilan. Kualitas hasil model perlu diuji pada tugasmu sendiri.')}</p>
+<h2>{t('Will the results always improve?', 'Apakah hasilnya selalu lebih baik?')}</h2>
+<p>{t(f'No. The same plans appeared across {replays} replay checks. In a separate small pilot, the number of checks passed rose from {baseline[0]} to {guided[0]} with guides, while files passing every check fell from {baseline[1]} to {guided[1]}. Test a real task before relying on the output.', f'Belum tentu. Sebanyak {replays} pengujian ulang menunjukkan pemilihan skill yang konsisten. Dalam uji coba kecil yang terpisah, jumlah pemeriksaan yang lolos naik dari {baseline[0]} menjadi {guided[0]} dengan panduan. Jumlah file yang lolos semua pemeriksaan justru turun dari {baseline[1]} menjadi {guided[1]}. Uji hasil pada tugasmu sendiri.')}</p>
 <p><a href="/leaderboard">{t('See results and limitations','Lihat hasil dan batas pengujian')}</a> · <a href="{CORE}">{t('VEA source','Kode sumber VEA')}</a> · <a href="{CORE}/blob/main/docs/examples.md">{t('More examples','Contoh lain')}</a></p>
 <p><a href="/benchmarks">{t('Read the benchmarks','Baca hasil pengujian')}</a> · <a href="/pilot">{t('Join a pilot','Ajukan uji coba')}</a></p>"""
     return pilot_body() if path == 'pilot' else benchmark_body(studies)
@@ -148,17 +165,22 @@ def write_public(out, version, studies, facts):
         (out / (path + '.html')).write_text(shell.render(path, 'article.html', 'article.css', facts=facts, BODY=body,
                                                          LANG=PAGES[path]['lang']), encoding='utf8')
     public = [path for path, page in PAGES.items() if page.get('index', True)]
-    urls = ''.join(f'<url><loc>{BASE}{path}</loc></url>\n' for path in public)
+
+    def entry(path):
+        date = f'<lastmod>{REVISIONS[path]}</lastmod>' if path in REVISIONS else ''
+        return f'<url><loc>{BASE}{path}</loc>{date}</url>\n'
+
+    urls = ''.join(entry(path) for path in public)
     (out / 'sitemap.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + urls + '</urlset>\n', encoding='utf8')
     (out / 'robots.txt').write_text(f'User-agent: *\nDisallow: /api/\nAllow: /\nSitemap: {BASE}sitemap.xml\n', encoding='utf8')
     pages = '\n'.join(f"- [{page['label'][page['lang']]}]({BASE}{path}): {page['description'].format(**facts)}" for path, page in PAGES.items())
     (out / 'llms.txt').write_text(
-        f'# VEA Lab\n\n> Open skill library and workflow planning by {AUTHOR}. VEA selects and orders skills. Compare measured pilots separately from the proposed Field 1 study. The user or agent performs the work.\n\n'
+        f'# VEA Lab\n\n> VEA Lab by {AUTHOR} helps you choose from {facts["skills"]} public AI agent skills and plan workflows. You or your agent carry out the steps. Published pilots describe specific tests. Field 1 is a proposed study.\n\n'
         f'## Apply VEA\n\n- [Choose and follow a skill]({BASE}agent.md)\n- [Audit security or audit keamanan]({BASE}skills/code-review.md) for authorized read-only code review.\n- [Work as one agent]({BASE}agents/index.md) such as SEO, writer or developer.\n\n'
         f'## Pages\n\n{pages}\n\n'
-        f'## Source and data\n\n- [VEA source and CLI]({CORE})\n- [Worked examples]({CORE}/blob/main/docs/examples.md)\n'
+        f'## Source and data\n\n- [VEA source and CLI]({CORE})\n- [Update a local VEA installation]({UPDATE})\n- [Worked examples]({CORE}/blob/main/docs/examples.md)\n'
         f'- [Evaluation methodology and data]({EVAL}/tree/main/evals)\n- [Field 1 protocol and rubrics]({EVAL}/tree/main/evals/field_v1)\n',
         encoding='utf8')
 
@@ -167,9 +189,8 @@ EVAL = 'https://github.com/official-manef/vea-lab'
 CONTACT = 'https://rahmanef.com/en/contact'
 
 
-def benchmark_body(studies):
-    """Use the same validated data as the interactive boards."""
-    planner = studies['planner']['summary']
+def pilot_totals(studies):
+    """Use the same validated pilot counts for both guides and the benchmark page."""
     pilot = studies['three-files']
 
     def totals(arm):
@@ -184,7 +205,13 @@ def benchmark_body(studies):
         complete = sum(r['checksPassed'] == r['checksTotal'] for r in files)
         return f'{points}/{possible}', f'{complete}/{len(files)}'
 
-    baseline, guided = totals('plain'), totals('guide')
+    return totals('plain'), totals('guide')
+
+
+def benchmark_body(studies):
+    """Use the same validated data as the interactive boards."""
+    planner = studies['planner']['summary']
+    baseline, guided = pilot_totals(studies)
 
     def rows(study, metric):
         lines = []

@@ -24,55 +24,38 @@
     } catch { /* Browser policy already blocks cookie access. */ }
   }
 
-  // This function is serialized into a separate opaque-origin document. The SDK
-  // cannot inspect the host DOM, form values, URL, referrer or browser storage.
-  function measure(config) {
-    const {id, path, title} = config
-    const allowed = ['install_click', 'github_click', 'guide_click', 'copy_attempt', 'download_attempt']
-    window.dataLayer = []
-    function gtag() { window.dataLayer.push(arguments) }
-    gtag('consent', 'default', {analytics_storage: 'granted', ad_storage: 'denied',
-      ad_user_data: 'denied', ad_personalization: 'denied', personalization_storage: 'denied'})
-    gtag('set', 'ads_data_redaction', true)
-    gtag('set', 'url_passthrough', false)
-    gtag('js', new Date())
-    const safe = {page_location: 'https://vea.manef.dev' + path, page_title: title, page_referrer: ''}
-    gtag('config', id, {...safe, send_page_view: false, allow_google_signals: false,
-      allow_ad_personalization_signals: false, cookie_domain: 'none', cookie_prefix: 'vea',
-      cookie_update: false, ignore_referrer: true, linker: {domains: [], accept_incoming: false}})
-    const send = name => gtag('event', name, {...safe, send_to: id})
-    send('page_view')
-    window.addEventListener('message', e => {
-      if (e.source === parent && e.origin === 'https://vea.manef.dev' && allowed.includes(e.data))
-        send(e.data)
-    })
-    const tag = document.createElement('script')
-    tag.async = true
-    tag.referrerPolicy = 'no-referrer'
-    tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id
-    document.head.append(tag)
-  }
-
+  const relay = 'https://vea-lab.vercel.app'
   function stop() {
-    if (frame) window['ga-disable-' + cfg.id] = true
-    if (frame) frame.remove()
+    if (!frame) return
+    const child = frame
     frame = undefined
+    // Disable the SDK and expire its partitioned cookies before removing the frame.
+    let timer
+    function detach() {
+      clearTimeout(timer)
+      window.removeEventListener('message', ack)
+      child.remove()
+    }
+    function ack(e) {
+      if (e.origin === relay && e.source === child.contentWindow && e.data === 'stopped') detach()
+    }
+    window.addEventListener('message', ack)
+    timer = setTimeout(detach, 1200)
+    child.contentWindow.postMessage('stop', relay)
   }
   function start() {
     if (frame || !publicPage() || current() !== 'yes') return
     const child = document.createElement('iframe')
     child.hidden = true
-    child.setAttribute('sandbox', 'allow-scripts')
+    // A different origin on this same Vercel project isolates Google from the site DOM.
+    child.setAttribute('sandbox', 'allow-scripts allow-same-origin')
     child.referrerPolicy = 'no-referrer'
     child.title = 'VEA analytics'
-    const policy = "default-src 'none'; script-src 'unsafe-inline' https://www.googletagmanager.com/gtag/js; " +
-      "connect-src https://www.google-analytics.com/g/collect https://region1.google-analytics.com/g/collect"
-    const config = JSON.stringify({id:cfg.id, path:cfg.path, title:cfg.title}).replace(/</g, '\\u003c')
-    child.srcdoc = '<!doctype html><meta name="referrer" content="no-referrer">' +
-      '<base href="https://vea.manef.dev/">' +
-      '<meta http-equiv="Content-Security-Policy" content="' + policy + '">' +
-      '<script>(' + measure.toString() + ')(' + config + ')<' + '/script>'
-    window['ga-disable-' + cfg.id] = false
+    child.addEventListener('load', () => {
+      if (frame === child && publicPage() && current() === 'yes')
+        child.contentWindow.postMessage({page: cfg.path}, relay)
+    }, {once: true})
+    child.src = relay + '/vea-assets/measure.html'
     frame = child
     document.body.append(child)
   }
@@ -107,7 +90,10 @@
     panel.querySelector('summary').focus()
   })
   window.addEventListener('storage', e => { if (!e.key || e.key === key) sync() })
-  window.addEventListener('pagehide', stop)
+  window.addEventListener('pagehide', () => {
+    if (frame) frame.remove()
+    frame = undefined
+  })
   window.addEventListener('pageshow', e => { if (e.persisted) sync() })
   document.addEventListener('click', e => {
     if (!frame || !e.isTrusted || panel.contains(e.target)) return
@@ -123,7 +109,7 @@
       if (/^\/(?:guide|panduan|skills\/[a-z0-9-]+\.md)$/.test(el.pathname)) event = 'guide_click'
     }
     // A click alone says nothing about the success of the destination action.
-    if (event) frame.contentWindow.postMessage(event, '*')
+    if (event) frame.contentWindow.postMessage(event, relay)
   }, true)
   sync()
 })()

@@ -21,12 +21,13 @@ def fixture(source, output):
     # Include same-origin examples for the intercepted browser session.
     import shutil
     shutil.copytree(source / 'contoh', output / 'contoh')
+    analytics.write_frame(output, FAKE)
     for page in source.glob('*.html'):
         path = '' if page.stem == 'index' else page.stem
         html = page.read_text(encoding='utf8')
         if 'id="vea-analytics"' in html:
             raise ValueError('Expected an offline export')
-        (output / page.name).write_text(analytics.inject(html, path, FAKE), encoding='utf8')
+        (output / page.name).write_text(analytics.inject(html, path), encoding='utf8')
 
 
 class ConsentTests(unittest.TestCase):
@@ -42,7 +43,7 @@ class ConsentTests(unittest.TestCase):
     def test_routes_and_origins(self):
         src = '<html><head></head><body><footer></footer></body></html>'
         for route in [*discovery.PAGES, 'file', 'api', 'api/mcp', 'agent.md', 'Guide', 'guide/', 'foo']:
-            text = analytics.inject(src, route, FAKE)
+            text = analytics.inject(src, route)
             if route not in ('', 'guide', 'panduan', 'prompts', 'agen', 'pilot', 'benchmarks'):
                 self.assertEqual(src, text)
                 continue
@@ -50,7 +51,7 @@ class ConsentTests(unittest.TestCase):
             self.assertNotIn('<script src', text)
             self.assertEqual(text.count('</script>'), 1)
             with self.assertRaises(ValueError):
-                analytics.inject(text, route, FAKE)
+                analytics.inject(text, route)
 
     def test_production_only_and_reversible(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {}, clear=True), \
@@ -72,9 +73,34 @@ class ConsentTests(unittest.TestCase):
             os.environ.update(VERCEL_ENV='preview', VEA_GA4_MEASUREMENT_ID=FAKE)
             analytics.configure(root)
             self.assertEqual(index.read_bytes(), start)
+            self.assertFalse((root / 'vea-assets').exists())
             os.environ.update(VERCEL_ENV='production')
             analytics.configure(root)
-            self.assertIn(FAKE, index.read_text())
+            self.assertNotIn(FAKE, index.read_text())
+            self.assertIn("id=\"vea-analytics\"", index.read_text())
+            self.assertIn(FAKE, (root / 'vea-assets/measure.html').read_text())
+
+    def test_frame_is_limited_to_the_reviewed_origin_and_script(self):
+        import base64
+        import json
+        import re
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            analytics.write_frame(out, FAKE)
+            html = (out / 'vea-assets/measure.html').read_text()
+            script = html.split('<script>', 1)[1].split('</script>')[0]
+            expected = base64.b64encode(sha256(script.encode()).digest()).decode()
+            self.assertIn("script-src 'sha256-" + expected + "'", html)
+            self.assertNotIn('unsafe-inline', html)
+            self.assertIn('noindex,nofollow', html)
+            self.assertEqual(html.count(FAKE), 1)
+            with self.assertRaises(FileExistsError):
+                analytics.write_frame(out, FAKE)
+        routes = json.loads((Path(__file__).resolve().parents[1] / 'vercel.json').read_text())['routes']
+        rule, = [r for r in routes if re.fullmatch(r.get('src', ''), '/vea-assets/measure.html')]
+        self.assertEqual(rule['headers']['Content-Security-Policy'], 'frame-ancestors https://vea.manef.dev')
+        self.assertEqual(rule['headers']['Cache-Control'], 'no-store')
+        self.assertIn('noindex', rule['headers']['X-Robots-Tag'])
 
 
 if __name__ == '__main__':

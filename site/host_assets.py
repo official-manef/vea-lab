@@ -1,4 +1,4 @@
-"""Move only VEA's three reviewed fonts out of the hosted HTML copy."""
+"""Static assets for the hosted copy. Never modify the offline package."""
 import base64
 from hashlib import sha256
 from pathlib import Path
@@ -21,6 +21,31 @@ def fonts(site=HERE):
     return entries
 
 
+# Public proof of control for vea.manef.dev, published at /<key>.txt.
+# This is a static file only. Deployments never notify search engines.
+INDEXNOW_KEY = '6f33d0bae08cd800209fa1abe4a05904'
+
+
+def write_indexnow(public, environment):
+    if environment != 'production':
+        return
+    with (public / (INDEXNOW_KEY + '.txt')).open('xb') as output:
+        output.write(INDEXNOW_KEY.encode('ascii'))
+
+
+def hosted_policy(page, data):
+    """Match the two offline CSP meta tags exactly at the font directive."""
+    if page.name not in ('prompt-studio.html', 'leaderboard.html'):
+        return data
+    tag = rb'<meta http-equiv="Content-Security-Policy" content="[^"]+">'
+    policies = re.findall(tag, data)
+    directive = b'font-src data:;'
+    if len(policies) != 1 or policies[0].count(directive) != 1:
+        raise ValueError(f'Unexpected offline font policy in {page.name}')
+    policy = policies[0]
+    return data.replace(policy, policy.replace(directive, b"font-src 'self';"), 1)
+
+
 def externalize(public):
     assets = public / 'vea-assets'
     if assets.exists() or assets.is_symlink():
@@ -38,7 +63,7 @@ def externalize(public):
         changed = INLINE.sub(lambda m: replace.get(m.group(), m.group()), data)
         if set(URL.findall(changed)) != reverse.keys() or URL.sub(lambda m: reverse[m.group()], changed) != data:
             raise ValueError('Incomplete or irreversible hosted font substitution')
-        pages[page] = changed
+        pages[page] = hosted_policy(page, changed)
     if not pages:
         raise ValueError('Missing hosted pages')
     assets.mkdir()

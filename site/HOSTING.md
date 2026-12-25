@@ -29,3 +29,11 @@ node site/test_browser.mjs "$CHROME" "$work/fixture" "$work/captures" "$work/off
 Inspect the mobile and desktop screenshots and the consent controls. The local HTTP comparison reports response body bytes and reuse of fonts. Measure real loading performance separately. The simulated tag checks the data sent by our code and cannot establish delivery to Google. After release approval, verify the deployed revision and canonical routes, then use an isolated, consenting, labeled test visit to check receipt. Keep real visitor data out of test records.
 
 [Google basic consent mode](https://developers.google.com/tag-platform/security/guides/consent?consentmode=basic) · [Manual page views](https://developers.google.com/analytics/devguides/collection/ga4/views)
+
+## Hosted discovery checks
+
+The two guides and the benchmark report use Google's documented [Article type](https://developers.google.com/search/docs/appearance/structured-data/article). Check the live URLs with the Rich Results Test after markup changes. Valid markup alone cannot guarantee a search appearance.
+
+The hosted Prompt Studio and leaderboard load fonts from their own origin. The offline versions keep embedded fonts and the data-only font policy. The browser check loads every declared font on both pages at mobile and desktop widths.
+
+Only the production build publishes the public [IndexNow verification file](https://www.indexnow.org/documentation) at the site root. Its filename is the public identifier followed by `.txt` and its body is the same identifier with no newline. The build makes no submission. For an approved notification, verify the live file, include only changed canonical public URLs on `vea.manef.dev`, and record the response. A 202 leaves key validation pending. Neither a 200 nor a 202 proves indexing.

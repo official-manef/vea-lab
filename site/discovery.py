@@ -72,7 +72,7 @@ def head(path, facts, *, motion=False):
         {'@type': 'WebSite', **website, 'name': 'VEA Lab', 'url': BASE, 'creator': author},
         {'@type': 'SoftwareSourceCode', **software, 'name': 'VEA', 'codeRepository': CORE, 'logo': BASE + 'icon-512.png',
          'programmingLanguage': 'Python', 'url': CORE, 'description': 'An open-source planner that selects and orders AI agent skills.'},
-        {'@type': 'TechArticle' if article_page else 'WebPage', '@id': url + '#page',
+        {'@type': 'Article' if article_page else 'WebPage', '@id': url + '#page',
          'url': url, 'headline': title, 'name': title, 'description': description,
          'inLanguage': lang, 'isPartOf': website, 'author': author, 'about': software, 'image': image,
          'dateModified': modified, 'primaryImageOfPage': {'@type': 'ImageObject',

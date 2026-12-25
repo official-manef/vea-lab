@@ -10,7 +10,7 @@ import analytics
 import host_assets
 
 ROOT = Path(__file__).resolve().parent.parent
-CORE = '359fa59fd731636f29d83496186bf1cd5edeb570'
+CORE = '2091193ba598a066c984eefb87d586c738c826b3'
 REMOTE = 'https://github.com/rahmanef63/vea.git'
 
 

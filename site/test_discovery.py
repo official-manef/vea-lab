@@ -126,7 +126,7 @@ for path, lang in (paths | tools).items():
         assert (out / 'vea-lab.png').read_bytes() == data
     graph = {node['@type']: node for node in page.ld[0]['@graph']}
     person = graph['Person']
-    doc = graph['TechArticle' if path in ('guide','panduan','benchmarks') else 'WebPage']
+    doc = graph['Article' if path in ('guide','panduan','benchmarks') else 'WebPage']
     assert person['name'] == author and doc['author']['@id'] == person['@id']
     assert doc['url'] == origin + path and doc['inLanguage'] == lang
     assert doc['name'] == page.one('meta', property='og:title')['content']
@@ -153,7 +153,7 @@ for path, lang in (paths | tools).items():
         page.one('a', href=update_link)
         assert 'git pull --ff-only' in src and 'git status' in src and 'Rust' in src
         assert src.index('git clone') < src.index('id="update"') < src.index('id="connect"')
-    if doc['@type'] == 'TechArticle':
+    if doc['@type'] == 'Article':
         assert page.one('meta', property='article:modified_time')['content'] == doc['dateModified']
     titles.add(doc['name'])
     descriptions.add(doc['description'])

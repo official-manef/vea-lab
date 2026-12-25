@@ -1,6 +1,7 @@
 """Build a clean Vercel Git checkout. Only static export files go under public/."""
 from pathlib import Path
 from subprocess import run, check_output
+import os
 import shutil
 import sys
 import tempfile
@@ -50,6 +51,7 @@ def build():
         pages, files = host_assets.externalize(public)
         print(f"Hosted assets verified for {pages} pages and {files} unique files")
         analytics.configure(public)
+        host_assets.write_indexnow(public, os.environ.get("VERCEL_ENV"))
         # Smoke-test the two actual Vercel entry points with the same fixture suite.
         checked(*py, 'site/test_http.py', ROOT)
         checked(*py, 'site/test_make.py', ROOT)

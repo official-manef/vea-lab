@@ -139,7 +139,7 @@ async function comparePages(offline, hosted) {
     let transfers=[]
     const srv=createServer((req,res)=>{
       const path=new URL(req.url,'http://localhost').pathname
-      if (!/^\/(?:guide|panduan|vea-assets\/font-[0-9a-f]{64}\.woff2)?$/.test(path)){
+      if (!/^\/(?:guide|panduan|leaderboard|prompt-studio|vea-assets\/font-[0-9a-f]{64}\.woff2)?$/.test(path)){
         res.writeHead(404);res.end();return
       }
       const isAsset=path.startsWith('/vea-assets/')
@@ -203,6 +203,16 @@ async function comparePages(offline, hosted) {
             const {nodeIds}=await cdp('DOM.querySelectorAll',{nodeId:dom.nodeId,selector:'article[data-skill]'})
             assert.equal(nodeIds.length,47)
           } finally { await cdp('Emulation.setScriptExecutionDisabled',{value:false}) }
+          for(const path of ['/prompt-studio','/leaderboard']) {
+            await go(path,width,height,base)
+            const fonts=await evaluate(`Promise.all(Array.from(document.fonts, async face => {
+              await face.load()
+              return face.status
+            }))`)
+            assert.ok(fonts.length>=3 && fonts.every(s=>s==='loaded'),path+' hosted font load')
+            assert.equal(await evaluate('!!document.querySelector("#vea-analytics")'),false)
+            console.log('PASS hosted fonts',path,width,fonts.length)
+          }
         }
       }
     } finally { srv.closeAllConnections();srv.close() }

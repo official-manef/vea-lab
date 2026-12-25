@@ -45,6 +45,34 @@ class Hosted(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     host.externalize(site)
 
+    def test_hosted_csp_only_changes_the_two_font_directives(self):
+        policy = (b'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; '
+                  b'font-src data:; connect-src \'none\'; form-action \'none\'">')
+        marker = b'<p>font-src data:;</p>'
+        data = policy + marker
+        for name in ('prompt-studio.html', 'leaderboard.html'):
+            page = Path(name)
+            self.assertEqual(host.hosted_policy(page, data),
+                             policy.replace(b'font-src data:;', b"font-src 'self';") + marker)
+            for broken in (marker, policy + policy, policy.replace(b'data:', b'*')):
+                with self.assertRaises(ValueError):
+                    host.hosted_policy(page, broken)
+        self.assertEqual(host.hosted_policy(Path('guide.html'), data), data)
+
+    def test_indexnow_proof_is_production_only_and_never_overwrites(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            public = Path(tmp)
+            self.assertRegex(host.INDEXNOW_KEY, r'^[a-f0-9]{32}$')
+            for env in (None, '', 'preview', 'development'):
+                host.write_indexnow(public, env)
+                self.assertFalse(list(public.iterdir()))
+            host.write_indexnow(public, 'production')
+            proof, = public.iterdir()
+            self.assertEqual(proof.name, host.INDEXNOW_KEY + '.txt')
+            self.assertEqual(proof.read_bytes(), host.INDEXNOW_KEY.encode('ascii'))
+            with self.assertRaises(FileExistsError):
+                host.write_indexnow(public, 'production')
+
     def test_cache_only_for_hashed_files(self):
         routes = json.loads((host.HERE.parent / 'vercel.json').read_text())['routes']
         cache, = [rule for rule in routes if 'vea-assets/font-' in rule.get('src', '')]

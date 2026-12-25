@@ -211,6 +211,91 @@ async function comparePages(offline, hosted) {
   console.log('PASS full pixel parity, asset reuse, no-JS and clipboard')
 }
 
+// Browser signals must win even over saved consent. All three network boundaries
+// (the isolated frame, the tag, and the collector) are intercepted by this test.
+async function checkBrowserPrivacy() {
+  const key = 'vea.analytics.v1'
+  const totals = () => [loadCount, hits.length, events.length]
+  const before = totals()
+  const status = () => evaluate('document.querySelector("#vea-analytics output").textContent')
+  const saved = () => evaluate(`localStorage.getItem('${key}')`)
+  const noFrame = () => evaluate('!document.querySelector("iframe[sandbox]")')
+  const cases = [
+    ['navigator', 'globalPrivacyControl', true, '/panduan'],
+    ['navigator', 'doNotTrack', '1', '/guide'],
+    ['navigator', 'doNotTrack', 'yes', '/guide'],
+    ['window', 'doNotTrack', ' YES ', '/panduan'],
+    ['navigator', 'msDoNotTrack', 1, '/guide'],
+    ['navigator', 'globalPrivacyControl', 'throws', '/guide']
+  ]
+  for (const [target, prop, value, path] of cases) {
+    await go('about:blank',1280,850,'')
+    const getter = value==='throws' ? 'throw Error("setting unavailable")' : 'return '+JSON.stringify(value)
+    const init=await cdp('Page.addScriptToEvaluateOnNewDocument',{source:`
+      if (location.origin===${JSON.stringify(origin)}) {
+        Object.defineProperty(${target},'${prop}',{get(){ ${getter} },configurable:true})
+        localStorage.setItem('${key}','yes')
+      }`})
+    await go(path+'?example=PRIVATE',390,844)
+    await cdp('Page.removeScriptToEvaluateOnNewDocument',init)
+    assert.equal(await noFrame(),true)
+    assert.equal(await saved(),null)
+    assert.match(await status(),path==='/panduan' ? /^Nonaktif.*Global Privacy Control/ : /^Off.*Do Not Track/)
+    assert.equal(await evaluate('document.querySelector("[data-choice=yes]").disabled'),true)
+    if (value===true) {
+      await click('#vea-analytics summary')
+      await capture('browser-privacy-id')
+    }
+    assert.deepEqual(totals(),before,prop)
+  }
+  await go('/guide?race=PRIVATE')
+  await click('#vea-analytics summary')
+  // A signal can change between opening the preferences and clicking Allow.
+  await evaluate(`Object.defineProperty(navigator,'globalPrivacyControl',{value:true,configurable:true});true`)
+  await click('[data-choice="yes"]')
+  assert.equal(await saved(),null)
+  assert.equal(await noFrame(),true)
+  assert.deepEqual(totals(),before)
+  await evaluate(`localStorage.setItem('${key}','no')
+    document.dispatchEvent(new Event('visibilitychange'));true`)
+  assert.equal(await saved(),'no')
+  await evaluate(`Object.defineProperty(navigator,'globalPrivacyControl',{value:false,configurable:true})
+    Object.defineProperty(navigator,'doNotTrack',{value:'0',configurable:true})
+    document.dispatchEvent(new Event('visibilitychange'));true`)
+  assert.equal(await status(),'Off')
+  assert.deepEqual(totals(),before)
+  // If a signal arrives during frame loading, no start message can reach the SDK.
+  await evaluate(`document.addEventListener('load', e => {
+    if (e.target.matches?.('iframe[sandbox]'))
+      Object.defineProperty(navigator,'globalPrivacyControl',{value:true,configurable:true})
+  },{capture:true,once:true});true`)
+  await click('[data-choice="yes"]')
+  await until(noFrame,'opt-out during frame load')
+  assert.deepEqual(totals(),[before[0]+1,before[1],before[2]])
+  assert.equal(await saved(),null)
+  await evaluate(`Object.defineProperty(navigator,'globalPrivacyControl',{value:false,configurable:true})
+    document.dispatchEvent(new Event('visibilitychange'));true`)
+  await click('[data-choice="yes"]')
+  await until(()=>events.length===before[2]+1,'normal opt-in after browser settings change')
+  await evaluate(`Object.defineProperty(navigator,'doNotTrack',{value:'1',configurable:true})
+    document.dispatchEvent(new Event('visibilitychange'));true`)
+  await until(noFrame,'withdrawal on visibility change')
+  assert.equal(await saved(),null)
+  assert.match(await status(),/^Off.*Do Not Track/)
+  // Simulate a restored page with a stale grant and an active opt-out.
+  await evaluate(`localStorage.setItem('${key}','yes')
+    window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));true`)
+  assert.equal(await saved(),null)
+  await evaluate(`localStorage.setItem('${key}','yes')
+    window.dispatchEvent(new StorageEvent('storage',{key:'${key}',newValue:'yes'}));true`)
+  await wait(150)
+  assert.equal(await noFrame(),true)
+  assert.equal(await saved(),null)
+  assert.deepEqual(totals(),[before[0]+2,before[1]+1,before[2]+1])
+  assert.deepEqual(failed,[])
+  console.log('PASS GPC, DNT, blocked settings, Allow race, visibility and simulated restore/storage events')
+}
+
 const timeout=setTimeout(()=>{console.error('Browser deadline',failed,hits);browser.kill();process.exitCode=1},70000)
 try{
   const t=await cdp('Target.createTarget',{url:'about:blank'})
@@ -303,7 +388,7 @@ try{
   await noTag()
   assert.equal(hits.length,3)
   assert.equal(clickEvents().length,8)
-  await cdp('Page.addScriptToEvaluateOnNewDocument',{source:`
+  const storageTrap = await cdp('Page.addScriptToEvaluateOnNewDocument',{source:`
     if(location.host==='vea.manef.dev') Object.defineProperty(window,'localStorage',{get(){ throw new Error('Blocked storage') }})
   `})
   await go('/guide?blocked=1')
@@ -316,6 +401,8 @@ try{
   assert.deepEqual(events,calls.filter(c=>c[0]==='event'))
   assert.deepEqual(failed,[])
   console.log('PASS consent, decline, revoke, storage errors, private routes, SDK referrer, fixed payloads')
+  await cdp('Page.removeScriptToEvaluateOnNewDocument',storageTrap)
+  await checkBrowserPrivacy()
   if (offline && hosted) await comparePages(offline,hosted)
 } finally {
   clearTimeout(timeout)

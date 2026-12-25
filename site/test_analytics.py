@@ -48,6 +48,9 @@ class ConsentTests(unittest.TestCase):
                 self.assertEqual(src, text)
                 continue
             self.assertIn('Pilihan analitik' if route in ('panduan', 'agen') else 'Analytics preferences', text)
+            self.assertIn('Global Privacy Control', text)
+            self.assertIn('Do Not Track', text)
+            self.assertIn('pengaturan ini' if route in ('panduan', 'agen') else 'these settings', text)
             self.assertNotIn('<script src', text)
             self.assertEqual(text.count('</script>'), 1)
             with self.assertRaises(ValueError):

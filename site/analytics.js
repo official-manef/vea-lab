@@ -9,7 +9,16 @@
   if (!panel || !publicPage()) return
   const status = panel.querySelector('output')
   const buttons = panel.querySelectorAll('button')
+  // Browser opt-outs take priority over a remembered choice and a new click.
+  function privacySignal() {
+    try {
+      if (navigator.globalPrivacyControl === true) return true
+      return [navigator.doNotTrack, window.doNotTrack, navigator.msDoNotTrack]
+        .some(value => /^(1|yes)$/i.test(String(value).trim()))
+    } catch { return true }
+  }
   const current = () => {
+    if (privacySignal()) return 'private'
     try { return localStorage.getItem(key) || 'unset' } catch { return 'blocked' }
   }
   let frame
@@ -52,36 +61,47 @@
     child.referrerPolicy = 'no-referrer'
     child.title = 'VEA analytics'
     child.addEventListener('load', () => {
-      if (frame === child && publicPage() && current() === 'yes')
-        child.contentWindow.postMessage({page: cfg.path}, relay)
+      if (frame !== child) return
+      if (!publicPage() || current() !== 'yes') return sync()
+      child.contentWindow.postMessage({page: cfg.path}, relay)
     }, {once: true})
     child.src = relay + '/vea-assets/measure.html'
     frame = child
     document.body.append(child)
   }
   function sync(value = current()) {
+    const restricted = value === 'private'
     const active = value === 'yes' && publicPage()
     if (active) start()
     else {
       if (frame || value !== 'unset') clearCookies()
       stop()
+      if (restricted) {
+        // Drop a stored grant without erasing a previous decline.
+        try {
+          if (localStorage.getItem(key) === 'yes') localStorage.removeItem(key)
+        } catch { /* The browser signal still blocks measurement. */ }
+      }
     }
     panel.hidden = false
-    status.textContent = value === 'blocked' ? cfg.failed : active ? cfg.on : cfg.off
+    if (restricted) status.textContent = cfg.restricted
+    else if (value === 'blocked') status.textContent = cfg.failed
+    else status.textContent = active ? cfg.on : cfg.off
     for (const button of buttons) {
       button.hidden = (button.dataset.choice === 'revoke') !== active
-      button.disabled = value === 'blocked'
+      button.disabled = restricted || value === 'blocked'
     }
   }
   panel.addEventListener('click', e => {
     const button = e.target.closest('button[data-choice]')
     if (!e.isTrusted || !button || button.hidden) return
     const value = button.dataset.choice === 'yes' ? 'yes' : 'no'
+    if (value === 'yes' && (!publicPage() || privacySignal())) return sync()
     if (value === 'no') stop()
     try {
       localStorage.setItem(key, value)
       if (current() !== value) throw Error()
-      sync(value)
+      sync()
     } catch {
       stop()
       try { localStorage.removeItem(key) } catch { /* Storage denied. */ }
@@ -90,6 +110,9 @@
     panel.querySelector('summary').focus()
   })
   window.addEventListener('storage', e => { if (!e.key || e.key === key) sync() })
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden || frame) sync()
+  })
   window.addEventListener('pagehide', () => {
     if (frame) frame.remove()
     frame = undefined

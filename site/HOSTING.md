@@ -10,6 +10,8 @@ On the canonical host, visitors can allow, decline or turn off analytics in the 
 
 The tag uses session cookies partitioned by the browser. Browsers that block storage or the tag may be absent from reports. Withdrawal disables requests, clears the two analytics cookies and removes the frame. The page sets `send_page_view` to false globally before initialization and again in the stream configuration. This prevents a second view for the frame. GA can estimate country and city. Source attribution is limited because raw referrers, search parameters and fragments stay out of the payload.
 
+As a VEA privacy policy, Global Privacy Control (`true`) and Do Not Track (`1` or `yes`) override opt-in. VEA blocks the analytics frame if a signal getter throws, discards any readable saved grant when possible and leaves a saved decline in place. It checks again on tab visibility changes and back/forward cache restoration. Turning a signal off does not itself grant consent. These checks cover browser-exposed signals. A browser that exposes neither signal still needs an affirmative choice.
+
 Only `/`, `/guide`, `/panduan`, `/agen`, `/prompts`, `/benchmarks` and `/pilot` can send a manual `page_view`. The only other actions sent by the site are `github_click`, `install_click`, `guide_click`, `copy_attempt` and `download_attempt`. A click does not establish that an install, copy or download succeeded.
 
 ## Reproduce the checks

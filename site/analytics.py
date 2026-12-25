@@ -21,7 +21,9 @@ COPY = {
         'this site. We exclude search text, prompts, link parameters and advertising. '
         'Your choice stays in this browser. You can turn this off here at any time.',
         'Allow analytics', 'Decline', 'Turn off analytics',
-        'Off', 'On', 'Off. Browser storage is unavailable.', 'Google privacy policy'),
+        'Off', 'On', 'Off. Browser storage is unavailable.',
+        'Off. Global Privacy Control or Do Not Track is enabled, or these settings '
+        'cannot be read.', 'Google privacy policy'),
     'id': (
         'Pilihan analitik', 'Google Analytics opsional',
         'Jika kamu setuju, kami mengirim nama halaman publik dan jumlah klik tombol instalasi, '
@@ -30,7 +32,8 @@ COPY = {
         'dan terpisah untuk situs ini. Kami mengecualikan pencarian, isi prompt, parameter tautan, dan iklan. '
         'Pilihanmu tersimpan di browser ini. Kamu bisa menonaktifkannya di sini kapan saja.',
         'Izinkan analitik', 'Tolak', 'Nonaktifkan analitik',
-        'Nonaktif', 'Aktif', 'Nonaktif. Penyimpanan browser tidak tersedia.', 'Kebijakan privasi Google'),
+        'Nonaktif', 'Aktif', 'Nonaktif. Penyimpanan browser tidak tersedia.',
+        'Nonaktif. Global Privacy Control atau Do Not Track aktif, atau pengaturan ini tidak dapat dibaca.', 'Kebijakan privasi Google'),
 }
 
 
@@ -73,8 +76,9 @@ def inject(html, path):
     if html.count(marker) != 1 or 'id="vea-analytics"' in html:
         raise ValueError('Expected one unmodified page footer')
     page = discovery.PAGES[path]
-    label, heading, description, accept, decline, revoke, off, on, failed, privacy = COPY[page['lang']]
-    script = configured_script('analytics.js', dict(path='/' + path, off=off, on=on, failed=failed))
+    label, heading, description, accept, decline, revoke, off, on, failed, restricted, privacy = COPY[page['lang']]
+    config = dict(path='/' + path, off=off, on=on, failed=failed, restricted=restricted)
+    script = configured_script('analytics.js', config)
     panel = f"""<details id="vea-analytics" hidden>
 <summary>{escape(label)}</summary>
 <p><strong>{escape(heading)}</strong> · <output aria-live="polite">{off}</output></p>

@@ -1,0 +1,365 @@
+{
+  "schema_version": 1,
+  "project": "VEA Lab",
+  "host": "vea.manef.dev",
+  "revision": "c35e34aa3c50a0cbb6a47b92048e6bd54cb2cb60",
+  "created_at": "2026-12-24T23:59:27Z",
+  "authority": "Public site review and isolated test candidate only. The states describe the deployed revision. Publishing the candidate needs separate release approval. Keep owner reports private.",
+  "cards": {
+    "01": {
+      "crawler_policy": {
+        "state": "pass",
+        "reason": "All eight canonical pages are allowed by the published wildcard rule. Retain the API exclusion and private page directives.",
+        "evidence": [
+          {
+            "kind": "live_http",
+            "source": "https://vea.manef.dev/robots.txt",
+            "checked_at": "2026-12-24T23:53:01Z",
+            "method": "Read the deployed HTTPS response and hash its body.",
+            "observed": "One wildcard group allows the public site, disallows /api/ and names the public sitemap. No new search or training policy was applied.",
+            "sha256": "afca03e9a598252e3c29399ed3ee9782b4346136e30737d55a7e21ca6a1fa518"
+          }
+        ]
+      },
+      "synthetic_probe": {
+        "state": "pass",
+        "reason": "An ordinary request and a labeled simulated search user agent returned identical public guide bytes.",
+        "evidence": [
+          {
+            "kind": "synthetic_ua",
+            "source": "https://vea.manef.dev/panduan",
+            "checked_at": "2026-12-24T23:53:01Z",
+            "method": "Compare the public guide with an ordinary review user agent and an OAI-SearchBot user agent labeled synthetic.",
+            "observed": "Both returned 200 text/html at the same URL, 37,855 bytes. This is a simulated access check only.",
+            "sha256": "86efff9d17c3e8da911226e616be47b0f8b77dad00ac368a1142750e157a53a9"
+          }
+        ]
+      },
+      "verified_crawler_access": {
+        "state": "unverified",
+        "reason": "No independently authenticated crawler visit was established. Check authorized aggregate logs against provider verification guidance before making an access claim.",
+        "evidence": [
+          {
+            "kind": "primary_doc",
+            "source": "https://developers.openai.com/api/docs/bots",
+            "checked_at": "2026-12-24T23:57:17Z",
+            "method": "Review documented crawler roles.",
+            "observed": "Search crawling, model training and user-directed retrieval have different purposes."
+          }
+        ]
+      }
+    },
+    "02": {
+      "raw_essential_content": {
+        "state": "pass",
+        "reason": "All eight pages have a single H1 and real links. The two setup guides include searchable steps in their initial response.",
+        "evidence": [
+          {
+            "kind": "live_http",
+            "source": "https://vea.manef.dev/guide",
+            "checked_at": "2026-12-24T23:53:01Z",
+            "method": "Read the deployed HTTPS response and hash its body.",
+            "observed": "English guide contains the update question, git pull --ff-only and the search example in initial HTML.",
+            "sha256": "f821f2262272faae5e8bd7bafa17b2bbfa18d7d48932008e19e5dadfb3fa7996"
+          },
+          {
+            "kind": "live_http",
+            "source": "https://vea.manef.dev/panduan",
+            "checked_at": "2026-12-24T23:53:01Z",
+            "method": "Read the deployed HTTPS response and hash its body.",
+            "observed": "The Indonesian guide contains the equivalent update and search instructions.",
+            "sha256": "86efff9d17c3e8da911226e616be47b0f8b77dad00ac368a1142750e157a53a9"
+          }
+        ]
+      },
+      "rendered_parity": {
+        "state": "pass",
+        "reason": "Essential heading and link checks passed in a mobile browser for all eight captures, with and without JavaScript.",
+        "evidence": [
+          {
+            "kind": "browser_observation",
+            "source": "fixture:public-html-mobile",
+            "checked_at": "2026-12-24T23:56:46Z",
+            "method": "Replay the eight public HTML captures at 390px in Chromium with external requests blocked. Inspect accessibility headings and links.",
+            "observed": "16 of 16 page and script-mode combinations exposed the expected H1 and links. Both guides exposed the update command in both modes. Dynamic link counts can differ."
+          }
+        ]
+      }
+    },
+    "03": {
+      "question_research": {
+        "state": "unverified",
+        "reason": "Demand is unknown. Revisit the host-filtered query report when data is available. Do not assign search volumes to editorial questions.",
+        "evidence": [
+          {
+            "kind": "owner_aggregate",
+            "source": "report:search-console-host-review",
+            "checked_at": "2026-12-24T23:52:13Z",
+            "method": "Review final Web Search query rows for this exact host from 2026-11-24 through 2026-12-21.",
+            "observed": "This sample did not establish observed audience wording."
+          }
+        ]
+      },
+      "intent_mapping": {
+        "state": "pass",
+        "reason": "Review candidate questions against existing canonical answers. These are editorial hypotheses for English and Indonesian readers.",
+        "evidence": [
+          {
+            "kind": "review",
+            "source": "repo:site/discovery.py",
+            "checked_at": "2026-12-24T23:57:17Z",
+            "method": "Review public content and project scope.",
+            "observed": "Map “Apa itu VEA?” and “Bagaimana cara memperbarui VEA di komputer?” to /panduan for discovery and maintenance. Map “How do I choose a skill?” to /guide for setup and “Does VEA improve AI agent results?” to /benchmarks for evaluation."
+          }
+        ]
+      }
+    },
+    "04": {
+      "answer_content": {
+        "state": "pass",
+        "reason": "The guides explain selection, local updates and limits. The benchmark page distinguishes routing consistency from per-file results.",
+        "evidence": [
+          {
+            "kind": "review",
+            "source": "repo:site/discovery.py",
+            "checked_at": "2026-12-24T23:57:17Z",
+            "method": "Review public content and project scope.",
+            "observed": "Read the English and Indonesian introduction and update instructions. Both separate 47 public guides from local Memory and direct readers to evidence."
+          },
+          {
+            "kind": "live_http",
+            "source": "https://vea.manef.dev/benchmarks",
+            "checked_at": "2026-12-24T23:53:01Z",
+            "method": "Read the deployed HTTPS response and hash its body.",
+            "observed": "The benchmark page opens with the scope and mixed outcome of the tests.",
+            "sha256": "dc5ad612f3cec0c0dd54a45b1cf34d43a6c2cdb1d0f9e98e0cefb083b85e652a"
+          }
+        ]
+      }
+    },
+    "05": {
+      "schema_visible_match": {
+        "state": "pass",
+        "reason": "One JSON-LD graph parsed on each public page. Canonical URLs, page titles, author links and descriptions correspond to their pages.",
+        "evidence": [
+          {
+            "kind": "review",
+            "source": "repo:site/discovery.py",
+            "checked_at": "2026-12-24T23:57:17Z",
+            "method": "Review public content and project scope.",
+            "observed": "Eight graphs share a Person, WebSite and SoftwareSourceCode identity. The WebPage or TechArticle entry uses that page’s canonical URL, title and language. No fabricated ratings or address."
+          },
+          {
+            "kind": "repo_fixture",
+            "source": "repo:site/test_discovery.py",
+            "checked_at": "2026-12-24T23:58:47Z",
+            "method": "Run the discovery checks against the pinned export and compare the deployed HTML.",
+            "observed": "The eight public captures matched the baseline production build byte for byte."
+          }
+        ]
+      },
+      "schema_feature_eligibility": {
+        "state": "unverified",
+        "reason": "No rich-result validation or search appearance was observed. Test a supported feature separately when relevant.",
+        "evidence": [
+          {
+            "kind": "primary_doc",
+            "source": "https://developers.google.com/search/docs/appearance/structured-data/sd-policies",
+            "checked_at": "2026-12-24T23:57:17Z",
+            "method": "Check the visible-content requirement.",
+            "observed": "Matching visible facts and valid syntax cannot establish display eligibility."
+          }
+        ]
+      }
+    },
+    "06": {
+      "offsite_mentions": {
+        "state": "unverified",
+        "reason": "No independent endorsement was established within the bounded sample. Check relevant independent sources before claiming external recognition.",
+        "evidence": [
+          {
+            "kind": "search_observation",
+            "source": "report:public-repository-sample",
+            "checked_at": "2026-12-24T23:56:13Z",
+            "method": "Search public GitHub repository readmes for the exact host, first ten results.",
+            "observed": "The two returned repositories were the owned VEA Core and VEA Lab projects. This sample covers GitHub only."
+          },
+          {
+            "kind": "review",
+            "source": "https://github.com/rahmanef63/vea/blob/359fa59fd731636f29d83496186bf1cd5edeb570/README.md",
+            "checked_at": "2026-12-24T23:57:17Z",
+            "method": "Verify the public Browse skills link.",
+            "observed": "The link identifies the product and is first-party evidence."
+          }
+        ]
+      }
+    },
+    "07": {
+      "local_listing": {
+        "state": "not_applicable",
+        "reason": "This pilot covers an online software library. It provides no storefront or in-person service.",
+        "evidence": [
+          {
+            "kind": "owner_scope",
+            "source": "scope:vea-lab-public-website",
+            "checked_at": "2026-12-24T23:57:17Z",
+            "method": "Check applicability to the approved software project.",
+            "observed": "Online guides and a local CLI are the products in scope. No local listing or physical location is proposed."
+          },
+          {
+            "kind": "primary_doc",
+            "source": "https://support.google.com/business/answer/13763036",
+            "checked_at": "2026-12-24T23:57:17Z",
+            "method": "Review business eligibility.",
+            "observed": "Online-only products do not qualify solely because the site is public."
+          }
+        ]
+      }
+    },
+    "08": {
+      "sitemap_and_links": {
+        "state": "pass",
+        "reason": "All eight sitemap URLs returned 200 HTML with self-canonicals. The sitemap excludes private or noindex pages and APIs.",
+        "evidence": [
+          {
+            "kind": "live_http",
+            "source": "https://vea.manef.dev/sitemap.xml",
+            "checked_at": "2026-12-24T23:53:01Z",
+            "method": "Read the deployed HTTPS response and hash its body.",
+            "observed": "Eight URLs in 599 bytes. Only the home and two revised guides carry dated lastmod values.",
+            "sha256": "361a41cce8ca3f5c27fe744f327195a8bf16b3d88a5e3a2db6e96c5dd8b537a1"
+          },
+          {
+            "kind": "review",
+            "source": "repo:site/test_discovery.py",
+            "checked_at": "2026-12-24T23:57:17Z",
+            "method": "Review public content and project scope.",
+            "observed": "The export checks validate navigation, reciprocal English and Indonesian alternates and intentional noindex rules. An unknown public path returned 404."
+          }
+        ]
+      },
+      "google_indexing": {
+        "state": "fail",
+        "reason": "The criterion is confirmed indexing of all intended pages. At least one URL was explicitly reported as discovered but not indexed. This is a search visibility gap with successful HTTP responses.",
+        "evidence": [
+          {
+            "kind": "owner_aggregate",
+            "source": "report:search-console-host-review",
+            "checked_at": "2026-12-24T23:14:42Z",
+            "method": "Use the latest authorized URL inspections of the canonical sitemap entries.",
+            "observed": "Submission was processed. Discovery did not establish indexing. Recheck after an appropriate crawl interval without duplicate submission."
+          }
+        ]
+      },
+      "bing_indexing": {
+        "state": "blocked",
+        "reason": "Verified Bing Webmaster access is unavailable for this host. Owner connection is needed for an indexing determination.",
+        "evidence": [
+          {
+            "kind": "owner_scope",
+            "source": "scope:vea-lab-public-website",
+            "checked_at": "2026-12-24T23:57:17Z",
+            "method": "Check applicability to the approved software project.",
+            "observed": "No Bing account or ownership changes in this pilot."
+          }
+        ]
+      }
+    },
+    "09": {
+      "consent_privacy": {
+        "state": "fail",
+        "reason": "The deployed version honors explicit withdrawal but a remembered grant can override a browser opt-out. The candidate passes the isolated checks and awaits release.",
+        "evidence": [
+          {
+            "kind": "browser_observation",
+            "source": "commit:c35e34aa3c50a0cbb6a47b92048e6bd54cb2cb60",
+            "checked_at": "2026-12-24T23:53:56Z",
+            "method": "Use synthetic saved consent in Chromium with intercepted frame, SDK and event requests.",
+            "observed": "Each of GPC true, DNT 1 and DNT yes started one frame, one tag and one page view. No real events were sent."
+          },
+          {
+            "kind": "repo_fixture",
+            "source": "commit:a5d4a016d1f81761ee917618ca26fbb179988e98",
+            "checked_at": "2026-12-24T23:58:17Z",
+            "method": "Repeat the same three inputs and run site/test_browser.mjs with a synthetic stream.",
+            "observed": "Each case produced zero frames, zero SDK requests and zero events. Tests cover an opt-out during loading, blocked settings, visibility and simulated restore and storage changes. No production change."
+          }
+        ]
+      },
+      "analytics_reporting": {
+        "state": "unverified",
+        "reason": "A prior approved transport test lacked confirmation in reporting. No further events were generated. Keep location and channel claims unverified.",
+        "evidence": [
+          {
+            "kind": "transport_receipt",
+            "source": "report:previous-approved-release-check",
+            "checked_at": "2026-12-24T23:10:17Z",
+            "method": "Review the existing single labeled transport receipt.",
+            "observed": "HTTP 204 from the collector. This cannot establish report ingestion."
+          },
+          {
+            "kind": "owner_aggregate",
+            "source": "report:dedicated-stream-review",
+            "checked_at": "2026-12-24T23:52:13Z",
+            "method": "Read the dedicated stream report for 2026-12-25 in Asia/Jakarta.",
+            "observed": "No matching report evidence was available in the partial-day sample. Reporting delay and filtering remain possible."
+          }
+        ]
+      },
+      "ai_citation_observation": {
+        "state": "unverified",
+        "reason": "No comparable engine, locale and prompt sample was available. Use a bounded authorized observation set before claiming citations.",
+        "evidence": [
+          {
+            "kind": "owner_scope",
+            "source": "scope:vea-lab-public-website",
+            "checked_at": "2026-12-24T23:57:17Z",
+            "method": "Check applicability to the approved software project.",
+            "observed": "No live AI answer runs or model purchases."
+          }
+        ]
+      },
+      "indexnow_submission": {
+        "state": "blocked",
+        "reason": "No approved owner key or connected submission workflow. Do not infer indexing from a submission receipt.",
+        "evidence": [
+          {
+            "kind": "owner_scope",
+            "source": "scope:vea-lab-public-website",
+            "checked_at": "2026-12-24T23:57:17Z",
+            "method": "Check applicability to the approved software project.",
+            "observed": "No IndexNow changes or new indexing requests authorized."
+          }
+        ]
+      }
+    },
+    "10": {
+      "audit_fix_report": {
+        "state": "pass",
+        "reason": "A dated baseline, scoped change, negative cases and release gate are recorded. The release owner must approve deployment and recheck the exact live revision.",
+        "evidence": [
+          {
+            "kind": "repo_fixture",
+            "source": "repo:site/test_browser.mjs",
+            "checked_at": "2026-12-24T23:58:47Z",
+            "method": "Compare before and after using the same inputs and inspect the production build delta.",
+            "observed": "Only the seven eligible hosted HTML files changed. The relay, private surfaces, public guide manifest and sitemap stayed byte-identical. API tests passed."
+          }
+        ]
+      },
+      "service_offer": {
+        "state": "not_applicable",
+        "reason": "This is an internal product pilot without a commercial service offer.",
+        "evidence": [
+          {
+            "kind": "owner_scope",
+            "source": "scope:vea-lab-public-website",
+            "checked_at": "2026-12-24T23:57:17Z",
+            "method": "Check applicability to the approved software project.",
+            "observed": "No pricing, client solicitation or sales outreach."
+          }
+        ]
+      }
+    }
+  }
+}

@@ -92,6 +92,7 @@ If your agent environment has **no shell or Python execution**:
    - Mapping architecture/cross-file relationships? Consider `codebase-map` (experimental adapted).
    - Terse answer-first technical output? Consider `concise-output` (experimental adapted).
    - Read-only web UI quality audit? Consider `ui-audit` (experimental adapted).
+   - New design direction for an existing website? Consider `reincarnation` (experimental routing preview).
    - Needs user/project preferences, prior decisions, corrections, or scoped forgetting? Ask the human explicitly whether private memory is permitted for this session **before** reading or writing any private memory (`memory`, governed experimental).
 3. **Respect privacy vetoes strictly:** If the human says "do not store/use memory" or leaves private intent ambiguous, withhold private memory while still helping with non-private tasks.
 4. **Never guess feedback metrics:** Skip feedback recording rather than inventing outcomes or token counts.

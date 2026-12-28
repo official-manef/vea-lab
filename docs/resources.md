@@ -12,6 +12,7 @@ This page separates **first-party VEA skills** (8 total), **VEA's 39 monitored u
 | `memory` | [`skills/memory/SKILL.md`](../skills/memory/SKILL.md) | `0.1.0-experimental.3` | Governed experimental skill (12 frozen eval cases, Cycles 1–3, MIT + bundled `NOTICE`) |
 | `clear-writing` | [`skills/clear-writing/SKILL.md`](../skills/clear-writing/SKILL.md) | `0.1.0-preview.1` | Experimental routing preview (original prose; no behavioral eval yet) |
 | `code-review` | [`skills/code-review/SKILL.md`](../skills/code-review/SKILL.md) | `0.1.0-preview.1` | Experimental routing preview (original prose; no behavioral eval yet) |
+| `reincarnation` | [`skills/reincarnation/SKILL.md`](../skills/reincarnation/SKILL.md) | `0.1.0-preview.1` | Experimental routing preview (original prose; no behavioral eval yet) |
 | `debugging` | [`skills/debugging/SKILL.md`](../skills/debugging/SKILL.md) | `0.1.0-experimental.1` | Experimental adapted (original prose, MIT+NOTICE, deterministic + bounded live benchmark, optional model guidance) |
 | `requirements` | [`skills/requirements/SKILL.md`](../skills/requirements/SKILL.md) | `0.1.0-experimental.1` | Experimental adapted (original prose, MIT+NOTICE, deterministic + bounded live benchmark, optional model guidance) |
 | `codebase-map` | [`skills/codebase-map/SKILL.md`](../skills/codebase-map/SKILL.md) | `0.1.0-experimental.1` | Experimental adapted (original prose, Apache-2.0 upstream NOTICE + bundled MIT/Apache license texts, benchmarks) |

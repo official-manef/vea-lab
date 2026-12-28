@@ -143,6 +143,8 @@ class TestVeaSkillAndPortableInstall(unittest.TestCase):
                     "--answer",
                     "needs_ui_audit=no",
                     "--answer",
+                    "needs_site_redesign=no",
+                    "--answer",
                     "privacy_veto=no",
                 ],
                 cwd=td,
@@ -281,6 +283,8 @@ class TestVeaSkillAndPortableInstall(unittest.TestCase):
                     "needs_concise_output=no",
                     "--answer",
                     "needs_ui_audit=no",
+                    "--answer",
+                    "needs_site_redesign=no",
                 ],
                 cwd=bundle_dir,
                 env=env,
@@ -326,6 +330,8 @@ class TestVeaSkillAndPortableInstall(unittest.TestCase):
                     "needs_concise_output=no",
                     "--answer",
                     "needs_ui_audit=no",
+                    "--answer",
+                    "needs_site_redesign=no",
                 ],
                 cwd=other_cwd,
                 env=env,
@@ -365,6 +371,8 @@ class TestVeaSkillAndPortableInstall(unittest.TestCase):
                     "needs_concise_output=no",
                     "--answer",
                     "needs_ui_audit=no",
+                    "--answer",
+                    "needs_site_redesign=no",
                 ],
                 cwd=REPO_ROOT,
                 env=env,
@@ -397,6 +405,8 @@ class TestVeaSkillAndPortableInstall(unittest.TestCase):
                     "needs_concise_output=no",
                     "--answer",
                     "needs_ui_audit=no",
+                    "--answer",
+                    "needs_site_redesign=no",
                 ],
                 cwd=REPO_ROOT,
                 env=env,
@@ -429,6 +439,8 @@ class TestVeaSkillAndPortableInstall(unittest.TestCase):
                     "needs_concise_output=no",
                     "--answer",
                     "needs_ui_audit=no",
+                    "--answer",
+                    "needs_site_redesign=no",
                 ],
                 cwd=REPO_ROOT,
                 env=env,
@@ -514,6 +526,8 @@ class TestVeaSkillAndPortableInstall(unittest.TestCase):
                     "--answer",
                     "needs_ui_audit=no",
                     "--answer",
+                    "needs_site_redesign=no",
+                    "--answer",
                     "privacy_veto=no",
                 ],
                 cwd=td,
@@ -588,7 +602,7 @@ class TestVeaSkillAndPortableInstall(unittest.TestCase):
             route_tmp.unlink()
             self.assertTrue(json.loads(p_fb.stdout)["ok"])
 
-    def test_extracted_bundle_routes_all_eight_skills_and_loads_model_guidance(self) -> None:
+    def test_extracted_bundle_routes_all_nine_skills_and_loads_model_guidance(self) -> None:
         env = _clean_env()
         with tempfile.TemporaryDirectory() as td:
             extract_root = Path(td) / "bundle with spaces v1.1"
@@ -602,7 +616,7 @@ class TestVeaSkillAndPortableInstall(unittest.TestCase):
             self.assertEqual(manifest["version"], "0.1.0-experimental.3")
             self.assertEqual(
                 sorted(s["skill_id"] for s in manifest["bundled_selectable_skills"]),
-                ["clear-writing", "code-review", "codebase-map", "concise-output", "debugging", "memory", "requirements", "ui-audit"],
+                ["clear-writing", "code-review", "codebase-map", "concise-output", "debugging", "memory", "reincarnation", "requirements", "ui-audit"],
             )
             self.assertIn("vea/LICENSE-APACHE-2.0", [f["path"] for f in manifest["files"]])
 
@@ -628,6 +642,8 @@ class TestVeaSkillAndPortableInstall(unittest.TestCase):
                 "--answer",
                 "needs_ui_audit=yes",
                 "--answer",
+                "needs_site_redesign=yes",
+                "--answer",
                 "privacy_veto=no",
             ]
             p_route = subprocess.run(route_cmd, cwd=extract_root, env=env, capture_output=True, text=True, check=True)
@@ -635,7 +651,7 @@ class TestVeaSkillAndPortableInstall(unittest.TestCase):
             self.assertEqual(d_route["status"], "ready")
             self.assertEqual(
                 sorted(d_route["selected_ids"]),
-                ["clear-writing", "code-review", "codebase-map", "concise-output", "debugging", "memory", "requirements", "ui-audit"],
+                ["clear-writing", "code-review", "codebase-map", "concise-output", "debugging", "memory", "reincarnation", "requirements", "ui-audit"],
             )
 
             p_load = subprocess.run(

@@ -4,6 +4,11 @@ All notable changes to VEA (Verify. Evolve. Adapt.) are documented in this file.
 
 ## [0.1.0-experimental] — 2026-12-16
 
+### `reincarnation` Preview Skill (2026-12-28)
+- Added the original experimental routing preview skill [`skills/reincarnation/SKILL.md`](skills/reincarnation/SKILL.md) (`0.1.0-preview.1`) with one on-demand reference, `concept-exploration.md`. It describes a process for exploring a new design direction for an existing website and prescribes no visual style. No behavioral eval has been run.
+- Registered it as the ninth skill with one simple-tier question, `needs_site_redesign`. Question budgets rise to `11` (simple) / `15` (detailed) so every skill question and both privacy gates still fit. Existing skill files are unchanged.
+- Rebuilt `vea.skill` and regenerated the offline docs.
+
 ### v2 Concise-Output Safe-Removal Model Guidance (DeepSeek 1214)
 - Added frozen fresh synthetic advisory-only safe data removal tasks ([`evals/skills/concise-v2-tasks.json`](evals/skills/concise-v2-tasks.json)) and runnable DeepSeek-only derivation/validation script ([`tools/eval/concise_guidance_v2.py`](tools/eval/concise_guidance_v2.py)) with robust JSON stage-order scoring (restorative backup -> restore verification -> explicit consent -> removal, synonym-tolerant, rejects unsafe order; v1 `CON-02` kept historical and not reused).
 - Derivation: 1 case × 3 core calls showed repeated `order_backup_verify_consent_removal` misses (2/3; rescored offline after consent-field synonym false-negative review, zero extra calls). Validation: 2 different fresh cases × 2 reps × 3 arms (12 calls, total cap 15, concurrency 3, DeepSeek 1214 only, no Gemini calls) — core 0/4, core+fallback 0/4, core+fallback+candidate **4/4**.

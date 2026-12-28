@@ -44,12 +44,12 @@ Replace `<VEA>` below with whichever launcher you located. Always quote paths if
 3. Supply answers honestly by source:
    - Use `--answer <id>=<value>` **only** for explicit human answers (`1.00x` weight).
    - Use `--ai-evidence <id>=<value>` for AI-observed cues (automatically discounted `0.60x`).
-   - Pass `--mode detailed` when a finer question budget (up to 14; simple allows 10) is needed; pass `--stop` to finalize immediately.
+   - Pass `--mode detailed` when a finer question budget (up to 15; simple allows 11) is needed; pass `--stop` to finalize immediately.
 
 ## 4. Privacy Veto & Human Clearance Gate
 - Private-memory skills (`requires_private_memory: true`, such as `memory`) require **explicit human clearance**: either `--answer privacy_veto=no` or `--answer confirm_private_intent=yes`.
 - `--ai-evidence privacy_veto=no` **never** counts as human clearance.
-- `--answer privacy_veto=yes` applies a hard veto to private-memory skills regardless of score while keeping non-private skills (`code-review`, `clear-writing`, `debugging`, `requirements`, `codebase-map`, `concise-output`, `ui-audit`) selectable.
+- `--answer privacy_veto=yes` applies a hard veto to private-memory skills regardless of score while keeping non-private skills (`code-review`, `clear-writing`, `debugging`, `requirements`, `codebase-map`, `concise-output`, `ui-audit`, `reincarnation`) selectable.
 - If privacy remains unresolved, skipped, unknown, stopped, or budget-exhausted, private skills are safely withheld (`selected_ids` excludes them).
 
 ## 5. Selective SHA-256 Verified Loading

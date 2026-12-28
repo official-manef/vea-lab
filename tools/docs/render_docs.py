@@ -223,7 +223,7 @@ def render_diagram_04(t: dict[str, str]) -> str:
     s += _arrow(470, 114, 506, 114, t)
     s += _arrow(711, 114, 748, 114, t)
 
-    s += _box(28, 194, 442, 86, "Multi-Label Independence (8 Real Skills)", ["memory (governed): 0.7188 | code-review (preview): 0.7500", "clear-writing: 0.0357 -> selected: [code-review, memory]", "Sum > 1.0 is normal (independent binary odds)"], t, "good")
+    s += _box(28, 194, 442, 86, "Multi-Label Independence (9 Real Skills)", ["memory (governed): 0.7188 | code-review (preview): 0.7500", "clear-writing: 0.0357 -> selected: [code-review, memory]", "Sum > 1.0 is normal (independent binary odds)"], t, "good")
     s += _box(506, 194, 426, 86, "Hard Privacy Veto Independence", ["privacy_veto=yes blocks memory even at score 0.93+", "Non-private code-review & clear-writing stay unaffected", "Baseline (0.65) available via --scoring-policy baseline"], t, "danger")
     s.append("</svg>")
     return "\n".join(s) + "\n"

@@ -8,8 +8,8 @@
     "baseline_select_threshold": 0.65,
     "reject_threshold": 0.2,
     "min_eer_bits": 0.02,
-    "simple_max_questions": 10,
-    "detailed_max_questions": 14,
+    "simple_max_questions": 11,
+    "detailed_max_questions": 15,
     "group_damping": 0.65,
     "ai_evidence_weight": 0.6,
     "cache_max_entries": 16,
@@ -303,6 +303,25 @@
         {
           "value": "no",
           "label": "No — no web UI audit is needed"
+        }
+      ]
+    },
+    {
+      "id": "needs_site_redesign",
+      "tier": "simple",
+      "kind": "evidence",
+      "correlation_group": "site_redesign_intent",
+      "burden": 0.02,
+      "prompt_simple": "Does this task require exploring a new design direction for an existing website or app?",
+      "prompt_detailed": "Does completing this request require studying a live site, separating what must survive from what may change, developing distinct design concepts, and prototyping one, rather than polishing or auditing the current look?",
+      "choices": [
+        {
+          "value": "yes",
+          "label": "Yes — a new design direction for an existing site is part of the task"
+        },
+        {
+          "value": "no",
+          "label": "No — no redesign exploration is needed"
         }
       ]
     }
@@ -682,6 +701,37 @@
       "prior": 0.25,
       "likelihoods": {
         "needs_ui_audit": {
+          "yes": {
+            "p_given_pos": 0.88,
+            "p_given_neg": 0.1
+          },
+          "no": {
+            "p_given_pos": 0.12,
+            "p_given_neg": 0.9
+          }
+        }
+      }
+    },
+    {
+      "skill_id": "reincarnation",
+      "version": "0.1.0-preview.1",
+      "channel": "experimental",
+      "governance_status": "experimental_routing_preview",
+      "governed_eval": false,
+      "synthetic": false,
+      "skill_md_path": "skills/reincarnation/SKILL.md",
+      "skill_md_sha256": "ba9728293818dc6c0f2e1debc1c5624c249048481b59297ed502cdb8f224da9f",
+      "references": {
+        "concept-exploration.md": {
+          "path": "skills/reincarnation/references/concept-exploration.md",
+          "sha256": "644a9552e6c10e7aae3c1200b68d5a8467aacaa3dac2eebd821ffedd67172fee"
+        }
+      },
+      "summary": "Experimental routing preview (unverified by behavioral eval): process for redesigning an existing website, from studying what must survive through distinct concepts and a working prototype to the port into the codebase.",
+      "requires_private_memory": false,
+      "prior": 0.25,
+      "likelihoods": {
+        "needs_site_redesign": {
           "yes": {
             "p_given_pos": 0.88,
             "p_given_neg": 0.1

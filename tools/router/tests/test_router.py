@@ -35,6 +35,7 @@ NEW_SKILL_SIMPLE_ANSWERS = {
     "needs_codebase_map": {"value": "no", "source": "human"},
     "needs_concise_output": {"value": "no", "source": "human"},
     "needs_ui_audit": {"value": "no", "source": "human"},
+    "needs_site_redesign": {"value": "no", "source": "human"},
 }
 
 
@@ -211,13 +212,14 @@ class TestRouterCatalogAndValidation(unittest.TestCase):
                 "concise-output",
                 "debugging",
                 "memory",
+                "reincarnation",
                 "requirements",
                 "ui-audit",
             ],
         )
         self.assertEqual(by_id["memory"]["governance_status"], "governed_experimental")
         self.assertTrue(by_id["memory"]["governed_eval"])
-        for preview_id in ("clear-writing", "code-review"):
+        for preview_id in ("clear-writing", "code-review", "reincarnation"):
             self.assertEqual(by_id[preview_id]["governance_status"], "experimental_routing_preview")
             self.assertFalse(by_id[preview_id]["governed_eval"])
             self.assertFalse(by_id[preview_id]["requires_private_memory"])
@@ -268,6 +270,7 @@ class TestRouterCatalogAndValidation(unittest.TestCase):
                     "needs_codebase_map": {"value": "no", "source": "human"},
                     "needs_concise_output": {"value": "no", "source": "human"},
                     "needs_ui_audit": {"value": "no", "source": "human"},
+                    "needs_site_redesign": {"value": "no", "source": "human"},
                     "privacy_veto": {"value": "no", "source": "human"},
                 },
             )
@@ -293,6 +296,7 @@ class TestBayesianOddsAndAdaptiveQuestions(unittest.TestCase):
                 "needs_codebase_map=no",
                 "needs_concise_output=no",
                 "needs_ui_audit=no",
+                "needs_site_redesign=no",
                 "privacy_veto=no",
             ],
             source="human",
@@ -327,6 +331,7 @@ class TestBayesianOddsAndAdaptiveQuestions(unittest.TestCase):
                 "needs_codebase_map": {"value": "no", "source": "human"},
                 "needs_concise_output": {"value": "no", "source": "human"},
                 "needs_ui_audit": {"value": "no", "source": "human"},
+                "needs_site_redesign": {"value": "no", "source": "human"},
             },
         )
         self.assertEqual(res["status"], "none")
@@ -355,6 +360,7 @@ class TestBayesianOddsAndAdaptiveQuestions(unittest.TestCase):
                 "needs_codebase_map": {"value": "no", "source": "human"},
                 "needs_concise_output": {"value": "no", "source": "human"},
                 "needs_ui_audit": {"value": "no", "source": "human"},
+                "needs_site_redesign": {"value": "no", "source": "human"},
             },
         )
         self.assertEqual(step1["status"], "ask")
@@ -375,6 +381,7 @@ class TestBayesianOddsAndAdaptiveQuestions(unittest.TestCase):
                 "needs_codebase_map": {"value": "no", "source": "human"},
                 "needs_concise_output": {"value": "no", "source": "human"},
                 "needs_ui_audit": {"value": "no", "source": "human"},
+                "needs_site_redesign": {"value": "no", "source": "human"},
                 "memory_action": {"value": "skip", "source": "human"},
             },
             max_questions=14,
@@ -397,6 +404,7 @@ class TestBayesianOddsAndAdaptiveQuestions(unittest.TestCase):
                 "needs_codebase_map": {"value": "no", "source": "human"},
                 "needs_concise_output": {"value": "no", "source": "human"},
                 "needs_ui_audit": {"value": "no", "source": "human"},
+                "needs_site_redesign": {"value": "no", "source": "human"},
                 "memory_action": {"value": "forget_or_delete", "source": "human"},
                 "storage_capability": {"value": "yes", "source": "human"},
                 "privacy_veto": {"value": "yes", "source": "human"},
@@ -425,6 +433,7 @@ class TestBayesianOddsAndAdaptiveQuestions(unittest.TestCase):
                 "needs_codebase_map": {"value": "no", "source": "human"},
                 "needs_concise_output": {"value": "no", "source": "human"},
                 "needs_ui_audit": {"value": "no", "source": "human"},
+                "needs_site_redesign": {"value": "no", "source": "human"},
             },
             ai_evidence={
                 "needs_prior_context": {"value": "yes", "source": "ai"},
@@ -449,6 +458,7 @@ class TestBayesianOddsAndAdaptiveQuestions(unittest.TestCase):
                 "needs_codebase_map": {"value": "no", "source": "human"},
                 "needs_concise_output": {"value": "no", "source": "human"},
                 "needs_ui_audit": {"value": "no", "source": "human"},
+                "needs_site_redesign": {"value": "no", "source": "human"},
             },
             ai_evidence={
                 "needs_prior_context": {"value": "yes", "source": "ai"},
@@ -478,6 +488,7 @@ class TestBayesianOddsAndAdaptiveQuestions(unittest.TestCase):
                 "needs_codebase_map": {"value": "no", "source": "human"},
                 "needs_concise_output": {"value": "no", "source": "human"},
                 "needs_ui_audit": {"value": "no", "source": "human"},
+                "needs_site_redesign": {"value": "no", "source": "human"},
                 "confirm_private_intent": {"value": "yes", "source": "human"},
             },
             ai_evidence={
@@ -501,6 +512,7 @@ class TestBayesianOddsAndAdaptiveQuestions(unittest.TestCase):
                 "needs_codebase_map": {"value": "no", "source": "human"},
                 "needs_concise_output": {"value": "no", "source": "human"},
                 "needs_ui_audit": {"value": "no", "source": "human"},
+                "needs_site_redesign": {"value": "no", "source": "human"},
                 "confirm_private_intent": {"value": "no", "source": "human"},
             },
             ai_evidence={
@@ -541,6 +553,7 @@ class TestBayesianOddsAndAdaptiveQuestions(unittest.TestCase):
                 "needs_codebase_map": {"value": "no", "source": "human"},
                 "needs_concise_output": {"value": "no", "source": "human"},
                 "needs_ui_audit": {"value": "no", "source": "human"},
+                "needs_site_redesign": {"value": "no", "source": "human"},
                 "privacy_veto": {"value": "skip", "source": "human"},
             },
         )
@@ -561,6 +574,7 @@ class TestBayesianOddsAndAdaptiveQuestions(unittest.TestCase):
                 "needs_codebase_map": {"value": "no", "source": "human"},
                 "needs_concise_output": {"value": "no", "source": "human"},
                 "needs_ui_audit": {"value": "no", "source": "human"},
+                "needs_site_redesign": {"value": "no", "source": "human"},
                 "privacy_veto": {"value": "unknown", "source": "human"},
             },
         )
@@ -593,6 +607,7 @@ class TestBayesianOddsAndAdaptiveQuestions(unittest.TestCase):
                 "needs_codebase_map": {"value": "no", "source": "human"},
                 "needs_concise_output": {"value": "no", "source": "human"},
                 "needs_ui_audit": {"value": "no", "source": "human"},
+                "needs_site_redesign": {"value": "no", "source": "human"},
             },
             ai_evidence={"privacy_veto": {"value": "no", "source": "ai"}},
         )
@@ -621,6 +636,7 @@ class TestBayesianOddsAndAdaptiveQuestions(unittest.TestCase):
                 "needs_codebase_map": {"value": "no", "source": "human"},
                 "needs_concise_output": {"value": "no", "source": "human"},
                 "needs_ui_audit": {"value": "no", "source": "human"},
+                "needs_site_redesign": {"value": "no", "source": "human"},
                 "privacy_veto": {"value": "yes", "source": "human"},
                 "confirm_private_intent": {"value": "yes", "source": "human"},
             },
@@ -725,7 +741,7 @@ class TestBayesianOddsAndAdaptiveQuestions(unittest.TestCase):
         catalog = load_router_catalog(REPO_ROOT)
         # Deterministic EER order: needs_code_review (2=no), needs_writing_polish (bad -> 2=no),
         # needs_prior_context (1=yes), privacy_veto (1=no) -> ready ["memory"]
-        inputs = iter(["2", "bad_choice", "2", "1", "1", "2", "2", "2", "2", "2"])
+        inputs = iter(["2", "bad_choice", "2", "1", "1", "2", "2", "2", "2", "2", "2"])
         outputs: list[str] = []
         res = run_interactive_route(
             catalog,
@@ -916,8 +932,8 @@ class TestSelectiveLoaderAndBoundedCache(unittest.TestCase):
         catalog = load_router_catalog(REPO_ROOT)
         simple = route_skills(catalog, mode="simple")
         detailed = route_skills(catalog, mode="detailed")
-        self.assertEqual(simple["budget"]["max_questions"], 10)
-        self.assertEqual(detailed["budget"]["max_questions"], 14)
+        self.assertEqual(simple["budget"]["max_questions"], 11)
+        self.assertEqual(detailed["budget"]["max_questions"], 15)
         self.assertNotEqual(simple["next_question"]["prompt"], detailed["next_question"]["prompt"])
 
 
@@ -948,6 +964,8 @@ class TestRouterCLIIntegration(unittest.TestCase):
             "needs_concise_output=no",
             "--answer",
             "needs_ui_audit=no",
+            "--answer",
+            "needs_site_redesign=no",
             "--answer",
             "privacy_veto=no",
         )

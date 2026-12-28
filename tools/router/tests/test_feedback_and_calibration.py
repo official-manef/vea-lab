@@ -44,6 +44,7 @@ class TestRealMultiSkillDiscoveryAndAuditFixes(unittest.TestCase):
             "needs_codebase_map": "no",
             "needs_concise_output": "no",
             "needs_ui_audit": "no",
+            "needs_site_redesign": "no",
         }
         for _ in range(12):
             res = route_skills(catalog, human_answers=answers, mode="simple")
@@ -116,6 +117,7 @@ class TestRealMultiSkillDiscoveryAndAuditFixes(unittest.TestCase):
                     "needs_codebase_map": "no",
                     "needs_concise_output": "no",
                     "needs_ui_audit": "no",
+                    "needs_site_redesign": "no",
                 }
                 full_ans.update(ans_map)
                 h = {k: {"value": v, "source": "human"} for k, v in full_ans.items()}
@@ -493,6 +495,8 @@ class TestFeedbackAndOptInCalibration(unittest.TestCase):
                 "needs_concise_output=no",
                 "--answer",
                 "needs_ui_audit=no",
+                "--answer",
+                "needs_site_redesign=no",
             )
             self.assertEqual(c_r, 0)
             route_file.write_text(json.dumps(route_data), encoding="utf-8")

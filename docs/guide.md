@@ -453,6 +453,7 @@ flowchart LR
 | `memory` | `0.1.0-experimental.3` | **Governed experimental** | 12 frozen cases (Cycles 1–3) | **Yes** | `python3 vea.py load --skill memory` |
 | `clear-writing` | `0.1.0-preview.1` | **Experimental routing preview** | None yet (no fake evals) | No | `python3 vea.py load --skill clear-writing` |
 | `code-review` | `0.1.0-preview.1` | **Experimental routing preview** | None yet (no fake evals) | No | `python3 vea.py load --skill code-review` |
+| `reincarnation` | `0.1.0-preview.1` | **Experimental routing preview** | None yet (no fake evals) | No | `python3 vea.py load --skill reincarnation` |
 | `debugging` | `0.1.0-experimental.1` | **Experimental adapted** | Deterministic fixtures + bounded live benchmark | No | `python3 vea.py load --skill debugging` |
 | `requirements` | `0.1.0-experimental.1` | **Experimental adapted** | Deterministic fixtures + bounded live benchmark | No | `python3 vea.py load --skill requirements` |
 | `codebase-map` | `0.1.0-experimental.1` | **Experimental adapted** | Deterministic fixtures + bounded live benchmark | No | `python3 vea.py load --skill codebase-map` |
@@ -510,7 +511,7 @@ python3 vea.py rollback --target .vea-state/installed --field memory
 | [upstream-five-audit.md](upstream-five-audit.md) | Pinned upstream file/license/NOTICE audit for the five adapted experimental skills |
 | [router-walkthrough.md](router-walkthrough.md) | Complete CLI walkthrough (human interactive, AI JSON loop, `simple`/`detailed`, `unknown`/`skip`/`--stop`, privacy clearance, hard veto) |
 | [feedback-and-calibration.md](feedback-and-calibration.md) | Local post-task feedback CLI, deterministic metrics, opt-in human calibration, rollback, and frozen synthetic out-of-sample + blind benchmarks |
-| [skill-catalog.md](skill-catalog.md) | All 8 registered skills (`memory`, 2 previews, 5 adapted experimental), governance separation, routing examples, and optional model guidance |
+| [skill-catalog.md](skill-catalog.md) | All 9 registered skills (`memory`, 3 previews, 5 adapted experimental), governance separation, routing examples, and optional model guidance |
 | [probability-math.md](probability-math.md) | Step-by-step Bayesian log-odds, correlated damping, AI reliability discount, Expected Entropy Reduction, and non-normalization rules |
 | [caching-and-loading.md](caching-and-loading.md) | On-demand `load`, SHA-256 verification, bounded LRU atomic cache, corrupt cache recovery, minimal zero-skills sparse checkout |
 | [extending-vea.md](extending-vea.md) | Adding a new skill field, authoring routing metadata & likelihoods, preserving skill portability |

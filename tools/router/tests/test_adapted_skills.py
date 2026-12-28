@@ -1,4 +1,4 @@
-"""Tests for the five adapted experimental skills, eight-skill routing, and on-demand model guidance."""
+"""Tests for the five adapted experimental skills, nine-skill routing, and on-demand model guidance."""
 from __future__ import annotations
 
 import copy
@@ -23,7 +23,7 @@ from tools.router import (
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 ADAPTED = ("debugging", "requirements", "codebase-map", "concise-output", "ui-audit")
-ALL_SKILLS = ("clear-writing", "code-review", "codebase-map", "concise-output", "debugging", "memory", "requirements", "ui-audit")
+ALL_SKILLS = ("clear-writing", "code-review", "codebase-map", "concise-output", "debugging", "memory", "reincarnation", "requirements", "ui-audit")
 
 
 def _run_interactive_desired(catalog: dict, desired: dict[str, str], mode: str = "simple") -> dict:
@@ -103,7 +103,7 @@ class TestAdaptedSkillsCatalogAndValidation(unittest.TestCase):
             self.assertEqual(by_id[sid]["governance_status"], "experimental_adapted")
 
 
-class TestEightSkillDiscoveryAndSafety(unittest.TestCase):
+class TestNineSkillDiscoveryAndSafety(unittest.TestCase):
     def test_each_skill_discoverable_from_zero_in_simple_and_detailed_interactive(self) -> None:
         catalog = load_router_catalog(REPO_ROOT)
         base = {
@@ -115,6 +115,7 @@ class TestEightSkillDiscoveryAndSafety(unittest.TestCase):
             "needs_codebase_map": "no",
             "needs_concise_output": "no",
             "needs_ui_audit": "no",
+            "needs_site_redesign": "no",
             "privacy_veto": "no",
             "confirm_private_intent": "no",
             "memory_action": "none",
@@ -131,6 +132,7 @@ class TestEightSkillDiscoveryAndSafety(unittest.TestCase):
             "codebase-map": ("needs_codebase_map", {}),
             "concise-output": ("needs_concise_output", {}),
             "ui-audit": ("needs_ui_audit", {}),
+            "reincarnation": ("needs_site_redesign", {}),
         }
         for mode in ("simple", "detailed"):
             for sid in ALL_SKILLS:
@@ -155,13 +157,14 @@ class TestEightSkillDiscoveryAndSafety(unittest.TestCase):
             "needs_codebase_map": {"value": "yes", "source": "human"},
             "needs_concise_output": {"value": "yes", "source": "human"},
             "needs_ui_audit": {"value": "yes", "source": "human"},
+            "needs_site_redesign": {"value": "yes", "source": "human"},
             "privacy_veto": {"value": "no", "source": "human"},
         }
         res = route_skills(catalog, human_answers=answers)
         self.assertEqual(res["status"], "ready")
         self.assertEqual(sorted(res["selected_ids"]), list(ALL_SKILLS))
-        self.assertEqual(res["budget"]["max_questions"], 10)
-        self.assertLessEqual(res["budget"]["asked"], 10)
+        self.assertEqual(res["budget"]["max_questions"], 11)
+        self.assertLessEqual(res["budget"]["asked"], 11)
 
         # Interactive from zero with all simple yes answers must not lose any skill to question budget.
         simple_ids = (
@@ -173,6 +176,7 @@ class TestEightSkillDiscoveryAndSafety(unittest.TestCase):
             "needs_codebase_map",
             "needs_concise_output",
             "needs_ui_audit",
+            "needs_site_redesign",
         )
         all_yes = {qid: "yes" for qid in simple_ids}
         all_yes["privacy_veto"] = "no"
@@ -181,7 +185,7 @@ class TestEightSkillDiscoveryAndSafety(unittest.TestCase):
         self.assertEqual(res_i["status"], "ready")
         self.assertEqual(sorted(res_i["selected_ids"]), list(ALL_SKILLS))
 
-    def test_privacy_veto_and_skip_preserve_other_seven_skills(self) -> None:
+    def test_privacy_veto_and_skip_preserve_other_skills(self) -> None:
         catalog = load_router_catalog(REPO_ROOT)
         simple_ids = (
             "needs_prior_context",
@@ -192,6 +196,7 @@ class TestEightSkillDiscoveryAndSafety(unittest.TestCase):
             "needs_codebase_map",
             "needs_concise_output",
             "needs_ui_audit",
+            "needs_site_redesign",
         )
         answers = {qid: {"value": "yes", "source": "human"} for qid in simple_ids}
         answers["privacy_veto"] = {"value": "yes", "source": "human"}

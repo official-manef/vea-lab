@@ -2,7 +2,7 @@
 
 [Back to README](../README.md) · [Feedback & Calibration](feedback-and-calibration.md) · [Skill Catalog](skill-catalog.md) · [Probability Math](probability-math.md) · [Caching & Loading](caching-and-loading.md) · [Weekly Lifecycle](weekly-lifecycle.md)
 
-This walkthrough demonstrates how both **humans** and **AI agents** use `./bin/vea route` and `./bin/vea load` across VEA's **8 registered local skills** (`memory` governed experimental; `clear-writing` and `code-review` experimental routing previews; `debugging`, `requirements`, `codebase-map`, `concise-output`, and `ui-audit` experimental adapted skills) with zero paid APIs and zero full-body reading during routing.
+This walkthrough demonstrates how both **humans** and **AI agents** use `./bin/vea route` and `./bin/vea load` across VEA's **9 registered local skills** (`memory` governed experimental; `clear-writing` and `code-review` experimental routing previews; `debugging`, `requirements`, `codebase-map`, `concise-output`, and `ui-audit` experimental adapted skills) with zero paid APIs and zero full-body reading during routing.
 
 ---
 
@@ -24,7 +24,7 @@ This walkthrough demonstrates how both **humans** and **AI agents** use `./bin/v
 Key fields returned (`schema_version: "1.0.0"`):
 - `status`: `"ask"`, `catalog_skills_indexed`: `8`, `thresholds.select_threshold`: `0.55`
 - `next_question.id`: `"needs_code_review"` (`tier: "simple"`, `expected_entropy_reduction_bits: 0.427038`, `net_information_gain_bits: 0.407038`)
-- `scores`: all 8 skills start at prior `0.25` (`selected: false`, `calibrated: false`, `normalized_across_skills: false`)
+- `scores`: all 9 skills start at prior `0.25` (`selected: false`, `calibrated: false`, `normalized_across_skills: false`)
 - `route_fingerprint`: `"rfp-v1:<64-hex>"`
 - `safety`: `permissions_granted: false`, `skills_executed: false`, `skill_bodies_loaded: false`, `conversation_persisted: false`
 
@@ -260,4 +260,4 @@ Attempting `--ai-evidence confirm_private_intent=yes` is rejected with `RouterVa
 
 ## 8. Synthetic Multi-Skill Unit-Test Catalog *(Labeled Synthetic)*
 
-In addition to the 8 real registered skills, offline unit tests in [`tools/router/tests/test_router.py`](../tools/router/tests/test_router.py) use a clearly labeled **synthetic** 3-skill catalog (`synthetic: true`, containing `deployment`, `testing`, and `memory`) to test deterministic tie-breaking (`["deployment", "testing", "memory"]`), bounded LRU eviction, and corrupt cache recovery without altering production files.
+In addition to the 9 real registered skills, offline unit tests in [`tools/router/tests/test_router.py`](../tools/router/tests/test_router.py) use a clearly labeled **synthetic** 3-skill catalog (`synthetic: true`, containing `deployment`, `testing`, and `memory`) to test deterministic tie-breaking (`["deployment", "testing", "memory"]`), bounded LRU eviction, and corrupt cache recovery without altering production files.

@@ -90,7 +90,7 @@ assert {k:sum(row[0]==k for row in refs) for k in ('method','skill','prompt')} =
     k:sum(('prompt' if r['kind']=='prompt documentation' else 'skill' if r['kind']=='skill_repo' else 'method')==k for r in audit) for k in ('method','skill','prompt')}
 studio=embedded(page('prompt-studio.html'),'<script type="application/json" id="veadata">')
 assert set(studio['db'])==set(texts)
-assert len(studio['db'])==47 and len(studio['names'])==14
+assert len(studio['db'])==48 and len(studio['names'])==14
 for row in studio['db'].values():
     assert row['templates'].keys()==studio['names'].keys()
     assert all(set(v)=={'','json','html','srt'} for v in row['templates'].values())
@@ -168,7 +168,7 @@ for key, study in overview['study'].items():
             assert all(v==measured[k] for k,v in showing.items() if k!='text')
             if key!='three-files':
                 assert 'text' not in showing
-print(f'All {len(refs)} sources, six published studies and 47 public prompt skills verified')
+print(f'All {len(refs)} sources, six published studies and {len(texts)} public prompt skills verified')
 
 # Keep upstream adaptation links and the reviewed source list distinct.
 import base64

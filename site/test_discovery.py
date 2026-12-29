@@ -62,7 +62,7 @@ xmlns = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
 dates = {u.findtext(xmlns + 'loc'): u.findtext(xmlns + 'lastmod') for u in tree.getroot()}
 assert dates == {origin + p: revision if p in updated else None for p in paths}
 update_link = 'https://github.com/rahmanef63/vea/blob/main/docs/install.md#update-or-remove'
-assert update_link in read('llms.txt') and '47 public AI agent skills' in read('llms.txt')
+assert update_link in read('llms.txt') and '48 public AI agent skills' in read('llms.txt')
 for bot in ('Googlebot', 'Bingbot', 'OAI-SearchBot', 'Twitterbot'):
     for path in [*paths, 'vea-lab.png', 'llms.txt']:
         assert robots.can_fetch(bot, origin + path)
@@ -138,7 +138,7 @@ for path, lang in (paths | tools).items():
     assert doc['dateModified'] == (revision if path in updated else '2026-12-23')
     if path == '':
         assert doc['name'] == 'VEA Lab – Find AI agent skills and plan workflows'
-        assert '47 public AI agent skills' in doc['description']
+        assert '48 public AI agent skills' in doc['description']
         assert '<h1>Find the right <em>AI agent skills</em></h1>' in src
         page.one('a', href='/guide#update')
     if path in ('guide', 'panduan'):
@@ -147,7 +147,7 @@ for path, lang in (paths | tools).items():
         for fragment in ('vea search "vertical product demo" --explain',
                          'vea route "review code and check accessibility" --debug',
                          'vea start website', '41/45', '43/45', '8/9', '7/9', '130',
-                         '47', '48', 'Memory', 'vea-video-product', '/api/compact'):
+                         '48', '49', 'Memory', 'vea-video-product', '/api/compact'):
             assert fragment in src, (path, fragment)
         assert page.find('a', href='/benchmarks')
         page.one('a', href=update_link)

@@ -9,8 +9,10 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
-PUBLIC_CORE_GRAPH = '9b3d7d72a604eef1819f45af2f46f950fe37f2017acf9af13e6865a6669d7f44'
-PUBLIC_SOURCE_REGISTRY_SHA256 = 'a527c2eb5c908149de32d50adebde76c878f252a252a40881f7a1ae7dbc27e7c'
+PUBLIC_CORE_GRAPH = 'e1aa2f97e471e89f52832dc59135c63de3ac999a3bbfb83c2ec41883c72c1b23'
+PUBLIC_SOURCE_REGISTRY_SHA256 = '5aa4ba7bb677bcdc4f0309b4d6833b6cba753d6fb3eb12b10c33f8eef6750346'
+# Guides added after the published evidence was frozen. No published result covers them.
+LATER_GUIDES = {'reincarnation'}
 EVIDENCE_REF = '5e5fe57f5e9f2c4ac1e7e06abdb46d505d3bd579'
 HOSTS = {
     '': 'Universal', 'openai': 'OpenAI', 'claude': 'Claude', 'gemini': 'Gemini',
@@ -38,11 +40,12 @@ def evidence_graph(graph, engine, expected):
     """Preserve the complete historical graph independently of later routing changes."""
     if engine.digest(graph) != PUBLIC_CORE_GRAPH:
         raise ValueError('Use the reviewed VEA prompt-guidance checkout documented in README')
+    measured = graph.keys() - LATER_GUIDES
     old = load(HERE / 'published-guides.json')
-    if old.keys() != graph.keys() or any(set(v) != {'cost', 'sha256'} for v in old.values()):
+    if not LATER_GUIDES <= graph.keys() or old.keys() != measured or any(set(v) != {'cost', 'sha256'} for v in old.values()):
         raise ValueError('Unexpected guide snapshot')
     archived = load(HERE / 'published-graph.json')
-    if archived.keys() != graph.keys() or any(
+    if archived.keys() != measured or any(
             any(archived[key].get(field) != val for field, val in row.items())
             for key, row in old.items()):
         raise ValueError('Historical guide snapshot does not match the archived graph')

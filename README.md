@@ -10,7 +10,7 @@ Follow the [study guide](evals/FIELD-STUDY.md) for the [calibration budget](eval
 
 [Combine skills](https://vea.manef.dev/#workflows) · [Inspect results](https://vea.manef.dev/leaderboard) · [Connect VEA](https://vea.manef.dev/guide#connect)
 
-VEA 3.3 includes 48 workflows and 13 example briefs in English and Indonesian. The public MCP planner takes skill IDs and settings. Memory stays local. The [current checks](evals/v3_3) compare CLI and MCP plans, replay 13 examples ten times each and verify six invalid requests. See the [3.0 checks](evals/v3) for the earlier release.
+VEA 3.3 includes 49 workflows and 13 example briefs in English and Indonesian. The public MCP planner takes skill IDs and settings. Memory stays local. The [current checks](evals/v3_3) compare CLI and MCP plans, replay 13 examples ten times each and verify six invalid requests. See the [3.0 checks](evals/v3) for the earlier release.
 
 ## Study 01 · Eight workflows
 

@@ -5,6 +5,7 @@ import chat
 import shell
 import json
 import re
+from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -54,26 +55,90 @@ def evidence_graph(graph, engine, expected):
     return archived
 
 
-def reference_rows(core):
+def review_day(source):
+    """An extension is a later review of the registered revision, not a fresh HEAD check."""
+    accessed = date.fromisoformat(source['access_date'])
+    reviewed = date.fromisoformat(source.get('review_extended_utc', source['access_date']))
+    if reviewed < accessed:
+        raise ValueError('Review predates initial access for ' + source['id'])
+    return reviewed.isoformat()
+
+
+def review_pin(source, override=None, *, skill=None):
+    """Resolve the exact revision, dates and license used in a Core adaptation."""
+    if override is None:
+        rev = source['review_revision']
+        committed = source['review_commit_date']
+        reviewed = review_day(source)
+        license_url = source.get('review_license_evidence', source['license_evidence'])
+        files = source['audited_files']
+    else:
+        rev, committed = override['revision'], override['commit_date']
+        reviewed = date.fromisoformat(override['reviewed_utc']).isoformat()
+        license_url, files = override['license_evidence'], override['audited_files']
+    # Core skills/reincarnation/NOTICE narrows the two audited directories to one.
+    if (skill, source['id']) == ('reincarnation', 'anthropics-skills'):
+        license_url = f"{source['canonical_url']}/blob/{rev}/skills/frontend-design/LICENSE.txt"
+    day = datetime.fromisoformat(committed.replace('Z', '+00:00')).date()
+    if (source['rights_status'] != 'permitted_adapt' or not re.fullmatch('[0-9a-f]{40}', rev)
+            or day > date.fromisoformat(reviewed)):
+        raise ValueError('Invalid adaptation reference for ' + source['id'])
+    prefix = source['canonical_url'] + '/blob/' + rev + '/'
+    path = license_url.removeprefix(prefix)
+    if (not license_url.startswith(prefix) or not re.fullmatch(r'(?:.+/)?LICENSE(?:[.][\w-]+)?', path)
+            or path not in files or files[path] != source['audited_files'].get(path)):
+        raise ValueError('License evidence does not match the audited pin for ' + source['id'])
+    return dict(revision=rev, commit_date=day.isoformat(), reviewed_utc=reviewed, license_evidence=license_url)
+
+
+def source_catalog(core):
+    """Resolve all skill pins against the independent Core audit, including local Memory."""
     current_registry = (core / 'registry/sources.json').read_bytes()
     if hashlib.sha256(current_registry).hexdigest() != PUBLIC_SOURCE_REGISTRY_SHA256:
         raise ValueError('Use the reviewed Core source registry, not the historical Lab register')
     registry = json.loads(current_registry)
+    sources = {s['id']: s for s in registry['sources']}
+    audit = load(core / 'registry/skill-audit.json')
+    if len(sources) != registry['counts']['total'] or sources.keys() != audit['sources'].keys():
+        raise ValueError('Incomplete source audit')
+    for ref, source in sources.items():
+        row = audit['sources'][ref]
+        if (row['revision'] != source.get('review_revision', source['revision'])
+                or row['rights'] != source['rights_status'] or row['license'] != source['license']):
+            raise ValueError('Source audit mismatch for ' + ref)
+    adapters = load(core / 'registry/adaptations.json')
+    if not adapters.keys() == load(core / 'catalog.json').keys() == audit['skills'].keys():
+        raise ValueError('Incomplete skill attribution')
+    pins = {}
+    for key, adapter in adapters.items():
+        refs, overrides = adapter['sources'], adapter.get('pins', {})
+        if not refs or len(set(refs)) != len(refs) or not overrides.keys() <= set(refs) <= sources.keys():
+            raise ValueError('Invalid adaptation sources for ' + key)
+        pins[key] = {ref: review_pin(sources[ref], overrides.get(ref), skill=key) for ref in refs}
+        revisions = {ref: pin['revision'] for ref, pin in pins[key].items()}
+        if revisions != audit['skills'][key]['upstream']:
+            raise ValueError('Skill audit mismatch for ' + key)
+    return sources, pins
+
+
+def reference_rows(core):
+    registry, pins = source_catalog(core)
     docs = load(core / 'registry/prompt-sources.json')
     if docs['use'] != 'reference_only':
         raise ValueError('Review the documentation usage policy')
     allowed = {'permitted_adapt', 'permitted_reference_only', 'blocked_unclear_rights', 'blocked_restrictive'}
     groups = {'skill': [], 'method': [], 'prompt': []}
     reviewed_by = {}
-    for decision in load(core / 'registry/adaptations.json').values():
-        for source_id, pin in decision.get('pins', {}).items():
+    for mapping in pins.values():
+        for source_id, pin in mapping.items():
             reviewed_by[source_id] = max(reviewed_by.get(source_id, ''), pin['reviewed_utc'])
-    for record in registry['sources']:
+    for record in registry.values():
         url = record['canonical_url']
         kind = 'skill' if record['kind'] == 'skill_repo' else 'method'
         name = (urlsplit(url).path.strip('/') if urlsplit(url).hostname == 'github.com'
                 else record['id'].replace('-', ' ').title())
-        groups[kind].append([kind, name, url, record['rights_status'], reviewed_by.get(record['id'], record['access_date'])])
+        reviewed = max(review_day(record), reviewed_by.get(record['id'], ''))
+        groups[kind].append([kind, name, url, record['rights_status'], reviewed])
     for record in docs['sources'].values():
         groups['prompt'].append(['prompt', record['source'], record['url'], 'permitted_reference_only', docs['reviewed_utc']])
     # Interleave the three groups without dropping the longer repository list.
@@ -89,37 +154,25 @@ def reference_rows(core):
                 or not parts.hostname or parts.username is not None or any(c.isspace() for c in url)):
             raise ValueError('Invalid or duplicate reference')
         urls.add(url)
-    if len(urls) != registry['counts']['total'] + len(docs['sources']):
+    if len(urls) != len(registry) + len(docs['sources']):
         raise ValueError('Incomplete source list')
     return rows
 
 
 def skill_sources(core):
-    registry = {r['id']: r for r in load(core / 'registry/sources.json')['sources']}
-    adapters = load(core / 'registry/adaptations.json')
-    catalog = load(core / 'catalog.json')
-    if adapters.keys() != catalog.keys():
-        raise ValueError('Incomplete skill attribution')
+    registry, pins = source_catalog(core)
     refs, dates = {}, {}
-    for key, adapter in sorted(adapters.items()):
+    for key, mapping in sorted(pins.items()):
         rows = []
-        for ref in adapter['sources']:
-            source = registry[ref]
-            url = source['canonical_url']
-            pin = adapter.get('pins', {}).get(ref)
-            rev = pin['revision'] if pin else source['revision']
-            reviewed = pin['reviewed_utc'] if pin else source['access_date']
-            committed = (pin['commit_date'] if pin else source.get('review_commit_date', ''))[:10]
-            if not all(re.fullmatch(r'\d{4}-\d{2}-\d{2}', d) for d in (reviewed, committed)):
-                raise ValueError('Missing review dates for ' + ref)
-            dates.setdefault(key, {})[rev] = [reviewed, committed]
+        for ref, pin in mapping.items():
+            url = registry[ref]['canonical_url']
+            rev = pin['revision']
+            dates.setdefault(key, {})[rev] = [pin['reviewed_utc'], pin['commit_date']]
             match = re.fullmatch(r'https://github\.com/([A-Za-z0-9-]{1,39})/([A-Za-z0-9_.-]+)', url)
-            if not match or not re.fullmatch('[0-9a-f]{40}', rev) or source['rights_status'] != 'permitted_adapt':
+            if not match:
                 raise ValueError('Invalid adaptation reference: ' + ref)
             owner, repo = match.groups()
             rows.append([owner, repo, rev])
-        if not rows:
-            raise ValueError('Missing adaptation reference: ' + key)
         refs[key] = rows
     # Profiles and external projects are navigation only. Never fold them into
     # the reviewed registry or treat a project as an adaptation by association.

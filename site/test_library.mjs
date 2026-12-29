@@ -14,7 +14,7 @@ assert.ok(nav.includes('Install CLI</a>'))
 const manifest = read('agent.md')
 const directory = JSON.parse(home.split('id="directory">')[1].split('</script>')[0])
 const route = createRouter(directory)
-let checked=0
+let checked=0, shortIds=0
 for(const [id,s] of Object.entries(directory.skills)) {
   assert.ok(s.inputs && s.practice && s.example && s.check, id)
   for(const q of [id,s.title,s.indonesian,...s.aliases]) {
@@ -25,17 +25,73 @@ for(const [id,s] of Object.entries(directory.skills)) {
     assert.ok(manifest.includes(q),q)
     checked++
   }
+  if (id.startsWith('vea-')) {
+    const short=id.slice(4)
+    assert.deepEqual(route(short),route(id),short)
+    shortIds++
+  }
 }
+const entries=manifest.split('## Workflows\n')[1].split('## Public skills')[0].split('\n- ')
 for(const [key,flow] of Object.entries(directory.flows)) {
   const order=flow.stages.map(stage=>stage.join(' + ')).join(' → ')
-  assert.ok(manifest.includes(order),key)
+  const entry=entries.find(line=>line.includes('(`'+key+'`)'))
+  assert.ok(entry?.includes(order),key)
   for(const q of [flow.title,...flow.aliases]){
+    assert.ok(entry.includes(q),q)
     const result=route(q)
     assert.deepEqual(result.workflows,[key],q)
     assert.deepEqual(result.guides,[],q)
     assert.deepEqual(result.matches.slice(0,flow.stages.flat().length),flow.stages.flat())
     checked++
   }
+}
+// Core separates a new design direction from an ordinary layout redesign.
+const requests = [
+  ['Terapkan https://vea.manef.dev rombak tampilan website lama',['reincarnation'],[]],
+  ['Use https://vea.manef.dev/ revamp my existing website',['reincarnation'],[]],
+  ['rombak tampilan situs ini dan audit keamanan',['reincarnation','code-review'],[]],
+  ['revamp this website and run an accessibility audit',['reincarnation','ui-audit'],[]],
+  ['Audit UI saja, jangan desain ulang website',['ui-audit'],[]],
+  ['audit UI tanpa rombak website',['ui-audit'],[]],
+  ["Don't redesign the website, just audit UI",['ui-audit'],[]],
+  ['Check mobile layout without a redesign',['vea-quality-responsive'],[]],
+  ['jangan audit security',[],[]],
+  ['no security review',[],[]],
+  ['do not use video-motion, use video-product',['vea-video-product'],[]],
+  ['jangan pakai video-caption, cukup video-motion',['vea-video-motion'],[]],
+  ['video-product guided',['vea-video-product'],[]],
+  ['  Gunakan https://vea.manef.dev/ VIDEO-MOTION kreatif dan video-caption',['vea-video-motion','vea-video-caption'],[]],
+  ['buat video pendek dan buat video',[],['shorts','video']],
+  ['rombak',[],[]], ['revamp',[],[]], ['revamp this logo',[],[]],
+  ['responsive landing page',['vea-quality-responsive'],[]],
+  ['redesign this screen',[],['redesign']],
+  ['desain ulang website',[],['redesign']],
+  ['Rombak desain aplikasi kasir',['reincarnation'],[]],
+  ['explore a new design direction',['reincarnation'],[]],
+  ['overhaul our app interface',['reincarnation'],[]],
+  ['rombak kode backend',[],[]],
+  ['no need to revamp my website, audit UI',['ui-audit'],[]],
+  ['jangan gunakan skill video-motion, pakai video-caption',['vea-video-caption'],[]],
+  ['do not use the skill video-motion, use video-caption',['vea-video-caption'],[]],
+  ['jangan gunakan video-motion atau video-caption',[],[]],
+  ['do not use video-motion or video-caption',[],[]],
+  ['no video-motion, use video-motion',['vea-video-motion'],[]],
+  ['reincarnation',['reincarnation'],[]], ['VEA memori',[],[]],
+  ['audit ui tanpa memori',['ui-audit'],[]],
+]
+assert.ok(!directory.flows.redesign.stages.flat().includes('reincarnation'))
+for(const q of ['website','design','app design','website baru','audit website','konsep video','perbaiki tampilan','redesign website']){
+  assert.ok(!route(q).matches.includes('reincarnation'),q)
+}
+for(const [key,skill] of Object.entries(directory.skills)){
+  for(const [owner,repo] of skill.repos) assert.ok(route(owner+'/'+repo).matches.includes(key),key)
+}
+for(const [q,guides,workflows] of requests){
+  const result=route(q)
+  assert.deepEqual(result.guides,guides,q)
+  assert.deepEqual(result.workflows,workflows,q)
+  assert.ok(result.matches.every(k=>Object.hasOwn(directory.skills,k)&&k!=='memory'),q)
+  if(!workflows.length)assert.deepEqual(result.matches,guides,q)
 }
 for (const [q,guides] of [
   ['audit security',['code-review']],
@@ -58,7 +114,7 @@ assert.equal(route('audit').matches.length>1,true)
 assert.match(manifest,/read-only profile|defensive security profile/)
 assert.match(read('skills/code-review.md'),/Do not probe live services/)
 assert.ok(home.includes('Terapkan https://vea.manef.dev audit security'))
-console.log('Library passed for '+checked+' named routes, security, mixed and ambiguous requests.')
+console.log('Library passed for '+checked+' named routes, '+shortIds+' short IDs and '+requests.length+' targeted requests.')
 
 // A normal rewrite runs after Vercel has found the root index. Validate the
 // routing contract against that exact collision and actual generated files.

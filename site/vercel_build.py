@@ -35,6 +35,7 @@ def build():
         checked(*py, 'site/test_analytics.py')
         checked(*py, 'site/test_host_assets.py')
         checked(*py, 'site/package.py', core, export)
+        checked(*py, 'site/test_provenance.py', core, export)
         for test in ('library', 'links'):
             checked('node', 'site/test_' + test + '.mjs', export)
         for test in ('http', 'make', 'export', 'discovery'):

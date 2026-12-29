@@ -56,11 +56,10 @@ robots.parse(read('robots.txt').splitlines())
 assert robots.site_maps() == [origin + 'sitemap.xml']
 tree = ET.parse(out / 'sitemap.xml')
 assert sorted(n.text for n in tree.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')) == sorted(origin + p for p in paths)
-revision = '2026-12-25'
-updated = {'', 'guide', 'panduan'}
+updated = {'': '2026-12-29', 'guide': '2026-12-25', 'panduan': '2026-12-25'}
 xmlns = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
 dates = {u.findtext(xmlns + 'loc'): u.findtext(xmlns + 'lastmod') for u in tree.getroot()}
-assert dates == {origin + p: revision if p in updated else None for p in paths}
+assert dates == {origin + p: updated.get(p) for p in paths}
 update_link = 'https://github.com/rahmanef63/vea/blob/main/docs/install.md#update-or-remove'
 assert update_link in read('llms.txt') and '48 public AI agent skills' in read('llms.txt')
 for bot in ('Googlebot', 'Bingbot', 'OAI-SearchBot', 'Twitterbot'):
@@ -135,7 +134,7 @@ for path, lang in (paths | tools).items():
     assert doc['image'] == doc['primaryImageOfPage']['url'] == image
     assert doc['name'] == page.one('meta', name='twitter:title')['content']
     assert doc['description'] == page.one('meta', name='twitter:description')['content'] == page.one('meta', property='og:description')['content']
-    assert doc['dateModified'] == (revision if path in updated else '2026-12-23')
+    assert doc['dateModified'] == updated.get(path, '2026-12-23')
     if path == '':
         assert doc['name'] == 'VEA Lab – Find AI agent skills and plan workflows'
         assert '48 public AI agent skills' in doc['description']

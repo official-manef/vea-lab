@@ -3,6 +3,8 @@ import base64
 import hashlib
 import chat
 import shell
+from discovery import CORE as CORE_REPOSITORY
+from vercel_build import CORE as CORE_REVISION
 import json
 import re
 from datetime import date, datetime
@@ -10,8 +12,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
-PUBLIC_CORE_GRAPH = 'e1aa2f97e471e89f52832dc59135c63de3ac999a3bbfb83c2ec41883c72c1b23'
-PUBLIC_SOURCE_REGISTRY_SHA256 = '5aa4ba7bb677bcdc4f0309b4d6833b6cba753d6fb3eb12b10c33f8eef6750346'
+PUBLIC_CORE_GRAPH = '2ff080604bac628c1bf994a37194d24e3e6052e612eae5ad3220554cae13e603'
+PUBLIC_SOURCE_REGISTRY_SHA256 = '24c5af0353fc5a5eaddaf7993e04b1cde29ede425b43c0478930765b4ac470aa'
 # Guides added after the published evidence was frozen. No published result covers them.
 LATER_GUIDES = {'reincarnation'}
 EVIDENCE_REF = '5e5fe57f5e9f2c4ac1e7e06abdb46d505d3bd579'
@@ -241,6 +243,12 @@ def prompt_studio(core, vea):
         templates = {}
         for host in HOSTS:
             row = vea.materialize([key], '', [], host)[0]
+            if key == 'reincarnation':
+                # Copied prompts and standalone downloads have no sibling files.
+                prefix = f'{CORE_REPOSITORY}/blob/{CORE_REVISION}/skills/{key}/references/'
+                for filename in graph[key]['references']:
+                    row['content'] = row['content'].replace(
+                        f'](references/{filename})', f']({prefix}{filename})')
             variants = {}
             for fmt in ('', 'json', 'html', 'srt'):
                 result = vea_prompt.template(row, graph[key]['output'], host, fmt)

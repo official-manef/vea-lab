@@ -4,6 +4,9 @@ from pathlib import Path
 import re
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
+from discovery import CORE as REPOSITORY
+from vercel_build import CORE
+
 HERE = Path(__file__).parent
 
 
@@ -43,7 +46,7 @@ def build(vea, graph):
                 body=body.replace('](references/'+name+')', ']('+key+'/references/'+name+')')
             add('guides/'+key+'.md', body+'\n')
             index.append(f'- [{title} · {key}](guides/{key}.md)')
-        index.extend(['## Source', f'Public guides from [VEA {vea.VERSION}](https://github.com/rahmanef63/vea). '
+        index.extend(['## Source', f'Public guides from [VEA {vea.VERSION} · {CORE[:7]}]({REPOSITORY}/tree/{CORE}). '
                       'See LICENSE.txt, NOTICE.txt and LICENSE-APACHE-2.0.txt for attribution.'])
         add('SKILL.md', '\n\n'.join(index)+'\n')
     return buf.getvalue()

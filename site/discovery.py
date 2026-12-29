@@ -41,7 +41,7 @@ GUIDES = ('guide', 'panduan')
 # Editorial revision of the page templates, not a build or upstream review timestamp.
 MODIFIED = '2026-12-23'
 # Editorial dates in Asia/Jakarta. Only publish lastmod for dated revisions.
-REVISIONS = {'': '2026-12-25', 'guide': '2026-12-25', 'panduan': '2026-12-25'}
+REVISIONS = {'': '2026-12-29', 'guide': '2026-12-25', 'panduan': '2026-12-25'}
 UPDATE = CORE + '/blob/main/docs/install.md#update-or-remove'
 BYLINE = f'<a rel="author" href="{PROFILE}">{AUTHOR}</a>'
 

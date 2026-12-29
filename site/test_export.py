@@ -8,6 +8,7 @@ import re
 import sys
 from pathlib import Path
 from zipfile import ZipFile
+from vercel_build import CORE as CORE_REVISION
 
 import build_evidence
 
@@ -94,6 +95,15 @@ assert len(studio['db'])==48 and len(studio['names'])==14
 for row in studio['db'].values():
     assert row['templates'].keys()==studio['names'].keys()
     assert all(set(v)=={'','json','html','srt'} for v in row['templates'].values())
+# Keep the prototype guide portable on every host, even outside the site or ZIP.
+study_refs = {'award-studies.md', 'prototype-only.md', 'concept-exploration.md'}
+assert study_refs <= graph['reincarnation']['references'].keys()
+for variants in studio['db']['reincarnation']['templates'].values():
+    for parts, _ in variants.values():
+        text = '\n\n'.join(studio['strings'][i] for i in parts)
+        assert '](references/' not in text
+        for filename in study_refs:
+            assert f']({discovery.CORE}/blob/{CORE_REVISION}/skills/reincarnation/references/{filename})' in text
 overview=embedded(page('leaderboard.html'),'const RAW=')
 # Reserve the space immediately after the introduction for the results.
 for view in [page('leaderboard.html')]:

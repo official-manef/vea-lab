@@ -48,10 +48,17 @@ const stub = `(() => {
   document.cookie = 'vea_ga=stub; Path=/; SameSite=None; Secure; Partitioned'
   console.log('VEA_CONTEXT',JSON.stringify([document.referrer,location.href,document.baseURI,self.origin]))
 })()`
-async function intercept({requestId,request}){
+// Chromium may give the cross-origin measurement frame a separate target.
+// Pause it until its own request interception and console listeners are ready.
+async function attachFrame({sessionId,waitingForDebugger}){
+  await cdp('Fetch.enable',{},sessionId)
+  await cdp('Runtime.enable',{},sessionId)
+  if(waitingForDebugger) await cdp('Runtime.runIfWaitingForDebugger',{},sessionId)
+}
+async function intercept({requestId,request},sessionId){
   const url=new URL(request.url)
   const reply=(buffer,type)=>cdp('Fetch.fulfillRequest',{requestId,responseCode:200,
-    responseHeaders:[{name:'Content-Type',value:type}],body:Buffer.from(buffer).toString('base64')})
+    responseHeaders:[{name:'Content-Type',value:type}],body:Buffer.from(buffer).toString('base64')},sessionId)
   if(request.url===relay){
     assert.equal(request.headers.Referer||request.headers.referer,undefined)
     loadCount++
@@ -62,6 +69,7 @@ async function intercept({requestId,request}){
     if(/^\/(guide|panduan|prompts|pilot|benchmarks|agen|prompt-studio|leaderboard|file|buat)?$/.test(path))
       return reply(read(join(source,(path==='/'?'index':path.slice(1))+'.html')),'text/html;charset=utf-8')
     if(/^\/contoh\/[\w-]+\.webp$/.test(path)) return reply(read(join(source,path.slice(1))),'image/webp')
+    if(path==='/site.webmanifest') return reply('{}','application/manifest+json')
     if(path.includes('favicon')) return reply('','image/x-icon')
   }
   if(request.url==='https://www.google-analytics.com/g/collect'){
@@ -71,7 +79,7 @@ async function intercept({requestId,request}){
   }
   hits.push([request.url,request.headers.Referer||request.headers.referer||''])
   if(request.url===sdk) return reply(stub,'text/javascript')
-  return cdp('Fetch.failRequest',{requestId,errorReason:'BlockedByClient'})
+  return cdp('Fetch.failRequest',{requestId,errorReason:'BlockedByClient'},sessionId)
 }
 browser.stdio[4].setEncoding('utf8')
 browser.stdio[4].on('data',data=>{
@@ -85,7 +93,9 @@ browser.stdio[4].on('data',data=>{
       pending.delete(msg.id)
       if(msg.error) cb.reject(Error(msg.error.message))
       else cb.resolve(msg.result)
-    } else if(msg.method==='Fetch.requestPaused') intercept(p).catch(e=>failed.push(e.message))
+    } else if(msg.method==='Target.attachedToTarget' && msg.sessionId===tab)
+      attachFrame(p).catch(e=>failed.push(e.message))
+    else if(msg.method==='Fetch.requestPaused') intercept(p,msg.sessionId).catch(e=>failed.push(e.message))
     else if(msg.method==='Runtime.consoleAPICalled'){
       const name=p.args[0]?.value
       if(name==='VEA_CALL') calls.push(JSON.parse(p.args[1].value))
@@ -129,9 +139,52 @@ async function capture(name){
   return Buffer.from(img.data,'base64')
 }
 
+// Hold the real document at the header to exercise the pending state without changing its scripts.
+async function checkLoading(offline) {
+  const pages = new Map([['/', 'index'], ['/prompt-studio', 'prompt-studio'], ['/leaderboard', 'leaderboard']])
+  let finish
+  const srv = createServer((req,res)=>{
+    const name=pages.get(req.url)
+    if(!name) { res.writeHead(404); res.end(); return }
+    const html=read(join(offline,name+'.html'),'utf8')
+    const header=html.indexOf('</header>')
+    assert.ok(header>=0,'Missing page header in '+name)
+    const end=header+'</header>'.length
+    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'})
+    res.write(html.slice(0,end))
+    finish=()=>res.end(html.slice(end))
+  })
+  await new Promise(ok=>srv.listen(0,'127.0.0.1',ok))
+  try {
+    for (const [path,width] of [['/',320],['/prompt-studio',390],['/leaderboard',1440]]) {
+      await cdp('Emulation.setDeviceMetricsOverride',{width,height:780,deviceScaleFactor:1,mobile:width<700})
+      for (const value of ['no-preference','reduce']) {
+        await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value}]})
+        const before=loaded
+        await cdp('Page.navigate',{url:'http://127.0.0.1:'+srv.address().port+path})
+        await until(()=>evaluate('!!document.querySelector("header .logo") && !!document.querySelector("#vea-loading[role=status]:not([hidden])")'),'show Pulas')
+        const state=await evaluate(`(() => {
+          const loader=document.getElementById('vea-loading'), box=loader.getBoundingClientRect()
+          return {pending:document.readyState,visible:box.height>0 && box.left>=0 && box.right<=innerWidth,
+            header:document.querySelector('header .logo').getAnimations({subtree:true}).length,
+            motion:loader.getAnimations({subtree:true}).map(a=>a.animationName).sort()}
+        })()`)
+        const motion=value==='reduce'?[]:['pulas-blink','pulas-nod','pulas-sway','pulas-tuck']
+        assert.deepEqual(state,{pending:'loading',visible:true,header:0,motion})
+        if(path==='/' && value==='no-preference') await capture('pulas-320')
+        finish()
+        await until(()=>loaded>before,'finish pending document')
+        assert.equal(await evaluate('document.getElementById("vea-loading")===null'),true)
+        console.log('PASS Pulas pending, static header and cleanup',path,width,value)
+      }
+    }
+  } finally { srv.closeAllConnections();srv.close() }
+}
+
 // Compare real local HTTP transfers on fresh origins. These are lab fixtures, not Vercel or field data.
 async function comparePages(offline, hosted) {
   await cdp('Fetch.disable')
+  await checkLoading(offline)
   const routes=JSON.parse(read(new URL('../vercel.json',import.meta.url))).routes
   const rules=routes.filter(r=>r.headers && !r.has)
   const baseline=new Map()
@@ -202,6 +255,8 @@ async function comparePages(offline, hosted) {
             const {root:dom}=await cdp('DOM.getDocument')
             const {nodeIds}=await cdp('DOM.querySelectorAll',{nodeId:dom.nodeId,selector:'article[data-skill]'})
             assert.equal(nodeIds.length,48)
+            const hidden=await cdp('DOM.querySelector',{nodeId:dom.nodeId,selector:'#vea-loading[hidden]'})
+            assert.ok(hidden.nodeId,'No-JS visitors should never see a stuck loader')
           } finally { await cdp('Emulation.setScriptExecutionDisabled',{value:false}) }
           for(const path of ['/prompt-studio','/leaderboard']) {
             await go(path,width,height,base)
@@ -306,12 +361,108 @@ async function checkBrowserPrivacy() {
   console.log('PASS GPC, DNT, blocked settings, Allow race, visibility and simulated restore/storage events')
 }
 
+// Run just the offline keyboard checks with BROWSER EXPORT CAPTURES --leaderboard-only.
+async function checkLeaderboard() {
+  async function press(key, code) {
+    const event={key,code:key,windowsVirtualKeyCode:code}
+    const text=key==='Enter'?'\r':''
+    await cdp('Input.dispatchKeyEvent',{...event,type:text?'keyDown':'rawKeyDown',text})
+    await cdp('Input.dispatchKeyEvent',{...event,type:'keyUp'})
+  }
+  for (const width of [1440,390,320]) {
+    await go('/leaderboard?width='+width+'#board/overall',width,760)
+    assert.deepEqual(failed,[])
+    const row = '#rows tbody button'
+    const {root}=await cdp('DOM.getDocument')
+    const {nodeId}=await cdp('DOM.querySelector',{nodeId:root.nodeId,selector:'#rows tbody'})
+    const {nodes}=await cdp('Accessibility.queryAXTree',{nodeId,role:'button'})
+    const names=nodes.filter(n=>!n.ignored).map(n=>n.name.value)
+    assert.equal(names.length,6)
+    assert.equal(new Set(names).size,6,'Each result button must identify its own condition')
+    assert.ok(names.includes('Gemini 4 Neon High · Plain') && names.includes('Gemini 4 Neon High · VEA 3.3'))
+    await evaluate(`document.querySelector('${row}').focus()`)
+    await press('Enter',13)
+    await until(()=>evaluate('document.activeElement.matches("#modal [data-do=close]")'),'open result')
+    assert.equal(await evaluate('document.querySelector("#modalTitle").textContent'),names[0])
+    await press('Escape',27)
+    await until(()=>evaluate(`document.activeElement===document.querySelector('${row}')`),'return to result')
+
+    await evaluate(`document.querySelector('[data-do="sort:val"]').focus()`)
+    for (const order of ['ascending','descending']) {
+      await press('Enter',13)
+      assert.deepEqual(await evaluate(`[...document.querySelectorAll('#rows th[aria-sort]')].map(h=>h.getAttribute('aria-sort'))`),[order])
+      assert.equal(await evaluate('document.activeElement.dataset.do'),'sort:val')
+    }
+    await evaluate(`document.querySelector('[data-do="tab:overall"]').focus()`)
+    for (const category of ['guides','time']) {
+      await press('ArrowRight',39)
+      await until(()=>evaluate(`location.hash==='#board/${category}' && document.activeElement.dataset.do==='tab:${category}'`),'retain selected category '+category)
+      await until(()=>evaluate(`(() => {
+        const el=document.activeElement,b=el.getBoundingClientRect()
+        return el.getAttribute('aria-pressed')==='true' && el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))
+      })()`),'active category is visible')
+    }
+    const timeLabels=await evaluate(`[...document.querySelectorAll('#boardChart .barBtn')].map(b=>b.getAttribute('aria-label'))`)
+    assert.equal(timeLabels.length,4)
+    assert.ok(timeLabels.every(label=>/\d seconds$/.test(label)))
+    await evaluate('document.querySelector(".sourceLine a").focus()')
+    await press('Enter',13)
+    await until(()=>evaluate('document.activeElement.matches("#method-rona h2")'),'RONA methodology heading')
+    await press('Tab',9)
+    assert.ok(await evaluate('document.activeElement.matches("#method-rona summary")'))
+    await press('Enter',13)
+    await press('Tab',9)
+    assert.ok(await evaluate('document.activeElement.matches("#method-rona .sources a")'))
+    assert.equal(await evaluate('document.activeElement.href'),await evaluate('RAW.study.rona.sources[0].url'))
+    assert.match(await evaluate('document.activeElement.href'),/^https:\/\/github\.com\/official-manef\/vea-lab\/(?:blob|tree)\/[a-f0-9]{40}\//)
+    assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'))
+    await evaluate("location.hash='board/routing'")
+    await until(()=>evaluate("!!document.querySelector('[data-row^=routing-]')"),'routing board')
+    for (const [approach,detail] of [['No skill','do not apply'],['All eight skills','do not apply'],['Original router','8 exact matches']]) {
+      await evaluate(`[...document.querySelectorAll('#rows tbody button')].find(b=>b.textContent.startsWith('${approach}')).focus()`)
+      await press('Enter',13)
+      assert.ok(await evaluate(`document.querySelector('#modal[open] #modalTitle').textContent.startsWith('${approach}')`),approach)
+      assert.ok(await evaluate(`document.querySelector('#modal[open]').textContent.includes('${detail}')`),approach)
+      await press('Escape',27)
+    }
+    console.log('PASS leaderboard keyboard, sorting, study, routing labels and pinned source',width)
+  }
+  await go('/leaderboard#overview',1440,850)
+  await evaluate(`document.querySelector('[data-do="tab:guides"]').click()`)
+  const shared=await evaluate(`(() => {
+    const point=document.querySelector('#graph button[data-extra]:not([data-extra=""])')
+    point.focus()
+    return [point.getAttribute('aria-label'),point.getAttribute('aria-description')]
+  })()`)
+  await press('Enter',13)
+  await until(()=>evaluate('document.querySelector("#modal").open'),'open overlapping result')
+  const title=await evaluate('document.querySelector("#modalTitle").textContent')
+  assert.ok(title && shared[0].startsWith('Open '+title+', '))
+  assert.match(shared[1],/Other results at this position include/)
+  await press('Escape',27)
+  console.log('PASS shared plot point announces the result opened by Enter')
+  assert.deepEqual(failed,[])
+  assert.deepEqual(hits,[])
+}
+
 const timeout=setTimeout(()=>{console.error('Browser deadline',failed,hits);browser.kill();process.exitCode=1},70000)
 try{
   const t=await cdp('Target.createTarget',{url:'about:blank'})
   tab=(await cdp('Target.attachToTarget',{targetId:t.targetId,flatten:true})).sessionId
   for(const method of ['Page.enable','Runtime.enable','Fetch.enable']) await cdp(method)
+  await cdp('Target.setAutoAttach',{autoAttach:true,waitForDebuggerOnStart:true,flatten:true,
+    filter:[{type:'iframe'},{exclude:true}]})
   await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
+  await checkLeaderboard()
+  if (offline!=='--leaderboard-only') await checkAnalytics()
+} finally {
+  clearTimeout(timeout)
+  browser.kill()
+  await wait(130)
+  rmSync(browserDir,{recursive:true,force:true})
+}
+
+async function checkAnalytics(){
   const choice = value => click('[data-choice="'+value+'"]')
   const summary = '#vea-analytics summary'
   const clickEvents = () => calls.filter(c => c[0]==='event').map(c=>c[1])
@@ -414,9 +565,4 @@ try{
   await cdp('Page.removeScriptToEvaluateOnNewDocument',storageTrap)
   await checkBrowserPrivacy()
   if (offline && hosted) await comparePages(offline,hosted)
-} finally {
-  clearTimeout(timeout)
-  browser.kill()
-  await wait(130)
-  rmSync(browserDir,{recursive:true,force:true})
 }

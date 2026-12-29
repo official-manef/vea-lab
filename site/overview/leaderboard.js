@@ -41,12 +41,13 @@ const ronaNote='RONA website pilot, one run per condition. All pages passed 4/4 
 board('time','RONA website time','RONA Time','clock-3','rona','Seconds','How long did the booking page take?',ronaNote,rona('time'),{dp:2,lower:true})
 board('tokens','RONA token use','RONA Tokens','coins','rona','Tokens','How many tokens did each run use?',ronaNote,rona('tokens'),{lower:true})
 for(const [id,label] of Object.entries(tasks))board(id,label+' pilot',label,taskIcons[id],'three-files','Checks',({form:'Did the signup page meet the HTML brief?',funnel:'Were the funnel counts and rate correct?',captions:'Did the captions match the exact SRT contract?'})[id],'Five static checks on one '+label+' per condition. Select a result to inspect the original output.',list(files,id),{task:id,cap:5})
-board('routing','Workflow routing','Routing','route','routing','Tasks','How many of ten tasks passed?','One model, five approaches, ten synthetic tasks per approach. Each token count is an average per task.',S.routing.agg.map(a=>({id:a.variantId,name:variant(S.routing,a.variantId).label,icon:'deepseek',arm:'DeepSeek 1214',val:a.values.tasksPassed,max:10,tokens:a.values.totalTokens,size:a.values.promptBytes,values:a.values})),{cap:10})
+board('routing','Workflow routing','Routing','route','routing','Tasks','How many of ten tasks passed?','One model, five approaches, ten synthetic tasks per approach. Each token count is an average per task.',S.routing.agg.map(a=>({id:a.variantId,name:variant(S.routing,a.variantId).label,icon:'deepseek',arm:'DeepSeek 1214',val:a.values.tasksPassed,max:10,tokens:a.values.totalTokens,size:a.values.promptBytes,values:a.values,missing:a.missingReasons})),{cap:10})
 board('mcp','MCP traffic','MCP Traffic','network','mcp','Calls','How many calls did each transport use?','Thirteen offline recipes per transport. Calls and serialized bytes measure traffic only.',S.mcp.variants.map((v,i)=>{let obs=S.mcp.agg.filter(o=>o.variantId===v.id);return {id:v.id,name:['Classic MCP','Single stage','2,400-token window'][i],arm:'13 recipes',icon:['boxes','network','workflow'][i],val:sum(obs,o=>o.values.calls),size:sum(obs,o=>o.values.bytes),obs}}),{lower:true})
 board('planner','Planner replay','Planner','workflow','planner','Stages','How many stages are in each recipe?','Each recipe was replayed ten times. All 130 replays matched. Stage counts describe the recipes, not their quality.',S.planner.summary.cases.map((x,i)=>({name:x.recipeId[0].toUpperCase()+x.recipeId.slice(1),id:x.recipeId,icon:['app-window','film','captions','terminal','book-open','files'][i%6],arm:x.skills+' skills',val:x.stages,tokens:x.estimatedTokens,size:x.skills})),{noRank:true})
 const getRow=key=>{let [id,i]=key.split('-');return dict[id].rows[+i]}
 const value=(r,long=true)=>{let b=dict[r.board];return num(r.val,b.dp)+(long?(r.max?' / '+r.max:r.board==='time'?' s':''):'')}
 const full=r=>r.name+' · '+r.arm
+const scoreLabel=r=>full(r)+', '+value(r,r.board!=='time')+' '+dict[r.board].unit.toLowerCase()
 const ref=r=>r.model&&dict[r.board].rows.find(s=>s.model===r.model&&s.base)
 const delta=(r,base=ref(r))=>!base||r.base?'—':(r.val>base.val?'+':'')+num(r.val-base.val,dict[r.board].dp)+(r.board==='time'?' s':'')
 const rank=r=>dict[r.board].noRank?'':`<span class="rank r${r.rank}" aria-label="Position ${r.rank}">${r.rank}</span>`
@@ -136,7 +137,7 @@ function bars(b,rows,mini=false,showRank=false){
  let largest=Math.max(...rows.map(r=>r.val)),smallest=Math.min(...rows.map(r=>r.val))
  let range=({overall:[0,15,5],guides:[0,48,12],time:[0,120,30],tokens:[0,40000,10000],mcp:[0,80,20],routing:[0,10,2]})[b.id]||[0,b.cap||nice(largest),b.cap?1:nice(largest)/4]
  let [lo,hi,step]=range,h=hi-lo
- return `<div role="group" aria-label="${esc(b.title)} by ${b.unit.toLowerCase()}${b.lower?', lower is better':''}" class="bars ${mini?'miniBars':''} ${rows.length>7?'many':''}" style="--count:${rows.length}"><div class="axisY">${Array.from({length:Math.round(h/step)+1},(_,i)=>`<div class="tick ${i?'':'base'}" style="bottom:${100*i*step/h}%"><span>${short(lo+i*step)}</span></div>`).join('')}</div><div class="barGrid">${rows.map((r,i)=>action('row:'+r.key,`<span class="barZone"><span class="stick" style="height:${(r.val-lo)*100/h}%;--delay:${i*32}ms"><span class="barVal">${value(r,false)}</span></span></span>${icon(r.icon,mini?15:18)}<span class="barName">${r.name}</span><span class="barArm">${r.arm}</span>${showRank&&!b.noRank?'<small>#'+r.rank+'</small>':''}`,'barBtn',full(r)+', '+value(r)+' '+b.unit,'data-key="'+r.key+'"')).join('')}</div></div>`
+ return `<div role="group" aria-label="${esc(b.title)} by ${b.unit.toLowerCase()}${b.lower?', lower is better':''}" class="bars ${mini?'miniBars':''} ${rows.length>7?'many':''}" style="--count:${rows.length}"><div class="axisY">${Array.from({length:Math.round(h/step)+1},(_,i)=>`<div class="tick ${i?'':'base'}" style="bottom:${100*i*step/h}%"><span>${short(lo+i*step)}</span></div>`).join('')}</div><div class="barGrid">${rows.map((r,i)=>action('row:'+r.key,`<span class="barZone"><span class="stick" style="height:${(r.val-lo)*100/h}%;--delay:${i*32}ms"><span class="barVal">${value(r,false)}</span></span></span>${icon(r.icon,mini?15:18)}<span class="barName">${r.name}</span><span class="barArm">${r.arm}</span>${showRank&&!b.noRank?'<small>#'+r.rank+'</small>':''}`,'barBtn',scoreLabel(r),'data-key="'+r.key+'"')).join('')}</div></div>`
 }
 function sideStat(b,r){
  if(b.study===files)return ['Perfect',r.passes+' / '+r.obs.length]
@@ -148,7 +149,7 @@ function sideStat(b,r){
  return ['Bytes',num(r.size)]
 }
 function table(b,rows,mini=false){
- return `<div class="${rows.length>8||mini?'compact':''}"><div class="smallTitle mono"><span>${b.noRank?'Recipe':b.rows[0].model?'Model · condition':'Approach'}</span><span>${b.unit}</span><span>${sideStat(b,rows[0])[0]}</span></div>${rows.map(r=>action('row:'+r.key,rowName(r,16,!!r.model)+`<b>${value(r)}</b><span>${sideStat(b,r)[1]}</span>`,'scoreRow',full(r)+', '+value(r),'data-key="'+r.key+'"')).join('')}</div>`
+ return `<div class="${rows.length>8||mini?'compact':''}"><div class="smallTitle mono"><span>${b.noRank?'Recipe':b.rows[0].model?'Model · condition':'Approach'}</span><span>${b.unit}</span><span>${sideStat(b,rows[0])[0]}</span></div>${rows.map(r=>action('row:'+r.key,rowName(r,16,!!r.model)+`<b>${value(r)}</b><span>${sideStat(b,r)[1]}</span>`,'scoreRow',scoreLabel(r),'data-key="'+r.key+'"')).join('')}</div>`
 }
 function openBoardLink(b){return `<a class="ghost" href="#board/${b.id}">View Leaderboard</a>`}
 const metricOptions=(b)=>b.study===files?[['Output length in characters','Chars',r=>r.size],['UTF-8 output size in bytes','Bytes',r=>sum(r.obs,o=>new TextEncoder().encode(o.text).length)]]:b.study===S.rona?[['Elapsed time in seconds','Time',r=>r.secs],['Tokens including cache reads','Tokens',r=>r.tokens]]:b.id==='guides'?[['Number of questions missed','Misses',r=>48-r.val],['Correct without a guide','Plain',r=>ref(r).val]]:b.id==='planner'?[['Estimated tokens','Tokens',r=>r.tokens],['Skills per recipe','Skills',r=>r.size]]:b.id==='routing'?[['Tokens per task','Tokens',r=>r.tokens],['Prompt size in bytes','Bytes',r=>r.size]]:[['Total serialized bytes','Bytes',r=>r.size]]
@@ -180,7 +181,14 @@ function plot(b,rows){
  const yLabel=b.study===S.rona?(axis?'Time in seconds':'Tokens with cache'):b.unit
  const title=b.study===files?'Checks by output size':b.study===S.rona?'RONA time and tokens':b.id==='guides'?'Guide diagnostic':b.title
  let count=innerWidth<640?3:5
- return `<figure><div class="chartHead"><h3>${title}</h3><span class="legend">${yLabel}</span>${metrics.length>1?segment('axis',metrics.map((m,i)=>[i,m[1]]),axis,'Horizontal axis'):''}</div><div class="linePlot" role="group" aria-label="${yLabel} by ${label}">${Array.from({length:yCount+1},(_,i)=>`<div class="tick" style="bottom:${9+i*82/yCount}%"><span>${short(ya+i*step)}</span></div>`).join('')}${Array.from({length:count},(_,i)=>`<span class="axisX" style="left:${7+i*86/(count-1)}%">${short(Math.round(exp(xa+(xb-xa)*i/(count-1))*10)/10)}</span>`).join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 ${100-frontier[0].cy} L${line} H100"/></svg>${all.map(p=>action('row:'+p.r.key,p.top?icon(p.r.icon,14):'','point'+(p.top?'':' sub'),full(p.r)+', '+p.x+' '+opt+', '+p.y+' '+yLabel,`style="left:${p.cx}%;bottom:${p.cy}%" data-key="${p.r.key}" data-extra="${p.also.map(r=>r.key).join(',')}"`)).join('')}</div><figcaption class="between axisBottom"><span class="mono">${label}</span>${xmin>0?`<div class="flex"><span class="legendText small">Scale</span>${segment('scale',[['log','Log'],['linear','Linear']],scale,'Axis scale')}</div>`:''}</figcaption></figure>`
+ function plotPoint(p){
+   const x=p.x+' '+opt+', '+p.y+' '+yLabel
+   const label=(p.also.length?'Open ':'')+full(p.r)+', '+x
+   const description=p.also.length?' aria-description="'+esc('Other results at this position include '+p.also.map(full).join(', ')+'. Open individual results in the list.')+'"':''
+   return action('row:'+p.r.key,p.top?icon(p.r.icon,14):'','point'+(p.top?'':' sub'),label,
+     `style="left:${p.cx}%;bottom:${p.cy}%" data-key="${p.r.key}" data-extra="${p.also.map(r=>r.key).join(',')}"`+description)
+ }
+ return `<figure><div class="chartHead"><h3>${title}</h3><span class="legend">${yLabel}</span>${metrics.length>1?segment('axis',metrics.map((m,i)=>[i,m[1]]),axis,'Horizontal axis'):''}</div><div class="linePlot" role="group" aria-label="${yLabel} by ${label}">${Array.from({length:yCount+1},(_,i)=>`<div class="tick" style="bottom:${9+i*82/yCount}%"><span>${short(ya+i*step)}</span></div>`).join('')}${Array.from({length:count},(_,i)=>`<span class="axisX" style="left:${7+i*86/(count-1)}%">${short(Math.round(exp(xa+(xb-xa)*i/(count-1))*10)/10)}</span>`).join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 ${100-frontier[0].cy} L${line} H100"/></svg>${all.map(plotPoint).join('')}</div><figcaption class="between axisBottom"><span class="mono">${label}</span>${xmin>0?`<div class="flex"><span class="legendText small">Scale</span>${segment('scale',[['log','Log'],['linear','Linear']],scale,'Axis scale')}</div>`:''}</figcaption></figure>`
 }
 function renderPrimary(){
  let b=dict[current],rows=selectedRows(b),el=$('#primary')
@@ -188,7 +196,7 @@ function renderPrimary(){
  let others=['guides','time','routing','overall'].filter(k=>k!==b.id&&dict[k].study!==b.study).slice(0,3)
  $('.related').innerHTML=others.map(k=>{
  let t=dict[k],rs=t.id==='guides'?t.rows.filter(r=>r.arm==='VEA 3.2'):t.rows.slice(0,3)
- return `<div class="mini">${action('go:board/'+k,`<h2 class="between">${t.id==='guides'?'Guide 3.2':t.title} ${icon('arrow-up-right',18)}</h2><p class="truncate">${t.desc}</p>`)}${rs.map(r=>action('row:'+r.key,rowName({...r,rank:rs.findIndex(s=>s.val===r.val)+1},16,t.id==='time')+'<span>'+value(r)+'</span>','scoreRow',full(r)+', '+value(r),'data-key="'+r.key+'"')).join('')}</div>`
+ return `<div class="mini">${action('go:board/'+k,`<h2 class="between">${t.id==='guides'?'Guide 3.2':t.title} ${icon('arrow-up-right',18)}</h2><p class="truncate">${t.desc}</p>`)}${rs.map(r=>action('row:'+r.key,rowName({...r,rank:rs.findIndex(s=>s.val===r.val)+1},16,t.id==='time')+'<span>'+value(r)+'</span>','scoreRow',scoreLabel(r),'data-key="'+r.key+'"')).join('')}</div>`
  }).join('')
 }
 function renderSessions(){
@@ -235,12 +243,11 @@ function allBoards(){
  const section=(h,desc,items)=>`<section class="boardGroup"><div class="groupHead"><div class="flex">${action('catalog',icon('panel-left-open',18),'icon control','List all leaderboards')}<h2>${h}</h2></div><p>${desc}</p></div><div class="catalog">${items.map(b=>`<article class="panel allCard"><h2><a href="#board/${b.id}" class="flex">${icon(b.ico,21)}${b.title}</a></h2><p class="groupDesc">${b.desc}</p><div class="localVisual">${bars(b,b.rows,true)}${table(b,b.rows,true)}</div>${openBoardLink(b)}</article>`).join('')}</div></section>`
  main.innerHTML=`<div class="wrap all"><h1 class="sr">All Leaderboards</h1>${section('Model evaluations','Model outputs and guide selection under matched conditions.',arr.slice(0,4))}${section('File checks','Five checks for each delivered file.',arr.slice(4,7))}${section('Workflow tests','Routing approaches, transport traffic and planner replays.',arr.slice(7))}</div>`
 }
-function methodology(id){
+function methodology(){
  main.innerHTML=`<article class="wrap methods"><div class="flex mono">${action('catalog',icon('panel-left-open',18),'icon control','Browse leaderboards')} Methodology</div><h1>How VEA <em>scores</em> outputs</h1><p class="standfirst serif">Each pilot gives a model the <em>same task twice</em>, once with a VEA guide and once without it. Each score describes the output we received for that task.</p><figure class="methodFigure"><figcaption class="mono">Fig. 01 · Three-file pilot, checks passed out of 15</figcaption>${bars(dict.overall,dict.overall.rows,false,true)}</figure><section class="methodText"><h2>Reading the results</h2><div><p>We order conditions within each test. Equal values share a place. A smaller time or token count comes first in the RONA pilot. The other pilot charts show higher scores first. Changes always compare a model with its own plain run.</p><p>One observation for each task and condition cannot establish a model ranking or predict future performance. No confidence intervals are estimated. The overview covers three files only.</p><p>The blue line connects the best observed values up to each horizontal position. Gray points show other observations. Output length is counted from the saved text, including formatting. Equivalent points share a marker.</p></div></section>${Object.entries(SEG).map(([k,s])=>{
  let st=S[s],b=dict[k]
  return `<section class="methodText" id="method-${s}"><div><div class="mono">${esc(st.kind)} · ${date(st.publishedAt)}</div><h2>${st.title}</h2></div><div><p class="serif">${esc(st.question)}</p><p>${esc(typeof st.summary==='string'?st.summary:st.notes[1])}</p>${s==='three-files'?Object.entries(tests).map(([k,list])=>`<details><summary>${tasks[k]} · five checks</summary><ol>${list.map(txt=>'<li>'+esc(txt)+'</li>').join('')}</ol><small>${RAW.tasks[k].skill}</small></details>`).join(''):''}<details><summary>Limitations and sources</summary>${st.limits.map(t=>'<p>'+esc(t)+'</p>').join('')}${sources(st)}</details><a href="#board/${k}" class="control">View ${b.title} ${icon('arrow-right')}</a></div></section>`
  }).join('')}</article>`
- if(Object.values(SEG).includes(id))requestAnimationFrame(()=>$('#method-'+id).scrollIntoView())
 }
 function sources(st){return `<div class="sources">${st.sources.map(s=>outside(s.url,s.label,'textLink')).join('')}</div>`}
 const cols=b=>[['rank',b.noRank?'#':'Place'],['name',b.rows[0].model?'Model':'Name'],['arm',b.rows[0].model?'Condition':'Scope'],['val',b.unit],['second',sideStat(b,b.rows[0])[0]],...(b.rows[0].model&&b.id!=='guides'?[['delta','vs. plain']]:[])]
@@ -249,8 +256,11 @@ function resultBoard(){
  main.innerHTML=`<div class="wrap results"><div class="flex mono">${action('catalog',icon('panel-left-open',18),'icon control','List all leaderboards')}<a href="#all">All Leaderboards</a> ${icon('chevron-right',13)} ${b.study.kind}</div><h1>${b.title} <em>Leaderboard</em></h1><p>${b.desc}</p><div class="small">Published ${date(b.study.publishedAt)} · ${b.rows.length} entries · ${b.noRank?'Grouped by stage count':b.lower?'Lower values first':'Higher values first'}</div>${rail()}<div class="panel boardPanel"><div class="toolbar"><label class="finder">${icon('search',18)}<input id="filter" type="search" aria-label="Filter results" placeholder="Filter results…"></label>${b.rows[0].model?`<select id="armFilter" aria-label="Condition"><option value="all">All conditions</option>${[...new Set(b.rows.map(r=>r.arm))].map(v=>`<option>${v}</option>`).join('')}</select>`:''}${action('export',icon('download',15)+'Export CSV','control')}</div><div id="rows"></div><div class="sourceLine">${icon('info',14)}<span>${b.note}</span><a href="#methodology/${b.study.id}">Methodology</a></div></div><div class="panel"><h2>${b.unit} by ${b.rows[0].model?'model and condition':'entry'}</h2><div id="boardChart"></div></div></div>`
  $('#filter').oninput=e=>{filter=e.target.value;fillBoard()}
  if($('#armFilter'))$('#armFilter').onchange=e=>{armFilter=e.target.value;fillBoard()}
- $('.rail').addEventListener('scroll',arrows,{passive:true});requestAnimationFrame(()=>{let r=$('.rail'),el=$('[aria-pressed=true]',r);r.scrollLeft=Math.max(0,el.offsetLeft-r.offsetWidth/2);arrows()})
  fillBoard()
+ const categories=$('.rail'),selected=$('[aria-pressed=true]',categories)
+ categories.addEventListener('scroll',arrows,{passive:true})
+ categories.scrollLeft=selected.offsetLeft+(selected.offsetWidth-categories.clientWidth)/2
+ arrows()
 }
 function boardVal(b,r,k){
  if(k==='second')return sideStat(b,r)[1]
@@ -266,7 +276,19 @@ function sortedRows(){
 }
 function fillBoard(){
  let b=dict[current],rs=sortedRows(),cc=cols(b)
- $('#rows').innerHTML=`<div class="tableScroll"><table><thead><tr>${cc.map(([k,t])=>`<th aria-sort="${sortKey===k?sortDir===1?'ascending':'descending':'none'}">${action('sort:'+k,t+icon(k===sortKey?sortDir===1?'arrow-up':'arrow-down':'arrow-up-down',14),'flex')}</th>`).join('')}</tr></thead><tbody>${rs.map(r=>`<tr class="tableRow" data-row="${r.key}" data-key="${r.key}">${cc.map(([k])=>`<td>${k==='name'?action('row:'+r.key,icon(r.icon,22)+'<span>'+esc(r.name)+'<small class="smallArm">'+esc(r.arm)+'</small></span>','flex'):k==='rank'&&!b.noRank?rank(r):esc(boardVal(b,r,k))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${rs.length?'':`<div class="empty">No matching results. ${action('clear','Clear filters','underline')}</div>`}`
+ const headers=cc.map(([k,label])=>{
+   const sorted=sortKey===k
+   const state=sorted?' aria-sort="'+(sortDir===1?'ascending':'descending')+'"':''
+   const symbol=sorted?(sortDir===1?'arrow-up':'arrow-down'):'arrow-up-down'
+   return `<th scope="col"${state}>${action('sort:'+k,label+icon(symbol,14),'flex')}</th>`
+ }).join('')
+ const body=rs.map(r=>{
+   // The condition appears in a separate cell on wide screens and inside the button on mobile.
+   const name=action('row:'+r.key,icon(r.icon,22)+'<span>'+esc(r.name)+'<small class="smallArm">'+esc(r.arm)+'</small></span>','flex',full(r))
+   const cells=cc.map(([k])=>`<td>${k==='name'?name:k==='rank'&&!b.noRank?rank(r):esc(boardVal(b,r,k))}</td>`).join('')
+   return `<tr class="tableRow" data-row="${r.key}" data-key="${r.key}">${cells}</tr>`
+ }).join('')
+ $('#rows').innerHTML=`<div class="tableScroll"><table aria-label="${esc(b.title)} results"><thead><tr>${headers}</tr></thead><tbody>${body}</tbody></table></div>${rs.length?'':`<div class="empty">No matching results. ${action('clear','Clear filters','underline')}</div>`}`
  $('#boardChart').innerHTML=rs.length?bars(b,rs):'<p class="empty">No matching entries.</p>'
  $('[data-do="export"]').disabled=!rs.length
  $('#notice').textContent=rs.length+' matching results'
@@ -291,14 +313,18 @@ function dialog(title,body,cls='',eyebrow='VEA Lab'){
 }
 function details(key){
  const r=getRow(key),b=dict[r.board],v=ref(r)
- let score=`<div class="scoreValue">${icon(r.icon,34)}<strong>${value(r)}</strong><span>${b.unit.toLowerCase()}</span></div>`
+ let score=`<div class="scoreValue">${icon(r.icon,34)}<strong>${value(r,b.id!=='time')}</strong><span>${b.unit.toLowerCase()}</span></div>`
  let data=''
  if(b.study===files)data=r.obs.map(o=>runRow(o,1)).join('')+action('pair:'+r.model+':'+(b.task||'funnel'),icon('columns-2')+'Compare both outputs','ghost')
- if(b.study===S.rona)data=`<div class="facts"><span>Functional checks<b>4 / 4</b></span><span>Time<b>${num(r.secs,2)} s</b></span><span>Tokens with cache<b>${num(r.tokens)}</b></span></div><p>The published summary omits raw pages. Exact run dates are unverified.</p>`
+ if(b.study===S.rona)data=`<div class="facts"><span>Functional checks<b>${r.obs[0].checksPassed} / ${r.obs[0].checksTotal}</b></span><span>Time<b>${num(r.secs,2)} s</b></span><span>Tokens with cache<b>${num(r.tokens)}</b></span></div><p>The published summary omits raw pages. Exact run dates are unverified.</p>`
  if(b.id==='guides')data=`<div class="facts">${b.rows.filter(x=>x.model===r.model).sort((a,b)=>a.arm.localeCompare(b.arm)).map(x=>`<span>${x.arm}<b>${value(x)}</b></span>`).join('')}</div>`
  if(b.id==='mcp')data=r.obs.map(o=>`<div class="dataLine between"><span>${o.taskId}</span><span>${o.values.calls} calls · ${num(o.values.bytes)} bytes</span></div>`).join('')
  if(b.id==='planner')data=`<p>${r.size} skills · ${num(r.tokens)} estimated tokens</p>`
- if(b.id==='routing')data=`<p>${num(r.tokens,1)} tokens per task · ${num(r.size,1)} prompt bytes · ${r.values.exactMatches===null?'exact match count unavailable':r.values.exactMatches+' exact matches'}</p>`
+ if(b.id==='routing'){
+   const matches=r.values.exactMatches
+   const exact=matches!==null?matches+' exact matches':r.missing.exactMatches?.startsWith('not applicable')?'Exact matches do not apply to fixed methods':'Exact match count unavailable'
+   data=`<p>${num(r.tokens,1)} tokens per task · ${num(r.size,1)} prompt bytes per task · ${exact}</p>`
+ }
  dialog(full(r),score+(v&&!r.base?`<p>Plain result &nbsp; ${value(v)} &nbsp; · &nbsp; Change &nbsp; ${delta(r)}</p>`:'')+`<p>${b.note}</p>${data}<div class="dialogLinks"><a href="#board/${b.id}">View Leaderboard ${icon('arrow-right')}</a><a href="#methodology/${b.study.id}">Methodology ${icon('arrow-right')}</a></div>`,'',b.title+' · '+date(b.study.publishedAt))
 }
 function output(o,animate=false){
@@ -388,6 +414,7 @@ function runCommand(cmd,el){
 }
 function route(){
  let [name,id]=location.hash.slice(1).split('/')
+ const keepCategory=page==='board'&&name==='board'&&document.activeElement.matches('.rail .selector')
  const moved=legacy(location.hash,'/leaderboard')
  if(moved){location.replace(moved);return}
  if(name==='content'&&main.querySelector('h1')){main.focus();return}
@@ -399,10 +426,24 @@ function route(){
  group='models';scale='log';axis=0;filter='';armFilter='all';sortKey='rank';sortDir=1;hold=false
  header();scrollTo({top:0,behavior:'instant'})
  if(page==='overview')overview()
- if(page==='methodology')methodology(id)
+ if(page==='methodology')methodology()
  if(page==='all')allBoards()
  if(page==='board')resultBoard()
  document.title=(page==='board'?dict[current].title:page==='overview'?'Leaderboard':pageNames[page])+' · VEA Lab'
+ if(keepCategory){
+   // The board rerender replaces the button the visitor just used.
+   const selected=$('.rail [aria-pressed=true]')
+   selected.focus({preventScroll:true})
+   selected.scrollIntoView({block:'nearest',inline:'center',behavior:'instant'})
+   return
+ }
+ if(page==='methodology'&&Object.values(SEG).includes(id)){
+   const heading=$('#method-'+id+' h2')
+   heading.tabIndex=-1
+   heading.focus({preventScroll:true})
+   heading.scrollIntoView({block:'start',behavior:'instant'})
+   return
+ }
  if(name==='sources'){
    const strip=main.querySelector('vea-sources')
    const expanded=strip.offsetHeight>innerHeight-90
@@ -442,7 +483,14 @@ document.addEventListener('focusout',hideTip)
 document.addEventListener('pointerover',e=>{let el=e.target.closest('[data-key]');if(el&&!el.contains(e.relatedTarget))tooltip(el,e)})
 document.addEventListener('pointermove',e=>{if(tip.hidden&&e.pointerType==='mouse'){let el=e.target.closest('[data-key]');if(el)tooltip(el,e)}})
 document.addEventListener('pointerout',e=>{let el=e.target.closest('[data-key]');if(el&&!el.contains(e.relatedTarget))hideTip()})
-modal.addEventListener('close',()=>{if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});hold=!!$('.releases:hover,.releases:focus-within');manageMotion()})
+modal.addEventListener('close',()=>{
+ // The native dialog returns focus before this queued event. Don't steal the visitor's next keystroke.
+ if(modal.open)return
+ if(document.activeElement===document.body&&returnFocus?.isConnected)returnFocus.focus({preventScroll:true})
+ returnFocus=null
+ hold=!!$('.releases:hover,.releases:focus-within')
+ manageMotion()
+})
 document.addEventListener('visibilitychange',manageMotion)
 window.addEventListener('hashchange',route)
 window.addEventListener('scroll',()=>{pin();if(!tip.hidden)hideTip()},{passive:true})

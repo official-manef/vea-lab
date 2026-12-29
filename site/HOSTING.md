@@ -1,6 +1,6 @@
 # Hosted site checks
 
-The [offline export](../README.md#how-the-site-is-built) embeds its fonts and has no analytics code. The Vercel build tests that export, then changes only the hosted copy. Three committed WOFF2 fonts move to same-origin URLs named by SHA-256. The build reverses each substitution in memory and checks the bytes. Only hashed font paths receive immutable caching. Keep avatars inline and leave the file viewer untouched.
+The [offline export](../README.md#how-the-site-is-built) embeds its fonts and has no analytics code. The Vercel build tests that export, then changes only the hosted copy. Three committed WOFF2 fonts move to same-origin URLs named by SHA-256. The build reverses each substitution in memory and checks the bytes. Each hosted page preloads its three fonts with anonymous CORS and an explicit no-referrer policy before the inline font rules. This keeps query strings out of font requests in Chromium. Only hashed font paths receive immutable caching. Keep avatars inline and leave the file viewer untouched.
 
 ## Analytics controls
 

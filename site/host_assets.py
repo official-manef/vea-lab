@@ -53,6 +53,11 @@ def externalize(public):
     approved = fonts()
     replace = {src: b'/vea-assets/' + name.encode('ascii') for src, (name, _) in approved.items()}
     reverse = {url: key for key, url in replace.items()}
+    # Inline @font-face can send the full page query even with a no-referrer response.
+    # Start the same anonymous font requests explicitly, after the page CSP and before CSS.
+    preloads = b''.join(
+        b'<link rel="preload" as="font" type="font/woff2" crossorigin referrerpolicy="no-referrer" href="'
+        + url + b'">\n' for url in reverse)
     pages = {}
     for page in sorted(public.glob('*.html')):
         if page.name == 'file.html':
@@ -63,7 +68,10 @@ def externalize(public):
         changed = INLINE.sub(lambda m: replace.get(m.group(), m.group()), data)
         if set(URL.findall(changed)) != reverse.keys() or URL.sub(lambda m: reverse[m.group()], changed) != data:
             raise ValueError('Incomplete or irreversible hosted font substitution')
-        pages[page] = hosted_policy(page, changed)
+        marker = b'<style>@font-face'
+        if changed.count(marker) != 1:
+            raise ValueError('Cannot place hosted font preloads in ' + page.name)
+        pages[page] = hosted_policy(page, changed).replace(marker, preloads + marker, 1)
     if not pages:
         raise ValueError('Missing hosted pages')
     assets.mkdir()

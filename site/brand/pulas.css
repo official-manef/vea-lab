@@ -8,7 +8,6 @@
   font:500 14px/1.4 system-ui, sans-serif;
   overflow-wrap:anywhere;
 }
-.pulas-loading > svg { width:38px; height:38px; flex:none; }
 #vea-loading {
   position:fixed;
   z-index:100;
@@ -24,7 +23,7 @@
   box-shadow:0 4px 18px #21180c12;
   background:var(--paper, #fcfaf8);
 }
-#vea-loading > svg { width:48px; height:48px; }
+#vea-loading > svg { width:48px; height:48px; flex:none; }
 @media print { #vea-loading { display:none; } }
 @media screen and (prefers-reduced-motion: no-preference) {
   @supports (d: path("M0 0L1 1")) {

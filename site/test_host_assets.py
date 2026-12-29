@@ -15,7 +15,7 @@ class Hosted(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             public = Path(tmp)
             other = b'data:font/woff2;base64,b3RoZXI='
-            data = b'"' + b'","'.join([*host.fonts(), other]) + b'"'
+            data = b'<style>@font-face"' + b'","'.join([*host.fonts(), other]) + b'"</style>'
             (public / 'index.html').write_bytes(data)
             (public / 'file.html').write_bytes(data)
             (public / 'docs').mkdir()
@@ -24,7 +24,11 @@ class Hosted(unittest.TestCase):
             self.assertEqual(host.externalize(public), (1, 3))
             result = (public / 'index.html').read_bytes()
             self.assertIn(other, result)
-            self.assertEqual(result.count(b'/vea-assets/font-'), 3)
+            links, css = result.split(b'<style>', 1)
+            self.assertEqual(links.count(b'<link rel="preload" as="font" type="font/woff2" '
+                                         b'crossorigin referrerpolicy="no-referrer"'), 3)
+            self.assertEqual(len(set(host.URL.findall(css))), 3)
+            self.assertCountEqual(host.URL.findall(links), host.URL.findall(css))
             for name in ('file.html', 'docs/sample.html', 'vea-chat.zip'):
                 self.assertEqual((public / name).read_bytes(), data)
             with self.assertRaises(ValueError):

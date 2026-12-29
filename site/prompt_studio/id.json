@@ -19,6 +19,10 @@
     "title": "Menelusuri bug",
     "context": "Input pemicu, hasil yang diharapkan dan diamati, serta lingkungan uji"
   },
+  "reincarnation": {
+    "title": "Merombak tampilan situs",
+    "context": "Situs yang berjalan, repositori, aturan pemilik, hal yang harus tetap ada, dan penyetuju konsep"
+  },
   "requirements": {
     "title": "Menulis spesifikasi",
     "context": "Tujuan, pengguna terdampak, batasan, dan bukti keberhasilan"

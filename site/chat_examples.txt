@@ -36,6 +36,7 @@ vea-ops-sop|Operasional|Prosedur kerja|Susun prosedur buka studio sebelum kelas.
 vea-design-visual|Desain|Arahan visual|Rancang poster 1080 × 1350 untuk kelas fotografi gratis, Minggu pukul 10.00 di Aula B. Sertakan hierarki dan teks alternatif.
 vea-design-tokens|Desain|Warna & tipografi|Susun peran warna dan skala huruf untuk layar belajar di siang dan malam hari. Sertakan cara mengukur kontras.
 vea-design-ui|Desain|Desain antarmuka|Susun tata letak tabel perbandingan model AI dengan filter bidang tugas, jumlah percobaan, dan hasil seri pada layar ponsel.
+reincarnation|Desain|Arah desain baru|Rombak tampilan situs perpustakaan benih. Pertahankan nama benih, harga, alamat halaman, dan teks hukum. Ajukan tiga konsep yang berbeda metafora dan tindakannya, lalu sarankan satu.
 ui-audit|Desain|Audit antarmuka|Audit rancangan checkout dari deskripsi. Label hilang saat mengetik, tombol bayar hanya berupa ikon, dan pesan gagal memakai warna saja. Prioritaskan perbaikan.
 requirements|Pemrograman|Spesifikasi produk|Ubah ide ini menjadi spesifikasi singkat. Pengguna memilih satu skill, mengetik tugas, melihat pratinjau, lalu menyalin prompt tanpa akun.
 vea-code-frontend|Pemrograman|Frontend|Buat contoh HTML mandiri untuk formulir pendaftaran lokakarya dengan label, validasi dan navigasi keyboard.

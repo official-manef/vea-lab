@@ -5,7 +5,7 @@ description: Applies VEA's public task guides when the user asks to use VEA, nam
 
 # VEA Chat
 
-This is a text-only selection of VEA's 47 public guides. Use the matching guide as a working reference. The deterministic planner and local Memory are outside this package.
+This is a text-only selection of VEA's 48 public guides. Use the matching guide as a working reference. The deterministic planner and local Memory are outside this package.
 
 ## Choose the right guide
 

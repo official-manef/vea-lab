@@ -201,7 +201,7 @@ async function comparePages(offline, hosted) {
             await until(()=>loaded>prev,'no JS page')
             const {root:dom}=await cdp('DOM.getDocument')
             const {nodeIds}=await cdp('DOM.querySelectorAll',{nodeId:dom.nodeId,selector:'article[data-skill]'})
-            assert.equal(nodeIds.length,47)
+            assert.equal(nodeIds.length,48)
           } finally { await cdp('Emulation.setScriptExecutionDisabled',{value:false}) }
           for(const path of ['/prompt-studio','/leaderboard']) {
             await go(path,width,height,base)

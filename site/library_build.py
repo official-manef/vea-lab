@@ -72,6 +72,7 @@ def directory(core, graph, engine, texts, cases):
     sources = credits['skills']
     practice = load(core / 'registry/adaptations.json')
     locale = load(HERE / 'prompt_studio/id.json')
+    benefits = load(LIB / 'benefits.json')
     skills = {}
     for line in read(LIB / 'skills.tsv').splitlines():
         key, group, title, phrases, purpose = line.split('\t')
@@ -79,12 +80,13 @@ def directory(core, graph, engine, texts, cases):
         body = texts[key]
         assert '**Inputs.** ' in body and '**Check the result.** ' in body
         skills[key] = dict(title=title, group=group, aliases=phrases.split('|'),
-                           indonesian=locale[key]['title'], purpose=purpose,
+                           indonesian=locale[key]['title'], purpose=purpose, benefit=benefits[key],
                            inputs=body.split('**Inputs.** ', 1)[1].split('\n')[0],
                            check=body.split('**Check the result.** ', 1)[1].split('\n')[0],
                            practice=practice[key]['practice'], repos=sources[key], dates=credits['dates'][key],
                            example=body.split('**Check the result.** ', 1)[0].strip().split('\n')[-1])
     assert skills.keys() == texts.keys() == locale.keys() and 'memory' not in skills
+    assert skills.keys() == benefits.keys() and all(0 < len(line.strip()) <= 41 for line in benefits.values())
     assert RECIPES.keys() == engine.RECIPES.keys() - {'custom'}
     flows = {}
     for key, names in RECIPES.items():
@@ -155,11 +157,15 @@ def row(key, item):
     # Static, absolute skill links keep the same directory useful to text-only agents.
     aliases = ' · '.join(map(escape, item['aliases'][:2]))
     count = len(item['repos'])
+    kind = 'Reincarnation · Experimental' if key == 'reincarnation' else item['group']
     return f"""<article data-skill="{key}">
-<div class="info"><span class="kind">{escape(item['group'])}</span>
+<div class="info"><span class="kind">{escape(kind)}</span>
 <h3><a href="{BASE}skills/{key}.md">{escape(item['title'])}</a></h3>
-<p>{escape(item['purpose'])}</p><small class="aliases">{aliases}</small></div>
+<p>{escape(item['benefit'])}</p><small class="aliases">{aliases}</small></div>
+<div class="card-actions">
 <div class="credit"><span class="faces"></span>{count} {'source' if count == 1 else 'sources'}</div>
+<button type="button" class="copy-skill" data-copy="skill" aria-label="Copy prompt for {escape(item['title'])}" hidden>Copy prompt</button>
+</div>
 <button class="add" type="button" aria-label="Add {escape(item['title'])} to workflow" aria-pressed="false" hidden>+</button>
 </article>"""
 

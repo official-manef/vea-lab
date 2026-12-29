@@ -7,6 +7,7 @@
   const dialog = $('dialog'), task = $('#task')
   const picked = new Set()
   const command = text => 'Terapkan https://vea.manef.dev ' + text
+  const taskName = id => id==='code-review' ? 'audit security' : id
   const plain = text => String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
   const make = (name,text,action) => Object.assign(document.createElement(name),{textContent:text,onclick:action})
   const categories = ['All',...new Set(Object.values(skills).map(s=>s.group))]
@@ -23,16 +24,19 @@
   }
   function guide(id, back) {
     const s = skills[id], security = id==='code-review'
-    const taskName = security ? 'audit security' : id
     display(s.group+' / '+id, s.title,
       (back?'<button id="return">← Back to workflow</button>':'') +
-      `<p>${plain(s.purpose)}</p>${box(taskName)}
-       <h3>What to provide</h3><p>${security?'A repository or redacted diff you have permission to review, the expected permissions and the scope.':plain(s.inputs)}</p>
+      `<p>${plain(s.benefit)}</p>${box(taskName(id))}
+       <div class="guide-links"><a href="./skills/${id}.md">Read the full skill<span class="arrow" aria-hidden="true"></span></a>
+       <a href="./vea-chat.zip" download>All skills (.zip) ↓</a></div>
+       <h3>What to provide</h3><p>${security?'An authorized repository or redacted diff, expected permissions and scope. Read-only review. Do not share secrets or probe live systems.':plain(s.inputs)}</p>
+       ${id==='reincarnation'?'<p class="requirement">Experimental. Review the HTML prototype before approving any changes to the app.</p>':''}
+       <details class="more"><summary>More details</summary>
+       <p>${plain(s.purpose)}</p>
        <h3>${security?'Read-only security audit':plain(s.practice)}</h3>
        <p>${security?'Review access controls, handling of sensitive data, dependencies and configuration. Report severity, file, line, evidence, impact and a minimal fix. Do not request secrets or probe live systems.':plain(s.example)}</p>
        <h3>How to verify</h3><p>${security?'Tie each risk to a safe regression test. Separate confirmed issues from untested assumptions.':plain(s.check)}</p>
-       <p><a href="./skills/${id}.md">Read the full skill<span class="arrow" aria-hidden="true"></span></a></p>
-       ${window.VEASourceRefs.render(id)}`)
+       ${window.VEASourceRefs.render(id)}</details>`)
     if (back) $('#return').onclick=back
   }
   const example = e => !e ? '' : `<details class="example"><summary>Example brief and result</summary>
@@ -56,12 +60,12 @@
     const flow=flows[id]
     workflow(flow.title,flow.stages,flow.aliases[0],flow.example)
   }
-  const custom=ids=>workflow('Your workflow',ids.map(id=>[id]),ids.map(id=>id==='code-review'?'audit security':id).join(' → '))
+  const custom=ids=>workflow('Your workflow',ids.map(id=>[id]),ids.map(taskName).join(' → '))
   function updateSelection() {
     $('#selection').hidden=!picked.size
     $('#selection strong').textContent=picked.size+' selected'
     for (const el of all('article[data-skill]')) {
-      const id=el.dataset.skill, present=picked.has(id), add=el.querySelector('button')
+      const id=el.dataset.skill, present=picked.has(id), add=el.querySelector('.add')
       add.setAttribute('aria-pressed',String(present))
       add.setAttribute('aria-label',(present?'Remove ':'Add ')+skills[id].title+(present?' from':' to')+' workflow')
       add.textContent=present?'−':'+'
@@ -82,32 +86,41 @@
   document.addEventListener('click',async event=>{
     const btn=event.target.closest('[data-copy]')
     if(!btn)return
-    const code=document.getElementById(btn.dataset.copy)
-    const feedback=dialog.open?$('#detail'):$('#announcement')
-    let msg=feedback.querySelector('.feedback')
-    if(!msg){
-      msg=make('span','')
-      msg.className='feedback'
-      msg.setAttribute('role','status')
-      feedback.prepend(msg)
-    }
+    const id=btn.closest('article[data-skill]')?.dataset.skill
+    const value=id?command(taskName(id)):document.getElementById(btn.dataset.copy).textContent
+    const opener=document.activeElement
+    let copied=false
     try {
-      await navigator.clipboard.writeText(code.textContent)
-      msg.textContent='Command copied'
+      await navigator.clipboard.writeText(value)
+      if(!btn.isConnected || (dialog.open && !dialog.contains(btn)))return
+      copied=true
       btn.textContent='Copied'
     } catch {
+      // A card has no visible command to select. Show the same prompt in its guide.
+      if(id){
+        if(dialog.open || document.activeElement!==opener || !btn.getClientRects().length)return
+        btn.focus({preventScroll:true})
+        guide(id)
+      }
+      const code=document.getElementById(id?'command':btn.dataset.copy)
+      if(!code || !code.getClientRects().length || code.textContent!==value)return
       const range=document.createRange()
       range.selectNodeContents(code)
       getSelection().removeAllRanges()
       getSelection().addRange(range)
-      msg.textContent='Select and copy the command manually.'
     }
+    const feedback=dialog.open?$('#detail'):$('#announcement')
+    const msg=make('span',copied?'Command copied':'Select and copy the command manually.')
+    msg.className='feedback'
+    if(dialog.open)msg.setAttribute('role','status')
+    feedback.querySelector('.feedback')?.remove()
+    feedback.prepend(msg)
     clearTimeout(timers.get(btn))
-    timers.set(btn,setTimeout(()=>{ msg.remove();btn.textContent='Copy' },2700))
+    timers.set(btn,setTimeout(()=>{ msg.remove();btn.textContent=id?'Copy prompt':'Copy' },2700))
   })
   const rows = {}
   for(const el of all('article[data-skill]')){
-    const id=el.dataset.skill, s=skills[id], add=el.querySelector('button')
+    const id=el.dataset.skill, s=skills[id], add=el.querySelector('.add')
     rows[id]=el
     el.querySelector('a').onclick=e=>{
       if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return
@@ -115,6 +128,7 @@
       guide(id)
     }
     el.querySelector('.aliases').hidden=true
+    el.querySelector('.copy-skill').hidden=false
     el.querySelector('.faces').innerHTML=s.repos.map(([owner])=>window.VEASourceRefs.photo(owner,26)).join('')
     add.hidden=false
     add.onclick=()=>{
@@ -135,7 +149,7 @@
     if(active==='All'){
       if(workflows.length && workflows.length+guides.length>1) {
         const ids=[...new Set([...workflows.flatMap(id=>flows[id].stages.flat()),...guides])]
-        const terms=[...workflows.map(id=>flows[id].aliases[0]),...guides.map(id=>id==='code-review'?'audit security':id)]
+        const terms=[...workflows.map(id=>flows[id].aliases[0]),...guides.map(taskName)]
         suggest.append(make('button','Use '+ids.length+' workflow skills →',()=>workflow('Your workflow',ids.map(id=>[id]),terms.join(' + '))))
       } else if(workflows.length) {
         const id=workflows[0]
@@ -144,6 +158,7 @@
       else if(guides.length===1 && !workflows.length) suggest.append(make('button','Use '+skills[guides[0]].title+' →',()=>guide(guides[0])))
     }
     suggest.hidden=!suggest.children.length
+    suggest.classList.toggle('single',visible.length===1&&guides.length===1&&!workflows.length)
     $('#empty').hidden=!!visible.length
     $('#status').textContent=visible.length+' skill'+(visible.length===1?'':'s')+(task.value.trim()&&visible.length&&!guides.length&&!workflows.length?' · Choose the closest match':'')
   }

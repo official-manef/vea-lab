@@ -1,7 +1,7 @@
 html{scroll-padding-top:24px}
 .numbers,.credit,.examples,#filters,#selection,.steps>li{display:flex;align-items:center}
 a:hover,.notes a,#workflows>a,.try a,dialog a,.flowLink,#route button,#suggest button{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#b8b0a7}
-.intro{display:grid;grid-template-columns:1.16fr 1fr;align-items:center;gap:6%;padding:56px 0 50px}
+.intro{display:grid;grid-template-columns:1.16fr 1fr;align-items:center;gap:6%;padding:40px 0}
 h1{font-size:clamp(44px,4.6vw,68px);max-width:9em;text-wrap:balance;line-height:1}
 h2{font-size:32px}
 h3{font-size:23px;letter-spacing:-.02em;line-height:1.17}
@@ -10,7 +10,7 @@ h3{font-size:23px;letter-spacing:-.02em;line-height:1.17}
 .numbers a{color:var(--muted);display:flex;align-items:baseline;gap:6px}
 .numbers b{font:500 23px/1 var(--serif);color:var(--ink)}
 .try,article,dialog,#recipes button,#suggest,#empty{border:1px solid #e6e1db;border-radius:12px;background:white}
-.try{padding:25px 26px 21px;box-shadow:0 3px 6px #4e351409}
+.try{padding:20px 24px;box-shadow:0 3px 6px #4e351409}
 .try h2{font-size:25px}
 .try p,.notes p,#workflows>p{margin:6px 0 14px}
 .try a,#route,#hint,.results,.credit{font-size:13px;color:var(--muted)}
@@ -21,7 +21,8 @@ h3{font-size:23px;letter-spacing:-.02em;line-height:1.17}
 .examples button{font-size:12px;padding:4px 10px;background:white;border:1px solid #e9e5de}
 .examples [aria-pressed=true],#filters [aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
 .examples button:hover:not([aria-pressed=true]),#filters button:hover:not([aria-pressed=true]){background:#e9e3dc}
-#route{margin-top:12px;min-height:20px}
+.try-links,.guide-links,.card-actions{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+.try-links{margin-top:12px}.try .zip{color:var(--ink);white-space:nowrap}
 #route button{color:var(--ink)}
 #all,#workflows,.notes{border-top:1px solid #e7e2dc;padding:30px 0 48px}
 #all{outline:none}
@@ -33,31 +34,47 @@ h3{font-size:23px;letter-spacing:-.02em;line-height:1.17}
 .results{margin-bottom:12px}
 .results p{color:var(--muted)}
 #rows,#recipes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-article{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:18px;padding:21px 22px;transition:box-shadow .2s,transform .2s,border-color .2s}
+article{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:18px 20px;transition:box-shadow .2s,transform .2s,border-color .2s}
 article:hover,#recipes button:hover{border-color:#c7bdb3;box-shadow:0 5px 15px #47311b0a;transform:translateY(-2px)}
 article:has([aria-pressed=true]){border-color:#71675f}
 article a::after{content:"";position:absolute;inset:0;border-radius:12px}
 article a:focus-visible::after{outline:2px solid #116fc4;outline-offset:2px}
 article a:hover{text-decoration:none}
 .info p{color:#59534d;font-size:14px;line-height:1.48;margin-top:6px;text-wrap:pretty}
-.info h3{margin-top:17px}
+.info h3{margin-top:12px}
+.info .kind{display:inline-block;max-width:calc(100% - 34px);white-space:normal}
+.card-actions{margin-top:auto;width:100%}
+.copy-skill{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;min-width:118px;padding:6px 10px;border:1px solid #d7d0c9;border-radius:7px;background:white;color:var(--ink);font-size:13px;font-weight:550}
+.copy-skill::before{content:"";width:9px;height:11px;border:1.4px solid;border-radius:2px;box-shadow:-3px -3px 0 -1px white,-3px -3px 0 currentColor;transform:translate(1px,1px)}
+.copy-skill:hover{background:var(--soft);border-color:#a79b91}
 .add,#close{display:grid;place-items:center;line-height:1;font-size:25px;font-weight:300;border-radius:50%;width:36px;height:36px}
 .add{position:absolute;top:14px;right:14px}
 .add:hover,#close:hover{background:var(--soft)}
 .add[aria-pressed=true]{background:var(--ink);color:white;font-size:19px}
-.credit{margin-top:auto;gap:7px}
+.credit{gap:7px}
 .faces{display:flex;padding-left:6px}
 .faces img{width:26px;height:26px;border-radius:50%;margin-left:-6px;border:2px solid white;background:var(--soft)}
 #suggest,#empty{padding:20px;margin-bottom:14px}
 #suggest button{font-weight:600;margin:3px 14px 3px 0}
+#suggest.single{margin:-6px 0 10px;background:none;border:0;padding:0;font-size:14px}
+#suggest.single button{min-height:34px;text-align:left}
 #empty p{margin:10px 0}
 #recipes{margin:20px 0;gap:10px}
 #recipes button{display:flex;gap:15px;align-items:center;border-radius:8px;padding:15px;font-weight:500}
 #recipes small{margin-left:auto;white-space:nowrap}
 .notes{display:grid;grid-template-columns:1fr 1fr;gap:9%;padding-bottom:16px}
 .notes p{font-size:15px;line-height:1.6;margin-top:14px;max-width:64ch}
+.notes summary,.more summary{cursor:pointer;font-weight:550;padding:10px 0}
+.guide-links{font-size:14px}
+.guide-links a{padding:5px 0}
+dialog .requirement{margin-top:10px;font-size:14px;font-weight:550}
+dialog .more{border-top:var(--row);margin-top:16px}
+dialog .more summary{padding:14px 0;min-height:48px}
+dialog .more[open] summary{margin-bottom:4px}
+dialog :focus-visible{scroll-margin-top:76px}
 #selection{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:white;box-shadow:0 8px 42px #43312026;border:1px solid #d4ccc3;gap:20px;padding:12px 14px 12px 20px;border-radius:14px;white-space:nowrap;z-index:3}
 body:has(#selection:not([hidden])){padding-bottom:100px}
+html:has(#selection:not([hidden])){scroll-padding-bottom:100px}
 dialog{padding:0 26px 26px;width:min(595px,94vw);max-width:100%;max-height:88dvh;color:inherit;box-shadow:0 24px 90px #170b0020}
 dialog::backdrop{background:#261b1466}
 dialog .top{position:sticky;top:0;background:white;padding:14px 0 8px;color:var(--muted);z-index:1}
@@ -80,7 +97,7 @@ dialog summary{cursor:pointer}
 .tools{flex-wrap:wrap}.search{order:1;flex-basis:100%}
 }
 @media(max-width:650px){
-.intro{padding:28px 0;gap:22px}
+.intro{padding:22px 0;gap:16px}
 h1{font-size:clamp(40px,10vw,50px);max-width:9em}
 h2{font-size:28px}
 .intro>div:first-child p{font-size:15px;margin:10px 0 16px}
@@ -97,12 +114,15 @@ code{font-size:12px}
 #all,#workflows,.notes{padding:24px 0 32px}
 .info h3{margin-top:12px}article{gap:12px;padding:18px}
 .add,#close{width:44px;height:44px}
+.copy-skill,.command button{min-height:44px}
+.try-links{gap:6px 10px}
+.guide-links{font-size:13px}
 .add{top:8px;right:8px}
 #selection{padding:9px 10px;gap:12px;font-size:13px}
 #combine{padding:6px 9px}
 dialog{padding-inline:18px}
 }
-@media(prefers-reduced-motion:reduce){article:hover,#recipes button:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){article:hover,#recipes button:hover{transform:none}article{transition:none}}
 
 .basis{margin-top:22px;border-block:var(--row);padding:16px 0}
 .basis summary{cursor:pointer;font-weight:550}

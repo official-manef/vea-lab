@@ -130,6 +130,28 @@ async function click(selector){
   for(const type of ['mousePressed','mouseReleased']) await cdp('Input.dispatchMouseEvent',{type,...pos,button:'left',clickCount:1})
   await wait(100)
 }
+async function checkCardActions(){
+  const card='article[data-skill="reincarnation"]'
+  const copy=card+' .copy-skill'
+  assert.ok(await evaluate(`document.querySelector('${card} .kind').innerText.includes('Experimental')`))
+  await click(copy)
+  assert.equal(await evaluate('navigator.clipboard.readText()'),'Terapkan https://vea.manef.dev reincarnation')
+  assert.equal(await evaluate('document.querySelector("dialog").open'),false)
+  await click('article[data-skill="code-review"] .copy-skill')
+  assert.equal(await evaluate('navigator.clipboard.readText()'),'Terapkan https://vea.manef.dev audit security')
+  // A rejected write needs a selectable, visible fallback without losing the card.
+  await evaluate("Object.defineProperty(navigator.clipboard,'writeText',{configurable:true,value:()=>Promise.reject(new Error('denied'))}); true")
+  try {
+    await click(copy)
+    assert.equal(await evaluate('getSelection().toString()'),'Terapkan https://vea.manef.dev reincarnation')
+    assert.equal(await evaluate("document.querySelector('dialog[open] .more').open"),false)
+    assert.ok(await evaluate("document.querySelector('dialog[open]').innerText.includes('Experimental')"))
+    await click('dialog .more summary')
+    assert.ok(await evaluate("document.querySelector('dialog .more[open] .skill-references a').getClientRects().length"))
+    for(const type of ['keyDown','keyUp'])await cdp('Input.dispatchKeyEvent',{type,key:'Escape',code:'Escape',windowsVirtualKeyCode:27})
+    await until(()=>evaluate(`document.activeElement===document.querySelector('${copy}')`),'focus after Escape')
+  } finally {await evaluate("delete navigator.clipboard.writeText")}
+}
 async function capture(name){
   const state=await evaluate(`({width:innerWidth,scroll:document.documentElement.scrollWidth,h1:document.querySelector('h1')?.textContent})`)
   assert.ok(state.scroll<=state.width+1,JSON.stringify(state))
@@ -242,6 +264,7 @@ async function comparePages(offline, hosted) {
           await cdp('Browser.grantPermissions',{origin:base,permissions:['clipboardReadWrite','clipboardSanitizedWrite']})
           await click('button[data-copy="prompt"]')
           assert.equal(await evaluate("document.querySelector('button[data-copy=prompt]').textContent"),'Copied')
+          await checkCardActions()
           transfers=[]
           await go('/guide',width,height,base)
           console.log('Warm guide transfer',transfers.reduce((n,row)=>n+row.bytes,0),transfers.length)
@@ -255,6 +278,10 @@ async function comparePages(offline, hosted) {
             const {root:dom}=await cdp('DOM.getDocument')
             const {nodeIds}=await cdp('DOM.querySelectorAll',{nodeId:dom.nodeId,selector:'article[data-skill]'})
             assert.equal(nodeIds.length,48)
+            for(const [selector,count] of [['article h3 a[href$=".md"]',48],['article .copy-skill[hidden]',48],['.try a[download][href$="vea-chat.zip"]',1]]){
+              const items=await cdp('DOM.querySelectorAll',{nodeId:dom.nodeId,selector})
+              assert.equal(items.nodeIds.length,count,selector)
+            }
             const hidden=await cdp('DOM.querySelector',{nodeId:dom.nodeId,selector:'#vea-loading[hidden]'})
             assert.ok(hidden.nodeId,'No-JS visitors should never see a stuck loader')
           } finally { await cdp('Emulation.setScriptExecutionDisabled',{value:false}) }
@@ -517,12 +544,15 @@ async function checkAnalytics(){
     true`)
   await click('header a.git')
   await click('header .install')
+  await click('.notes details:first-child summary')
+  assert.ok(await evaluate("document.querySelector('.notes details:first-child').open"))
   await click('a[href="/guide"]')
   await evaluate("document.querySelector('details.basis').open=true")
-  await click('a[download]')
+  await click('details.basis a[download]')
+  await click('.try a[download]')
   await click('button[data-copy="prompt"]')
-  await until(()=>clickEvents().length>=7,'manual click attempts')
-  assert.deepEqual(clickEvents(),['page_view','page_view','github_click','install_click','guide_click','download_attempt','copy_attempt'])
+  await until(()=>clickEvents().length>=8,'manual click attempts')
+  assert.deepEqual(clickEvents(),['page_view','page_view','github_click','install_click','guide_click','download_attempt','download_attempt','copy_attempt'])
   assert.equal(JSON.stringify(calls).includes('PRIVATE'),false)
   assert.ok(calls.filter(c=>c[0]==='event').every(c=>c[2].page_referrer==='' &&
     [origin+'/',origin+'/panduan'].includes(c[2].page_location) &&
@@ -535,7 +565,7 @@ async function checkAnalytics(){
   }
   assert.equal(hits.length,2,JSON.stringify(hits))
   await go('/guide')
-  await until(()=>clickEvents().length===8,'missing allowed guide visit')
+  await until(()=>clickEvents().length===9,'missing allowed guide visit')
   await evaluate("document.cookie='vea_ga=QA;Path=/;Secure';document.cookie='other=QA;Path=/;Secure'")
   await click(summary)
   await choice('revoke')
@@ -548,7 +578,7 @@ async function checkAnalytics(){
   await click('button[data-copy="prompt"]')
   await noTag()
   assert.equal(hits.length,3)
-  assert.equal(clickEvents().length,8)
+  assert.equal(clickEvents().length,9)
   const storageTrap = await cdp('Page.addScriptToEvaluateOnNewDocument',{source:`
     if(location.host==='vea.manef.dev') Object.defineProperty(window,'localStorage',{get(){ throw new Error('Blocked storage') }})
   `})

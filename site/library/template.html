@@ -16,15 +16,16 @@
 <section class="intro" id="about">
 <div>
 <h1>Find the right <em>AI agent skills</em></h1>
-<p>Choose a guide for one task or combine skills into a workflow your agent can follow in order. Each guide draws on reviewed techniques from open-source projects.</p>
+<p>VEA combines reviewed open-source techniques into skills. Pick one or build a workflow.</p>
 <div class="numbers"><a href="#all"><b>%%COUNT%%</b> skills</a><a href="#workflows"><b>%%FLOWS%%</b> workflows</a><a href="#sources"><b>%%SOURCES%%</b> sources</a></div>
 </div>
 <div class="try">
 <div class="line"><h2>Try it in your agent</h2><a href="/panduan" lang="id">Panduan<span class="arrow" aria-hidden="true"></span></a></div>
-<p>Paste the domain and your task into a chat that can read the <a href="https://vea.manef.dev/agent.md">skill directory</a>.</p>
+<p>Paste into a chat that can read the <a href="https://vea.manef.dev/agent.md">skill directory</a>.</p>
 <div class="command"><code id="prompt" lang="id">Terapkan https://vea.manef.dev audit security</code><button type="button" data-copy="prompt" hidden>Copy</button></div>
 <div class="examples" hidden><button aria-pressed="true">Audit security</button><button aria-pressed="false">Design UI</button><button aria-pressed="false">Buat website</button></div>
-<div id="route">Audit security / audit keamanan → <a href="https://vea.manef.dev/skills/code-review.md">Code &amp; security review</a></div>
+<div class="try-links"><div id="route">Audit security / audit keamanan → <a href="https://vea.manef.dev/skills/code-review.md">Code &amp; security review</a></div>
+<a href="./vea-chat.zip" class="zip" aria-label="Download ZIP of all skills for chat" download>Download ZIP ↓</a></div>
 </div>
 </section>
 <section id="all" tabindex="-1" aria-labelledby="browse">
@@ -42,19 +43,19 @@
 <div id="empty" hidden><h3>What would you like to make or check?</h3><p>Try “audit keamanan”, “video” or a GitHub owner.</p><button>Show all skills</button></div>
 </section>
 <section id="workflows">
-<h2>Start with a workflow</h2><p>Follow a sequence of skills. Each workflow has an example brief, and each step has its own inputs and checks.</p>
+<h2>Start with a workflow</h2><p>Combine skills in order, with a sample brief for each workflow.</p>
 <div id="recipes"></div><a href="/prompts">See %%PROMPTS%% more ready-made briefs<span class="arrow" aria-hidden="true"></span></a>
 </section>
 <section class="notes">
-<div><h2>How a skill is built</h2>
+<details><summary>How a skill is built</summary>
 <p>Take a code review. VEA combines debugging and review practices from three repositories into one guide. You bring a diff. Your agent traces a failure and proposes a fix with a regression test.</p>
 <p>%%MULTI%% of %%COUNT%% public skills combine multiple sources. %%SINGLE%% draw on one each. Check the exact repositories and revisions inside any skill.</p>
-<a href="/guide">Quick guide<span class="arrow" aria-hidden="true"></span></a> · <a href="/prompt-studio">Prompt Studio<span class="arrow" aria-hidden="true"></span></a></div>
-<div><h2>How agents use VEA</h2>
+<a href="/guide">Quick guide<span class="arrow" aria-hidden="true"></span></a> · <a href="/prompt-studio">Prompt Studio<span class="arrow" aria-hidden="true"></span></a></details>
+<details><summary>How agents use VEA</summary>
 <p>Read the <a href="https://vea.manef.dev/agent.md">skill directory</a>. Match the task to a guide, follow its steps and report the checks performed. Combine guides in order for larger tasks. Ask for context when the goal is unclear.</p>
 <p>Running VEA locally? <a href="/guide#update">Update your installation</a> to use the latest guides.</p>
 <p>For “audit security” or “audit keamanan”, follow the read-only security profile in Code &amp; security review. Ask for authorized code or a redacted diff. Memory stays local.</p>
-<a href="/benchmarks">Benchmark results<span class="arrow" aria-hidden="true"></span></a> · <a href="/pilot">Pilot proposal<span class="arrow" aria-hidden="true"></span></a></div>
+<a href="/benchmarks">Benchmark results<span class="arrow" aria-hidden="true"></span></a> · <a href="/pilot">Pilot proposal<span class="arrow" aria-hidden="true"></span></a></details>
 </section>
 <details class="basis"><summary>Source review · %%SOURCES%% references</summary>
 <p>Only %%REPOS%% repositories supply the %%COUNT%% public guides. The full index also covers research, prompting documentation and other projects. In the core registry, %%ADAPT%% entries allow adaptation, %%REFERENCE%% are reference-only and %%BLOCKED%% have unclear or restrictive terms. The %%PROMPTREFS%% prompting references are listed separately.</p>

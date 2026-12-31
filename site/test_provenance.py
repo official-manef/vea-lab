@@ -84,6 +84,21 @@ class Provenance(unittest.TestCase):
                 self.assertTrue(pin['license_evidence'].startswith(row['url'] + '/blob/' + rev + '/'))
         self.assertFalse((out / 'skills/memory.md').exists())
 
+    def test_evidence_in_directory(self):
+        directory, _ = json.JSONDecoder().raw_decode(self.home.split('id="directory">')[1])
+        self.assertEqual(set(directory['skills']), self.public)
+        for key in self.public:
+            record = self.audit[key]
+            evidence = directory['skills'][key]['evidence']
+            self.assertEqual(evidence['gap'], record['gap'])
+            if record['score'] == 3:
+                self.assertEqual(evidence['scope'], record['tested_scope'])
+                self.assertEqual(evidence['test'], record['test'])
+                source, line = record['test'].split('#L')
+                self.assertIn('def test_', (core/source).read_text().splitlines()[int(line)-1])
+            else:
+                self.assertEqual(set(evidence), {'gap'})
+
     def test_scoped_license_for_reincarnation(self):
         notice = (core / 'skills/reincarnation/NOTICE').read_text('utf8')
         self.assertIn('skills/frontend-design only', notice)

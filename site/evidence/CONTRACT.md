@@ -169,9 +169,10 @@ object in `/leaderboard`. Do not add another source of numbers to the page scrip
   Description proxy 9, 4079.5, 9, 13998.3; All eight skills 9, 27822.9, null, 11745.7;
   Original router 8, 3399.7, 8, 12918.3; Phrase prototype 7, 2938.1, 4, 7413.2.
   Metrics: `tasksPassed` (tasks, higher, /10), `promptBytes` (bytes, lower), `exactMatches` (tasks, higher,
-  /10, fixed methods missing -> N/A), `totalTokens` (tokens, lower). Keep note: README table sums all
-  runtime calls per task; original table averages per call; sample cannot establish general winner or
-  cross-model parity. No per-task observations available; do not synthesize them.
+  /10, fixed methods missing -> N/A), `totalTokens` (tokens, lower). Average prompt bytes over the ten
+  final task calls only. Average tokens per task over all calls, including selection and evidence gathering.
+  Compare these means against `evals/comparative/results/live-all.json`. Keep the board aggregate-only.
+  The original token table averages per call. The sample cannot establish a general winner or cross-model parity.
 - **Changes (`changes.json`)**: derive only from actual repo history (PR #5-#8, commits `98ea50e`,
   `577e1b1`, `3bc8d1e`, `0e492eb`, `9e3d0a1`, `ae3c960`, `b6fd2d4`, `f232288`, `fbdfe4b`, etc.) and
   README facts. Include: RONA summary published 2026-12-17 (PR #8), VEA 3.3 artifact + traffic results

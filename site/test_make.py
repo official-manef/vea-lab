@@ -48,6 +48,14 @@ for page in (public / 'agents').glob('*.md'):
     if page.stem != 'index':
         assert call('vea_agent', agent=page.stem) == (False, page.read_text(encoding='utf8'))
 assert call('vea_agent', agent='../agents')[0]
+assert make_transport.INSTRUCTIONS.startswith(make_transport.PRIVACY)
+for tool in listed:
+    if tool['name'] in ('vea_make', 'vea_revise'):
+        assert 'anyone with the link' in tool['description'] and 'no built-in expiry' in tool['description']
+page_text = (public / 'buat.html').read_text(encoding='utf8')
+assert page_text.index('Siapa pun yang punya tautan') < page_text.index('data-copy="minta-')
+assert page_text.index('tanpa batas waktu bawaan') < page_text.index('id="alamat"')
+assert 'Untuk data rahasia, pakai cara di bawah' not in page_text
 for skill in rules.names():
     failed, text = call('vea_make', skill=skill, spec=rules.example(skill))
     made = json.loads(text)

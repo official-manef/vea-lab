@@ -16,12 +16,13 @@
 <section class="intro" id="about">
 <div>
 <h1>Find the right <em>AI agent skills</em></h1>
-<p>VEA combines reviewed open-source techniques into skills. Pick one or build a workflow.</p>
-<div class="numbers"><a href="#all"><b>%%COUNT%%</b> skills</a><a href="#workflows"><b>%%FLOWS%%</b> workflows</a><a href="#sources"><b>%%SOURCES%%</b> sources</a></div>
+<p>Pick a task. Copy a guide built from reviewed sources. Check the result before you use it.</p>
+<div class="numbers"><a href="#all"><b>%%COUNT%%</b> skills</a><a href="#workflows"><b>%%FLOWS%%</b> workflows</a><a href="#review"><b>%%REPOS%%</b> source repos</a></div>
 </div>
 <div class="try">
 <div class="line"><h2>Try it in your agent</h2><a href="/panduan" lang="id">Panduan<span class="arrow" aria-hidden="true"></span></a></div>
 <p>Paste into a chat that can read the <a href="https://vea.manef.dev/agent.md">skill directory</a>.</p>
+<p id="try-limits" hidden>Choose a matching skill below. Add your limits when you paste the prompt into chat.</p>
 <div class="command"><code id="prompt" lang="id">Terapkan https://vea.manef.dev audit security</code><button type="button" data-copy="prompt" hidden>Copy</button></div>
 <div class="examples" hidden><button aria-pressed="true">Audit security</button><button aria-pressed="false">Design UI</button><button aria-pressed="false">Buat website</button></div>
 <div class="try-links"><div id="route">Audit security / audit keamanan → <a href="https://vea.manef.dev/skills/code-review.md">Code &amp; security review</a></div>
@@ -57,8 +58,8 @@
 <p>For “audit security” or “audit keamanan”, follow the read-only security profile in Code &amp; security review. Ask for authorized code or a redacted diff. Memory stays local.</p>
 <a href="/benchmarks">Benchmark results<span class="arrow" aria-hidden="true"></span></a> · <a href="/pilot">Pilot proposal<span class="arrow" aria-hidden="true"></span></a></details>
 </section>
-<details class="basis"><summary>Source review · %%SOURCES%% references</summary>
-<p>Only %%REPOS%% repositories supply the %%COUNT%% public guides. The full index also covers research, prompting documentation and other projects. In the core registry, %%ADAPT%% entries allow adaptation, %%REFERENCE%% are reference-only and %%BLOCKED%% have unclear or restrictive terms. The %%PROMPTREFS%% prompting references are listed separately.</p>
+<details id="review" class="basis"><summary>Source review · %%SOURCES%% sources indexed</summary>
+<p>%%REPOS%% repositories supply the %%COUNT%% public guides. The full index also covers research, prompting documentation and other projects. In the core registry, %%ADAPT%% entries allow adaptation, %%REFERENCE%% are reference-only and %%BLOCKED%% have unclear or restrictive terms. The %%PROMPTREFS%% prompting references are listed separately.</p>
 <p>Each guide shows the commit date and the date VEA reviewed that revision. Different skills can use different revisions of the same repository. A second reference may help with writing or design without independently validating the topic. For example, %%TOPCOUNT%% guides draw on %%TOPNAME%%. Counts show where a skill came from. See the benchmarks for measured results.</p>
 <p>See the <a href="%%REGISTRY%%">Core registry at %%REVISION%%</a>. The CSV separates earlier upstream checks from VEA reviews and lists the exact revision and license evidence for each public guide. A blank check date means the archive has no matching observation.</p>
 <a href="./sources.csv" download>Download the source review (CSV)</a></details>

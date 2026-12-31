@@ -2,11 +2,11 @@
 
 ## Separate search benchmark
 
-Use a Python build that provides SQLite FTS5. Missing FTS5 stops this comparison. No package installation or model endpoint is required.
+Use a Python build that provides SQLite FTS5. Missing FTS5 stops this comparison. No package installation or model endpoint is required. Use [Core 62c1e9a](https://github.com/rahmanef63/vea/tree/62c1e9ac3f6abcb9c2b65c82680826c7d9690f8e) at `../vea-search` for these two commands. It includes the bilingual query fixtures missing from the Field 1.1 reference checkout. See the [two-checkout instructions](../FIELD-STUDY.md#code-checks-for-a-reviewed-build).
 
 ```sh
-python3 evals/controls/test_retrieval.py ../vea
-python3 evals/controls/retrieval.py ../vea ../retrieval.json
+python3 evals/controls/test_retrieval.py ../vea-search
+python3 evals/controls/retrieval.py ../vea-search ../retrieval.json
 ```
 
 The benchmark compares Python lookup order with SQLite BM25 over the same public guide IDs, aliases, tags, descriptions and cue words. Exclude Memory. BM25 uses unweighted text, Unicode word matching with OR, and skill ID to break ties. The VEA search path can also use direct identifiers, weights and contextual rules. Inspect the returned IDs and missed targets as well as first-place and first-eight counts.

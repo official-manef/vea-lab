@@ -161,6 +161,13 @@ async function checkCardActions(){
   assert.ok(await evaluate("!document.querySelector('#suggest button')"))
   assert.ok(await evaluate("document.querySelector('#workflows').getClientRects().length>0"))
   assert.ok(await evaluate("document.querySelector('#recipes').hidden && document.querySelector('#selection').hidden"))
+  // An earlier manual pick or example must not reappear on an Indonesian veto.
+  for(const query of ['Audit UI. Dilarang gunakan vea-sales-discovery','Audit UI. vea-sales-discovery dilarang keras.']){
+    await evaluate(`document.querySelector('#task').value=${JSON.stringify(query)};document.querySelector('#task').dispatchEvent(new Event('input'))`)
+    assert.ok(await evaluate("document.querySelector('article[data-skill=ui-audit]:not([hidden])') && document.querySelector('article[data-skill=vea-sales-discovery]').hidden"))
+    assert.ok(await evaluate("['#selection','#recipes','.examples','#route','.try .command'].every(s=>!document.querySelector(s).getClientRects().length)"))
+    assert.ok(await evaluate("!document.querySelector('#suggest button') && document.querySelector('#try-limits').getClientRects().length"))
+  }
   await evaluate("document.querySelector('#task').value='Buat website tanpa frontend'; document.querySelector('#task').dispatchEvent(new Event('input'))")
   assert.ok(await evaluate("['.try .command','.examples','#route','#route button'].every(s=>!document.querySelector(s).getClientRects().length)"))
   assert.ok(await evaluate("document.querySelector('#try-limits').getClientRects().length && document.querySelector('.try .zip').getClientRects().length"))

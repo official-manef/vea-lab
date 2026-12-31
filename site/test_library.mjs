@@ -40,6 +40,18 @@ for (const query of ['please find inconsistent units in this snapshot',
   assert.equal(suggestion.matches[0],'vea-data-quality')
   assert.ok(suggestion.matches.length <= 3)
 }
+for (const query of [
+  'Kebutuhan klien tercatat. Lewati penggalian kebutuhan. Buat proposal proyek berisi biaya dan cakupan.',
+  'Draft a proposal including project terms and pricing. Skip client discovery.',
+]) {
+  assert.deepEqual(route(query),{matches:['vea-sales-proposal'],guides:[],workflows:[]},query)
+}
+for (const query of ['Kebutuhan klien tercatat. Tanpa penggalian kebutuhan.',
+                     'Buat proposal. Jangan gali kebutuhan atau susun proposal.',
+                     'Which moves can a knight make on an empty chessboard? List every square.',
+                     'Find all permutations of these six digits, list each once.']) {
+  assert.deepEqual(route(query),{matches:[],guides:[],workflows:[]},query)
+}
 assert.deepEqual(route('Ｃｏｄｅ－ｒｅｖｉｅｗ').guides,['code-review'])
 for (const query of ['avoid audit security', 'jangan bikin audit security atau audit UI',
                      'skip the new video captions', 'tanpa missing values dalam snapshot']) {
@@ -68,6 +80,12 @@ for (const [id,skill] of Object.entries(directory.skills)) {
 }
 for (const [q,first,banned] of [
   ['Write a customer reply, skip ticket triage','vea-support-reply','vea-support-triage'],
+  ['Dilarang gunakan code-review. Audit UI','ui-audit','code-review'],
+  ['Audit UI, code-review dilarang keras','ui-audit','code-review'],
+  ['Audit UI dilarang SEO','ui-audit','vea-growth-seo'],
+  ['SEO dan code-review dilarang untuk proyek ini. Audit UI','ui-audit','vea-growth-seo'],
+  ['Audit UI, kecualikan code-review','ui-audit','code-review'],
+  ['Audit UI, code-review is disallowed','ui-audit','code-review'],
   ['Periksa kode, nggak usah mengubah frontend','code-review','vea-code-frontend'],
   ['Compare the costs and scope in the quote, no buyer discovery','vea-sales-proposal','vea-sales-discovery'],
   ['Periksa tabel untuk duplikasi, jangan tampilkan grafik','vea-data-quality','vea-data-chart'],

@@ -54,6 +54,7 @@ function createRouter({skills, flows, discovery}) {
   // actionable guide, an experimental skill, a private skill or a workflow.
   const stop = new Set(('a an as at of by from about for my our your this these that those to into on in '+
     'is are if have has their its with and the can i it do give make using use need now me we please '+
+    'all any some every each semua seluruh setiap masing beberapa '+
     'ini itu ada sebuah dan dari dalam saya anda kamu kami aku mau ingin yang ke untuk pada dengan '+
     'buat bantu buatkan bikin pakai tolong punya agar supaya di bisa juga saja lagi').split(' '))
   const tokenize = s => clean(s).split(' ').filter(w=>w.length>2 && !stop.has(w) && !/^\d+$/.test(w))
@@ -62,7 +63,9 @@ function createRouter({skills, flows, discovery}) {
     const words = tokenize([id,s.title,s.indonesian,...s.aliases,s.purpose,s.contextId,s.benefit,s.inputs,s.check].join(' '))
     const freq = new Map()
     for(const word of words) freq.set(word,(freq.get(word)||0)+1)
-    return {id, freq, length:words.length}
+    const names=new Set(tokenize([id,s.title,s.indonesian,...s.aliases].join(' ')))
+    const topic=new Set(tokenize(s.purpose+' '+s.contextId))
+    return {id, freq, names, topic, length:words.length}
   })
   const mean = docs.reduce((a,d)=>a+d.length,0)/docs.length
   const df = new Map()
@@ -72,9 +75,14 @@ function createRouter({skills, flows, discovery}) {
     const words = [...new Set(tokenize(query))]
     if(words.length<3) return []
     const rows=[]
-    for (const {id,freq,length} of docs) {
+    for (const {id,freq,names,topic,length} of docs) {
       const hits = words.filter(w=>freq.has(w))
       if (hits.length<2 || !hits.some(w=>df.get(w)<=4)) continue
+      // Two incidental words from input or check instructions are weak
+      // evidence. Require two distinctive terms or a named task with
+      // both terms in the task description. This never selects a guide.
+      if (hits.length===2 && !hits.every(w=>df.get(w)<=4) &&
+          !(hits.every(w=>topic.has(w)) && hits.some(w=>names.has(w)))) continue
       const score = hits.reduce((v,w)=>{
         const tf=freq.get(w)
         const idf=Math.log(1+(docs.length-df.get(w)+0.5)/(df.get(w)+0.5))
@@ -209,7 +217,8 @@ function createRouter({skills, flows, discovery}) {
     const bySource = keys.filter(id=>sources[id].includes(query))
     if(!removed.length && !advisory && bySource.length)
       return {matches:bySource, guides:[], workflows:[]}
-    const scores = signals(words)
+    const signalStrength = signals(words)
+    const scores = new Map(signalStrength)
     for(const id of keys) {
       for(const cue of discovery.cues[id]) {
         if(words.includes(' '+cue+' ')) scores.set(id,Math.max(scores.get(id)||0,cue.split(' ').length))
@@ -233,7 +242,16 @@ function createRouter({skills, flows, discovery}) {
       .sort((a,b)=>scores.get(b)-scores.get(a) || (a<b?-1:1))
     const allowed = guides.filter(id=>!barred.has(id))
     const limited = removed.length || advisory
-    if (limited && workflows.length) return {matches:allowed, guides:advisory ? [] : allowed, workflows:[]}
+    if (limited && workflows.length) {
+      // A blocked workflow may still name a clear deliverable. Only surface
+      // a single allowed stage supported by three distinct cue groups.
+      // Never expand the workflow or auto-select the stage.
+      if(!advisory && !allowed.length) {
+        const standalone=nearby.filter(id=>route.includes(id) && (signalStrength.get(id)||0)>=3)
+        if(standalone.length===1) return {matches:standalone,guides:[],workflows:[]}
+      }
+      return {matches:allowed, guides:advisory ? [] : allowed, workflows:[]}
+    }
     const exactPhrase = selected.some(x=>x.phrase===query)
     // A full public name always wins. For longer briefs a more specific
     // combination can outrank a nested fragment, without auto-selection.

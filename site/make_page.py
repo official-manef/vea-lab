@@ -33,10 +33,10 @@ def setup():
         return '<h2>Pakai dari komputermu</h2><p>Server online untuk umum belum dibuka.</p>' + local
     if not re.fullmatch(r'https://[a-z0-9.-]+(?:/[a-z0-9/-]*)?', MAKE_URL):
         raise ValueError('Use the HTTPS address of the server')
-    return ('<h2>Pakai di aplikasi AI-mu</h2><p>Tidak ada yang perlu dipasang.</p><ol><li>Tambahkan alamat ini sebagai konektor MCP. '
+    return ('<h2>Pakai di aplikasi AI-mu</h2><p>Konektor publik ini menerima isi dokumen tanpa login. Tautan hasil memuat data yang dapat dibaca kembali tanpa batas waktu bawaan.</p><ol><li>Tambahkan alamat ini sebagai konektor MCP. '
             'Di Claude, buka Settings, lalu Connectors.' + command('alamat', MAKE_URL) + '</li>' + ask
-            + '<p>Server ini masih uji coba dan belum punya login. VEA tidak menyimpan filemu. Isinya ada di dalam tautan, jadi siapa pun yang punya '
-            'tautannya bisa membukanya. Untuk data rahasia, pakai cara di bawah.</p>'
+            + '<p>Jangan kirim rahasia, data pribadi atau nomor rekening. Membuka tautan mengirim ulang data ke server. '
+            'Untuk dokumen privat, gunakan CLI offline di lingkungan yang disetujui. Periksa juga kebijakan aplikasi AI yang kamu pakai.</p>'
             '<details class="local"><summary>Jalankan di komputermu sendiri</summary>' + local + '</details>')
 
 

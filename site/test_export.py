@@ -114,6 +114,8 @@ assert home.count('<vea-sources>') == 1
 directory=embedded(home,'<script type="application/json" id="directory">')
 assert set(directory['skills']) == set(texts) == set(studio['db'])
 assert len(directory['flows']) == 13
+assert directory['revision'] == CORE_REVISION
+assert set(directory['skills']) == {k for k,s in directory['skills'].items() if s['evidence']['gap'] and s['contextId']}
 manifest=(out/'agent.md').read_text()
 assert 'audit security' in manifest and 'audit keamanan' in manifest
 assert '/skills/memory.md' not in manifest
@@ -222,7 +224,7 @@ print('Skill source pins, local thumbnails and bylines verified')
 text = re.sub(r'<[^>]+>', '', home)
 rights = [r['registry_rights'] for r in audit if r['type'] != 'prompt'] if 'type' in audit[0] else [r[3] for r in refs if r[0] != 'prompt']
 used = {(o, r) for i in directory['skills'].values() for o, r, _ in i['repos']}
-for claim in (f'{len(refs)} sources', f'{len(used)} repositories supply the {len(texts)} public guides',
+for claim in (f'{len(used)} source repos', f'{len(refs)} sources indexed', f'{len(used)} repositories supply the {len(texts)} public guides',
               f"{rights.count('permitted_adapt')} entries allow adaptation"):
     assert claim in text, claim
 assert all(flow['example']['en'] and flow['example']['id'] and flow['example']['check'] for flow in directory['flows'].values())

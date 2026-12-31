@@ -3,8 +3,8 @@
   "title": "Study 01 - Workflow routing",
   "shortTitle": "Routing",
   "kind": "comparative",
-  "question": "How do five routing and skill-loading approaches compare on ten synthetic tasks for task passes, prompt size, exact routing and total tokens?",
-  "summary": "Study 01 old model study: five approaches on ten synthetic tasks with one model (DeepSeek V4.1 Flash 1214) and one run per task-arm. Published aggregates: No skill 8/10 passed, 454.9 prompt bytes, N/A exact matches, 5,823.6 total tokens/task; Description proxy 9, 4,079.5, 9, 13,998.3; All eight skills 9, 27,822.9, N/A, 11,745.7; Original router 8, 3,399.7, 8, 12,918.3; Phrase prototype 7, 2,938.1, 4, 7,413.2. Sample cannot establish a general winner or cross-model parity.",
+  "question": "How do five routing and skill-loading approaches compare on ten synthetic tasks for task passes, final task prompt size, exact routing and total tokens?",
+  "summary": "Study 01 old model study: five approaches on ten synthetic tasks with one model (DeepSeek V4.1 Flash 1214) and one run per task-arm. Published aggregates: No skill 8/10 passed, 454.9 final task prompt bytes, N/A exact matches, 5,823.6 total tokens/task; Description proxy 9, 4,079.5, 9, 13,998.3; All eight skills 9, 27,822.9, N/A, 11,745.7; Original router 8, 3,399.7, 8, 12,918.3; Phrase prototype 7, 2,938.1, 4, 7,413.2. Sample cannot establish a general winner or cross-model parity.",
   "veaVersion": "2.0.0",
   "guideVersion": "2.0.0",
   "rubricVersion": "evals/comparative/rubric.py @ 98ea50e (published Study 01 aggregate snapshot)",
@@ -12,7 +12,7 @@
   "measuredAt": null,
   "publishedAt": "2026-12-16",
   "protocol": "Historical Study 01 comparative experiment: ten synthetic tasks across eight workflows, one model profile (DeepSeek V4.1 Flash 1214), five approaches (no skill, description proxy, all eight skills, original legacy router with AI evidence, phrase prototype pinned to product snapshot 28f5ac0), one run per task-arm, behavior rubric separate from routing exact-match count. Aggregates come from site/study.json and README 'What changed after testing'; per-task observations are not available in this public summary.",
-  "unit": "ten synthetic tasks per approach; published arm aggregates (mean prompt bytes and mean total tokens per task across all runtime calls); no per-task observation rows.",
+  "unit": "Each approach ran ten synthetic tasks. Prompt bytes measure the final task call only. Token counts include all calls per task, including selection and evidence gathering. The board shows means across ten tasks.",
   "validity": {
     "label": "Pilot",
     "requires": [
@@ -46,7 +46,7 @@
   "limits": [
     "Ten synthetic tasks, one model, one run per task-arm; cannot establish a general winner or cross-model parity.",
     "README table sums all runtime calls per task, including selection, while the original table averages per call; the two bases must not be mixed.",
-    "No per-task observations are available in the public summary; only published aggregates exist and none are synthesized.",
+    "The board uses published aggregates. Sanitized task records in evals/comparative/results/live-all.json allow the call-level totals to be checked.",
     "Fixed approaches (No skill, All eight skills) have no routing selection, so exactMatches is null (N/A), not zero.",
     "Description proxy is a proxy, not a real platform router; phrase prototype scores describe the pinned experiment, not the final CLI or a native client."
   ],
@@ -68,14 +68,14 @@
     },
     {
       "id": "promptBytes",
-      "label": "Mean prompt bytes",
+      "label": "Mean final task prompt bytes",
       "unit": "bytes",
       "direction": "lower",
       "precision": 1,
       "selectable": true,
       "deltaMode": "relative-percent",
-      "denominator": "mean per task prompt bytes (published aggregate)",
-      "aggregation": "published mean task prompt bytes per approach",
+      "denominator": "10 final task calls per approach",
+      "aggregation": "mean prompt bytes for the final task call only, excluding selection and evidence calls",
       "missing": "N/A",
       "comparability": "same tasks and model; different approaches include different prompt content; descriptive only",
       "basis": "observed"
@@ -310,7 +310,7 @@
     "Five approaches from site/study.json: no-skill, description-proxy, all-eight, original-router, phrase-prototype.",
     "Published aggregates are kept exactly: exactMatches is null for No skill and All eight skills with a missingReasons entry; never treated as zero.",
     "README table sums all runtime calls per task, including selection; the original table averages per call. Totals per task and per-call averages are different bases.",
-    "No per-task observations are available; no observations were synthesized from aggregates.",
+    "The board has no per-task rows. The underlying sanitized records are separate from these aggregates.",
     "Phrase-based prototype selected the intended set on 4/10 tasks; description proxy matched 9/10 but required an extra model call; VEA now favors native discovery or explicit skill IDs.",
     "Sample cannot establish a general winner or cross-model parity; keep Study 01 separate from model ranking."
   ],

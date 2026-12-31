@@ -151,6 +151,43 @@ async function checkCardActions(){
     for(const type of ['keyDown','keyUp'])await cdp('Input.dispatchKeyEvent',{type,key:'Escape',code:'Escape',windowsVirtualKeyCode:27})
     await until(()=>evaluate(`document.activeElement===document.querySelector('${copy}')`),'focus after Escape')
   } finally {await evaluate("delete navigator.clipboard.writeText")}
+  await evaluate("document.querySelector('.examples button:last-child').click()")
+  assert.ok(await evaluate("document.querySelector('#route button').getClientRects().length"))
+  await evaluate("document.querySelector('article[data-skill=vea-sales-discovery] .add').click()")
+  assert.ok(await evaluate("!document.querySelector('#selection').hidden"))
+  await evaluate("document.querySelector('#task').value='Prepare a proposal without buyer discovery'; document.querySelector('#task').dispatchEvent(new Event('input'))")
+  assert.ok(await evaluate("document.querySelector('#suggest').innerText.includes('Workflows are hidden from search suggestions.')"))
+  assert.ok(await evaluate("!document.querySelector('article[data-skill]:not([hidden])')"))
+  assert.ok(await evaluate("!document.querySelector('#suggest button')"))
+  assert.ok(await evaluate("document.querySelector('#workflows').getClientRects().length>0"))
+  assert.ok(await evaluate("document.querySelector('#recipes').hidden && document.querySelector('#selection').hidden"))
+  await evaluate("document.querySelector('#task').value='Buat website tanpa frontend'; document.querySelector('#task').dispatchEvent(new Event('input'))")
+  assert.ok(await evaluate("['.try .command','.examples','#route','#route button'].every(s=>!document.querySelector(s).getClientRects().length)"))
+  assert.ok(await evaluate("document.querySelector('#try-limits').getClientRects().length && document.querySelector('.try .zip').getClientRects().length"))
+  await evaluate("document.querySelector('#route button').click()")
+  assert.equal(await evaluate("document.querySelector('dialog').open"),false)
+  for (const path of ['#workflows/website','#skills/vea-code-frontend']) {
+    await evaluate(`history.replaceState(null,'','${path}');dispatchEvent(new HashChangeEvent('hashchange'))`)
+    assert.equal(await evaluate("document.querySelector('dialog').open"),false)
+  }
+  await evaluate("document.querySelector('#task').value='Write a customer reply, skip ticket triage'; document.querySelector('#task').dispatchEvent(new Event('input'))")
+  assert.ok(await evaluate("document.querySelector('article[data-skill=vea-support-reply]:not([hidden])') && !document.querySelector('article[data-skill=vea-support-triage]:not([hidden])')"))
+  assert.ok(await evaluate("Array.from(document.querySelectorAll('#rows .add')).every(el=>el.hidden)"))
+  await evaluate("document.querySelector('#task').value='Saya tidak tahu cara melakukan audit UI'; document.querySelector('#task').dispatchEvent(new Event('input'))")
+  assert.ok(await evaluate("document.querySelector('#suggest').innerText.includes('Add any limits in chat.')"))
+  assert.ok(await evaluate("!document.querySelector('#suggest button')"))
+  assert.ok(await evaluate("document.querySelector('article[data-skill=ui-audit]:not([hidden])')"))
+  await evaluate("document.querySelector('#task').value=''; document.querySelector('#task').dispatchEvent(new Event('input'))")
+  assert.ok(await evaluate("!document.querySelector('#recipes').hidden && !document.querySelector('#selection').hidden"))
+  assert.ok(await evaluate("['.try .command','.examples','#route','#route button'].every(s=>document.querySelector(s).getClientRects().length)"))
+  for (const path of ['#workflows/website','#skills/vea-code-frontend']) {
+    await evaluate(`history.replaceState(null,'','${path}');dispatchEvent(new HashChangeEvent('hashchange'))`)
+    assert.ok(await evaluate("document.querySelector('dialog[open]')?.innerText.includes('Frontend development')"))
+    await evaluate("document.querySelector('dialog').close()")
+  }
+  await evaluate("history.replaceState(null,'',location.pathname)")
+  await evaluate("document.querySelector('#clear').click()")
+  assert.ok(await evaluate("document.querySelector('#selection').hidden"))
 }
 async function capture(name){
   const state=await evaluate(`({width:innerWidth,scroll:document.documentElement.scrollWidth,h1:document.querySelector('h1')?.textContent})`)

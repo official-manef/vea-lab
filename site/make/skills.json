@@ -2,7 +2,7 @@
   "invoice": {
     "name": "Invoice", "file": "PDF", "alt": ["Invoice Studio Senja untuk PT Arunika Kopi dengan total Rp5.300.000 dan sisa Rp4.300.000"],
     "result": "Total {total}, sisa tagihan {amount_due}. Keduanya dihitung oleh kode.",
-    "bring": ["Nama pengirim dan penerima", "Barang atau jasa beserta harganya", "Rekening, DP dan jatuh tempo, kalau ada"],
+    "bring": ["Nama pengirim dan penerima", "Barang atau jasa beserta harganya", "DP dan jatuh tempo, kalau ada. Samarkan nomor rekening."],
     "checks": {
       "arithmetic": "Total di file sama dengan hasil hitung ulang semua item.",
       "stated_total": "Totalnya cocok dengan angka yang kamu sebut, kalau ada.",

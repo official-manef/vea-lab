@@ -31,6 +31,86 @@ for(const [id,s] of Object.entries(directory.skills)) {
     shortIds++
   }
 }
+// BM25 may suggest nearby reading, never a selected guide or workflow.
+for (const query of ['please find inconsistent units in this snapshot',
+                     'look at duplicate values and units']) {
+  const suggestion = route(query)
+  assert.deepEqual(suggestion.guides,[])
+  assert.deepEqual(suggestion.workflows,[])
+  assert.equal(suggestion.matches[0],'vea-data-quality')
+  assert.ok(suggestion.matches.length <= 3)
+}
+assert.deepEqual(route('Ｃｏｄｅ－ｒｅｖｉｅｗ').guides,['code-review'])
+for (const query of ['avoid audit security', 'jangan bikin audit security atau audit UI',
+                     'skip the new video captions', 'tanpa missing values dalam snapshot']) {
+  assert.deepEqual(route(query),{guides:[],workflows:[],matches:[]})
+}
+assert.deepEqual(route('Jangan susun pertanyaan wawancara baru. Audit UI').guides,['ui-audit'])
+assert.deepEqual(route('Without adding subtitles, audit security').guides,['code-review'])
+for (const q of ["don't use Requirements, grill me", 'audit security without using code-review',
+                 'Do not use code-review, audit security', 'audit UI, jangan gunakan ui-audit',
+                 'I do not need SEO', 'Buat website tanpa frontend', 'Prepare a proposal without buyer discovery']) {
+  assert.deepEqual(route(q),{guides:[],workflows:[],matches:[]},q)
+}
+// Constrained fallback must not leak an excluded guide at any depth.
+assert.deepEqual(Object.keys(directory.discovery.veto).sort(),Object.keys(directory.skills).sort())
+assert.equal(directory.discovery.hints.some(([id])=>!directory.skills[id]),false)
+for (const [id,skill] of Object.entries(directory.skills)) {
+  for(const token of new Set([id,id.replace(/^vea-/,''),...skill.aliases,skill.title,skill.indonesian])) {
+    for (const query of [id+', skip '+token, 'Skip SEO, '+token+' or code-review for this task',
+                         'Skip SEO, code-review or '+token+' for this task',
+                         token+' and SEO are out of scope','SEO dan '+token+' di luar cakupan.']) {
+      const result=route(query)
+      assert.ok(![...result.matches,...result.guides].includes(id),query+' leaked '+id)
+      assert.deepEqual(result.workflows,[],query)
+    }
+  }
+}
+for (const [q,first,banned] of [
+  ['Write a customer reply, skip ticket triage','vea-support-reply','vea-support-triage'],
+  ['Periksa kode, nggak usah mengubah frontend','code-review','vea-code-frontend'],
+  ['Compare the costs and scope in the quote, no buyer discovery','vea-sales-proposal','vea-sales-discovery'],
+  ['Periksa tabel untuk duplikasi, jangan tampilkan grafik','vea-data-quality','vea-data-chart'],
+  ['Audit security. Leave the SEO checks out','code-review','vea-growth-seo'],
+]) {
+  const r=route(q)
+  assert.equal(r.matches[0],first,q)
+  assert.ok(!r.guides.includes(banned) && !r.matches.includes(banned),q)
+  assert.deepEqual(r.workflows,[])
+}
+assert.deepEqual(route('Skip SEO, review kode').guides,['code-review'])
+assert.ok(route('review code, skip vea-code-ui-audit').matches.includes('code-review'))
+for (const q of ['Audit UI, skip vea-design-audit',
+                 'Audit UI, skip code-review and ui-audit please',
+                 'Audit UI. No SEO, ui-audit or code-review.',
+                 'Do not use ui-audit, memory and code-review',
+                 'Do not use code-review, UI audit',
+                 'Skip SEO, ticket triage and code-review',
+                 'Jangan SEO, triase tiket dan memori',
+                 'Skip SEO, ticket triage and memory',
+                 'No SEO, video captions or memory',
+                 'Skip SEO, code-review or the memory skill',
+                 'Skip SEO, video captions or motion graphics',
+                 'No SEO, code-review or the UI audit skill',
+                 'Jangan gunakan SEO, grafis gerak atau prioritas tiket dulu',
+                 'Skip code-review, UI audit and SEO',
+                 'Jangan pilih UI audit, video caption, atau code review',
+                 'ga  usah code-review', 'Don‘t use code-review',
+                 'No SEO, “memory” and code-review', 'Jangan SEO, memori saya', 'Frontend code, omit vea-code-web',
+                 'Use requirements, skip /grill-me']) {
+  assert.deepEqual(route(q),{guides:[],matches:[],workflows:[]},q)
+}
+for (const [q,banned] of [
+  ['Check this UI. Frontend is outside the scope.','vea-code-frontend'],
+  ['Audit UI. Hold frontend until approval.','vea-code-frontend'],
+  ['Alih-alih membuat subtitle, audit video.','vea-video-caption'],
+  ['Skrip video tidak boleh disunting. Cek suara.','vea-video-script'],
+  ['Lesson plan already done, do not repeat it. Prepare a quiz.','vea-education-lesson'],
+]) {
+  const r=route(q)
+  assert.ok(!r.guides.includes(banned) && !r.matches.includes(banned),q)
+  assert.deepEqual(r.workflows,[])
+}
 const entries=manifest.split('## Workflows\n')[1].split('## Public skills')[0].split('\n- ')
 for(const [key,flow] of Object.entries(directory.flows)) {
   const order=flow.stages.map(stage=>stage.join(' + ')).join(' → ')
@@ -106,6 +186,8 @@ for (const [q,guides] of [
 assert.equal(route('memory').matches.length,0)
 assert.deepEqual(route('memori').matches,[])
 assert.deepEqual(route('/grill-me').guides,['requirements'])
+assert.deepEqual(route('/grill-me, no questions'),{matches:[], guides:[], workflows:[]})
+assert.deepEqual(route('grill me, skip SEO'),{matches:[], guides:[], workflows:[]})
 assert.deepEqual(route('do not grill me').guides,[])
 assert.deepEqual(route('grill chicken').guides,[])
 assert.ok(read('skills/requirements/references/grill-me.md').includes('Grill Me'))
@@ -183,3 +265,88 @@ for(const name of ['index',...pages]){
   assert.ok(!/lab\.html|\/planner\b/.test(html),name)
 }
 console.log('Clean routes, redirects, canonical links and VEA repository links verified.')
+
+for (const [q,banned] of [
+  ['Audit UI, omit ui-audit',['ui-audit']],
+  ['Jangan gunakan code-review, ui-audit, atau video-caption.',
+    ['code-review','ui-audit','vea-video-caption']],
+  ['Skip code-review, ui-audit and video-motion',['code-review','ui-audit','vea-video-motion']],
+  ["Don't forget to skip code-review",['code-review']],
+  ['How can we avoid code-review?', ['code-review']],
+]) {
+  const hit=route(q)
+  assert.deepEqual(hit.workflows,[],q)
+  assert.ok([...hit.guides,...hit.matches].every(id=>!banned.includes(id)),q)
+}
+for(const [q,key] of [
+  ['Saya tidak tahu cara melakukan audit UI','ui-audit'],
+  ['Do not forget the code review','code-review'],
+  ['How can we avoid duplicate values?','vea-data-quality'],
+  ['Validasi tabel supaya tidak ada duplikat','vea-data-quality'],
+]) {
+  const hit=route(q)
+  assert.equal(hit.matches[0],key,q)
+  assert.deepEqual(hit.guides,[],q)
+  assert.deepEqual(hit.workflows,[],q)
+}
+
+for (const q of ['No SEO, ticket triage or buyer discovery',
+                 'Do not use SEO, UI audit or code-review for this task',
+                 'Jangan SEO, triase tiket dan memori',
+                 'Memory, SEO and code-review are out of scope',
+                 'Accessibility is out of scope']) {
+  assert.deepEqual(route(q),{guides:[],workflows:[],matches:[]},q)
+}
+for (const [q,wanted] of [
+  ['SEO dan frontend di luar lingkup. Audit UI','ui-audit'],
+  ['Frontend and SEO are out of scope. Audit UI','ui-audit'],
+  ['Review kode yang sudah ada, jangan pake SEO','code-review'],
+  ['Postpone SEO and review code','code-review'],
+]) {
+  const hit=route(q)
+  assert.deepEqual(hit.matches,[wanted],q)
+  assert.ok(hit.guides.every(id=>id===wanted),q)
+  assert.deepEqual(hit.workflows,[],q)
+}
+
+// A paired hint may change discovery, never authorize a workflow.
+for(const [q,expected] of [
+  ["Perjelas artikel tentang etika kerja", "clear-writing"],
+  ["Simplify a draft about city zoning", "clear-writing"],
+  ["Prepare questions for talking to new neighbors", "vea-research-interview"],
+  ["Saya akan berbincang dengan petani. Siapkan pertanyaan.", "vea-research-interview"],
+  ["Rombak aplikasi lama, purwarupa HTML saja", "reincarnation"],
+  ["Reimagine the design of our site, HTML prototype only", "reincarnation"],
+]) {
+  const result=route(q)
+  assert.equal(result.matches[0],expected,q)
+  assert.deepEqual(result.workflows,[],q)
+  if(expected==='reincarnation') assert.ok(!result.matches.includes('vea-code-frontend'),q)
+}
+
+for(const q of [
+  'Buat website, prototipe HTML saja',
+  'Redesign a website, HTML prototype only',
+  'Prototype-only HTML for the existing site with three visual directions',
+  'Explore design directions for the current site, standalone HTML prototype only',
+  'Reincarnation HTML prototype only, skip vea-code-frontend',
+]) {
+  const hit=route(q)
+  assert.deepEqual(hit.workflows,[],q)
+  assert.ok(![...hit.guides,...hit.matches].includes('vea-code-frontend'),q)
+}
+assert.ok(route('Reincarnation HTML prototype only, use frontend').matches.includes('vea-code-frontend'))
+
+for(const [q,id] of [
+  ['Buat video. Lewati penyuntingan.','vea-video-edit'],
+  ['Audit UI. Naskah video jangan dibuat.','vea-video-script'],
+  ['Periksa kode. Desain antarmuka tidak usah diubah.','vea-design-ui'],
+  ['Prepare a teaching rubric. Keep sales discovery out of this.','vea-sales-discovery'],
+  ['Check duplicate rows. Leave interface design for later.','vea-design-ui'],
+  ['Review code. Set sales discovery aside.','vea-sales-discovery'],
+  ['Audit UI. Save code review for later.','code-review'],
+]) {
+  const hit=route(q)
+  assert.deepEqual(hit.workflows,[],q)
+  assert.ok(![...hit.guides,...hit.matches].includes(id),q)
+}

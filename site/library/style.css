@@ -6,7 +6,7 @@ h1{font-size:clamp(44px,4.6vw,68px);max-width:9em;text-wrap:balance;line-height:
 h2{font-size:32px}
 h3{font-size:23px;letter-spacing:-.02em;line-height:1.17}
 .intro>div:first-child p{font-size:17px;line-height:1.55;max-width:545px;margin:12px 0 21px;text-wrap:pretty}
-.numbers{gap:24px}
+.numbers{gap:12px 22px;flex-wrap:wrap}
 .numbers a{color:var(--muted);display:flex;align-items:baseline;gap:6px}
 .numbers b{font:500 23px/1 var(--serif);color:var(--ink)}
 .try,article,dialog,#recipes button,#suggest,#empty{border:1px solid #e6e1db;border-radius:12px;background:white}

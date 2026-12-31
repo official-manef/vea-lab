@@ -36,14 +36,23 @@
 
 ### Code checks for a reviewed build
 
-These commands create temporary fixtures. Synthetic outputs must never enter published evidence. Run from the Lab root with the reviewed core at `../vea`.
+Use two clean Core checkouts. [Field 1.1](field_v1/README.md) uses
+[`d631daa9`](https://github.com/rahmanef63/vea/tree/d631daa9f0f5d4dc1aaa4885b62f990d4edef2f1)
+at `../vea`. The separate [retrieval comparison](controls/README.md) uses
+[`62c1e9a`](https://github.com/rahmanef63/vea/tree/62c1e9ac3f6abcb9c2b65c82680826c7d9690f8e)
+at `../vea-search`. Both have the frozen graph. Only the second has the bilingual search fixtures.
+Later releases can report the same version with a different graph. Keep the digest check in place.
+Run from the Lab root. These commands use synthetic fixtures and supply no model scores.
+
+If `../vea` already points at the Field revision and contains the retrieval commit, create the
+second checkout once with `git -C ../vea worktree add --detach ../vea-search 62c1e9ac3f6abcb9c2b65c82680826c7d9690f8e`.
 
 ```sh
 python3 evals/field_v1/test_bench.py ../vea
 python3 evals/field_v1/test_verify_output.py
 python3 evals/field_v1/test_compare.py
 python3 evals/controls/test_controls.py ../vea
-python3 evals/controls/test_retrieval.py ../vea
+python3 evals/controls/test_retrieval.py ../vea-search
 python3 evals/calibration/test_calibrate.py ../vea
 python3 evals/partner/test_pilot.py
 ```

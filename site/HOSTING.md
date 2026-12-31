@@ -1,12 +1,23 @@
 # Hosted site checks
 
+The canonical site uses Cloudflare Workers. The commands here build and test static assets and legacy Vercel-compatible handlers. They do not deploy or reconstruct the active Worker adapter. Before a release compare the adapter, bindings, current version and rollback version against Cloudflare. Never serve the runtime or API source as public assets. Treat the analytics section below as an optional test configuration. The production check on 2026-12-29 UTC found the separate GA relay disabled and an edge-injected Cloudflare Insights script. Neither a click nor a script tag proves receipt.
+
 The [offline export](../README.md#how-the-site-is-built) embeds its fonts and has no analytics code. The Vercel build tests that export, then changes only the hosted copy. Three committed WOFF2 fonts move to same-origin URLs named by SHA-256. The build reverses each substitution in memory and checks the bytes. Each hosted page preloads its three fonts with anonymous CORS and an explicit no-referrer policy before the inline font rules. This keeps query strings out of font requests in Chromium. Only hashed font paths receive immutable caching. Keep avatars inline and leave the file viewer untouched.
 
 ## Analytics controls
 
-A production build reads the public `VEA_GA4_MEASUREMENT_ID` variable. An absent value leaves analytics out. A different stream or malformed value fails the build. Before reviewing a new stream digest in `analytics.py`, verify that Enhanced Measurement, Google Signals, advertising, user-provided data collection and linked tags are off. To remove analytics, unset the production variable and rebuild under the normal release process. Previews and standalone packages ignore the variable.
+These controls apply to the optional Google Analytics integration in the
+hosted build. The Cloudflare edge can add its own Web Analytics beacon after
+the Worker serves a page. We observed the Cloudflare Insights script on the
+public home page on 2026-12-31. An offline export cannot verify edge settings
+or prove that requests were sent. Check the live HTML and browser network
+log separately, without submitting user data. Keep test runs isolated from
+analytics endpoints. Never describe an absent Google tag as proof that the
+site makes no third-party requests.
 
-On the canonical host, visitors can allow, decline or turn off analytics in the footer. The choice uses local browser storage. With no choice or unavailable storage, the tag stays off. After opt-in the page loads a sandboxed HTML file from `https://vea-lab.vercel.app/vea-assets/measure.html`, the separate default origin on the same production project. Keep this alias on the same release as the canonical site. Requests omit the referrer. Only a direct message from the canonical parent and an approved page key can start the SDK. The script maps each key to constant metadata. It cannot access the host DOM or its cookies.
+A production build reads the public `VEA_GA4_MEASUREMENT_ID` variable. An absent value leaves Google Analytics out. A different stream or malformed value fails the build. Before reviewing a new stream digest in `analytics.py`, verify that Enhanced Measurement, Google Signals, advertising, user-provided data collection and linked tags are off. To remove analytics, unset the production variable and rebuild under the normal release process. Previews and standalone packages ignore the variable.
+
+When this integration is enabled, visitors can allow, decline or turn off Google Analytics in the footer. The choice uses local browser storage. With no choice or unavailable storage, the tag stays off. After opt-in the page loads a sandboxed HTML file from `https://vea-lab.vercel.app/vea-assets/measure.html`, the separate default origin on the same production project. Keep this alias on the same release as the canonical site. Requests omit the referrer. Only a direct message from the canonical parent and an approved page key can start the SDK. The script maps each key to constant metadata. It cannot access the host DOM or its cookies.
 
 The tag uses session cookies partitioned by the browser. Browsers that block storage or the tag may be absent from reports. Withdrawal disables requests, clears the two analytics cookies and removes the frame. The page sets `send_page_view` to false globally before initialization and again in the stream configuration. This prevents a second view for the frame. GA can estimate country and city. Source attribution is limited because raw referrers, search parameters and fragments stay out of the payload.
 

@@ -32,7 +32,11 @@ function board(id,title,tab,ico,study,unit,desc,note,rows,opts={}){
  rows.forEach((r,i)=>{r.i=i;r.key=id+'-'+i;r.board=id;r.rank=rows.findIndex(x=>x.val===r.val)+1})
  arr.push(b);dict[id]=b
 }
-board('overall','Three-file pilot','Overall','overall','three-files','Checks','How many checks did each set of files pass?','One run per task and condition. The 15 checks cover HTML, JSON and SRT. Ties share a place.',list(files),{task:'',cap:15})
+function delivered(condition){
+ const trials=runs.filter(o=>variant(files,o.variantId).condition===condition)
+ return trials.filter(o=>o.checksPassed===o.checksTotal).length+'/'+trials.length
+}
+board('overall','Three-file pilot','Overall','overall','three-files','Checks','How many checks did each set of files pass?',`All checks passed on ${delivered('plain')} plain files and ${delivered('guide')} guided files. One run per task and condition. Ties share a place.`,list(files),{task:'',cap:15})
 board('guides','Guide diagnostic','Guide Selection','book-open-check','guides','Correct','Which workflow guide did the model choose?','48 questions per condition. The primary results include six invalid answers in one DeepSeek 1017 batch.',list(S.guides),{cap:48})
 function rona(k){
  return list(S.rona).map(r=>({...r,secs:r.obs[0].elapsedMs/1000,tokens:r.obs[0].volume,val:k==='time'?r.obs[0].elapsedMs/1000:r.obs[0].volume,max:null}))
@@ -41,7 +45,7 @@ const ronaNote='RONA website pilot, one run per condition. All pages passed 4/4 
 board('time','RONA website time','RONA Time','clock-3','rona','Seconds','How long did the booking page take?',ronaNote,rona('time'),{dp:2,lower:true})
 board('tokens','RONA token use','RONA Tokens','coins','rona','Tokens','How many tokens did each run use?',ronaNote,rona('tokens'),{lower:true})
 for(const [id,label] of Object.entries(tasks))board(id,label+' pilot',label,taskIcons[id],'three-files','Checks',({form:'Did the signup page meet the HTML brief?',funnel:'Were the funnel counts and rate correct?',captions:'Did the captions match the exact SRT contract?'})[id],'Five static checks on one '+label+' per condition. Select a result to inspect the original output.',list(files,id),{task:id,cap:5})
-board('routing','Workflow routing','Routing','route','routing','Tasks','How many of ten tasks passed?','One model, five approaches, ten synthetic tasks per approach. Each token count is an average per task.',S.routing.agg.map(a=>({id:a.variantId,name:variant(S.routing,a.variantId).label,icon:'deepseek',arm:'DeepSeek 1214',val:a.values.tasksPassed,max:10,tokens:a.values.totalTokens,size:a.values.promptBytes,values:a.values,missing:a.missingReasons})),{cap:10})
+board('routing','Workflow routing','Routing','route','routing','Tasks','How many of ten tasks passed?','One model, five approaches, ten synthetic tasks each. Mean tokens include all calls. Mean prompt bytes exclude selection and evidence calls.',S.routing.agg.map(a=>({id:a.variantId,name:variant(S.routing,a.variantId).label,icon:'deepseek',arm:'DeepSeek 1214',val:a.values.tasksPassed,max:10,tokens:a.values.totalTokens,size:a.values.promptBytes,values:a.values,missing:a.missingReasons})),{cap:10})
 board('mcp','MCP traffic','MCP Traffic','network','mcp','Calls','How many calls did each transport use?','Thirteen offline recipes per transport. Calls and serialized bytes measure traffic only.',S.mcp.variants.map((v,i)=>{let obs=S.mcp.agg.filter(o=>o.variantId===v.id);return {id:v.id,name:['Classic MCP','Single stage','2,400-token window'][i],arm:'13 recipes',icon:['boxes','network','workflow'][i],val:sum(obs,o=>o.values.calls),size:sum(obs,o=>o.values.bytes),obs}}),{lower:true})
 board('planner','Planner replay','Planner','workflow','planner','Stages','How many stages are in each recipe?','Each recipe was replayed ten times. All 130 replays matched. Stage counts describe the recipes, not their quality.',S.planner.summary.cases.map((x,i)=>({name:x.recipeId[0].toUpperCase()+x.recipeId.slice(1),id:x.recipeId,icon:['app-window','film','captions','terminal','book-open','files'][i%6],arm:x.skills+' skills',val:x.stages,tokens:x.estimatedTokens,size:x.skills})),{noRank:true})
 const getRow=key=>{let [id,i]=key.split('-');return dict[id].rows[+i]}
@@ -144,7 +148,7 @@ function sideStat(b,r){
  if(b.id==='guides')return ['vs. plain',delta(r)]
  if(b.id==='time')return ['Tokens',num(r.tokens)]
  if(b.id==='tokens')return ['Seconds',num(r.secs,2)]
- if(b.id==='routing')return ['Tokens',num(r.tokens,1)]
+ if(b.id==='routing')return ['Tokens/task',num(r.tokens,1)]
  if(b.id==='planner')return ['Skills',r.size]
  return ['Bytes',num(r.size)]
 }
@@ -152,7 +156,7 @@ function table(b,rows,mini=false){
  return `<div class="${rows.length>8||mini?'compact':''}"><div class="smallTitle mono"><span>${b.noRank?'Recipe':b.rows[0].model?'Model · condition':'Approach'}</span><span>${b.unit}</span><span>${sideStat(b,rows[0])[0]}</span></div>${rows.map(r=>action('row:'+r.key,rowName(r,16,!!r.model)+`<b>${value(r)}</b><span>${sideStat(b,r)[1]}</span>`,'scoreRow',scoreLabel(r),'data-key="'+r.key+'"')).join('')}</div>`
 }
 function openBoardLink(b){return `<a class="ghost" href="#board/${b.id}">View Leaderboard</a>`}
-const metricOptions=(b)=>b.study===files?[['Output length in characters','Chars',r=>r.size],['UTF-8 output size in bytes','Bytes',r=>sum(r.obs,o=>new TextEncoder().encode(o.text).length)]]:b.study===S.rona?[['Elapsed time in seconds','Time',r=>r.secs],['Tokens including cache reads','Tokens',r=>r.tokens]]:b.id==='guides'?[['Number of questions missed','Misses',r=>48-r.val],['Correct without a guide','Plain',r=>ref(r).val]]:b.id==='planner'?[['Estimated tokens','Tokens',r=>r.tokens],['Skills per recipe','Skills',r=>r.size]]:b.id==='routing'?[['Tokens per task','Tokens',r=>r.tokens],['Prompt size in bytes','Bytes',r=>r.size]]:[['Total serialized bytes','Bytes',r=>r.size]]
+const metricOptions=(b)=>b.study===files?[['Output length in characters','Chars',r=>r.size],['UTF-8 output size in bytes','Bytes',r=>sum(r.obs,o=>new TextEncoder().encode(o.text).length)]]:b.study===S.rona?[['Elapsed time in seconds','Time',r=>r.secs],['Tokens including cache reads','Tokens',r=>r.tokens]]:b.id==='guides'?[['Number of questions missed','Misses',r=>48-r.val],['Correct without a guide','Plain',r=>ref(r).val]]:b.id==='planner'?[['Estimated tokens','Tokens',r=>r.tokens],['Skills per recipe','Skills',r=>r.size]]:b.id==='routing'?[['Mean tokens per task, all calls','Tokens',r=>r.tokens],['Mean final task prompt bytes','Bytes',r=>r.size]]:[['Total serialized bytes','Bytes',r=>r.size]]
 function plot(b,rows){
  let metrics=metricOptions(b),[label,opt,xfn]=metrics[axis]||metrics[0],yfn=r=>b.id==='time'?r.tokens:b.id==='tokens'?r.secs:r.val
  if(b.study===S.rona)yfn=axis===0?r=>r.tokens:r=>r.secs
@@ -323,7 +327,7 @@ function details(key){
  if(b.id==='routing'){
    const matches=r.values.exactMatches
    const exact=matches!==null?matches+' exact matches':r.missing.exactMatches?.startsWith('not applicable')?'Exact matches do not apply to fixed methods':'Exact match count unavailable'
-   data=`<p>${num(r.tokens,1)} tokens per task · ${num(r.size,1)} prompt bytes per task · ${exact}</p>`
+   data=`<p>${num(r.tokens,1)} tokens per task · ${num(r.size,1)} final task prompt bytes · ${exact}</p>`
  }
  dialog(full(r),score+(v&&!r.base?`<p>Plain result &nbsp; ${value(v)} &nbsp; · &nbsp; Change &nbsp; ${delta(r)}</p>`:'')+`<p>${b.note}</p>${data}<div class="dialogLinks"><a href="#board/${b.id}">View Leaderboard ${icon('arrow-right')}</a><a href="#methodology/${b.study.id}">Methodology ${icon('arrow-right')}</a></div>`,'',b.title+' · '+date(b.study.publishedAt))
 }

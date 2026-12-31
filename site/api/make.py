@@ -54,15 +54,25 @@ class Link:
         return found
 
 
+PRIVACY = (
+    'Use only approved non-sensitive content. Before submission, tell the user that the public service '
+    'receives the document and anyone with the link can recover its contents. Links have no built-in expiry. '
+    'Opening one sends the content back to the service. Never send personal data, secrets or account numbers. '
+    'For private work use an approved offline CLI instead.'
+)
+
+
 def definitions():
     tools = server.definitions()
     for tool in tools:
+        if tool['name'] in ('vea_make', 'vea_revise'):
+            tool['description'] = PRIVACY + ' ' + tool['description']
         if tool['name'] == 'vea_revise':
             tool['inputSchema']['properties']['id'] = dict(type='string', description='The complete file link returned by vea_make.')
     return tools
 
 
-INSTRUCTIONS = server.INSTRUCTIONS + ' Copy the whole file link exactly, as a Markdown link with a short label. It opens a page with the download button.'
+INSTRUCTIONS = PRIVACY + ' ' + server.INSTRUCTIONS + ' Copy the whole file link exactly, as a Markdown link with a short label. It opens a page with the download button.'
 
 
 class handler(BaseHTTPRequestHandler):

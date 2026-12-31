@@ -894,6 +894,30 @@ class ValidBuildTests(unittest.TestCase):
             self.assertNotEqual(bad.returncode, 0)
             self.assertIn("validation failed", bad.stderr.lower())
 
+    def test_routing_bytes_and_tokens_use_different_call_scopes(self):
+        study = json.loads((SITE_DIR / "evidence/routing.json").read_text(encoding="utf-8"))
+        archive = SITE_DIR.parent / "evals/comparative/results/live-all.json"
+        trials = json.loads(archive.read_text(encoding="utf-8"))["trials"]
+        variants = dict(A="no-skill", B="description-proxy", C="all-eight",
+                        D="original-router", E="phrase-prototype")
+        rows = {r["variantId"]: r for r in study["aggregates"]}
+        self.assertEqual(set(rows), set(variants.values()))
+        self.assertEqual(len(trials), 50)
+        labels = {m["id"]: m["label"] for m in study["metrics"]}
+        self.assertIn("final task", labels["promptBytes"].lower())
+        for arm, name in variants.items():
+            with self.subTest(arm=arm):
+                group = [t for t in trials if t["arm"] == arm]
+                row = rows[name]
+                self.assertEqual(len(group), row["n"])
+                self.assertEqual(len({t["task_id"] for t in group}), 10)
+                calls = [c for t in group for c in t["calls"]]
+                final = [c for c in calls if c["call_kind"] == "task"]
+                self.assertEqual(len(final), row["n"])
+                values = row["values"]
+                self.assertEqual(values["promptBytes"], sum(c["prompt_bytes"] for c in final) / row["n"])
+                self.assertEqual(values["totalTokens"], sum(c["tokens"] for c in calls) / row["n"])
+
     def test_actual_site_evidence_when_complete(self):
         evidence = SITE_DIR / "evidence"
         registry_path = evidence / "registry.json"

@@ -2,10 +2,18 @@
   'use strict'
   const $ = selector => document.querySelector(selector)
   const all = selector => [...document.querySelectorAll(selector)]
-  const {skills,flows} = JSON.parse($('#directory').textContent)
-  const match = createRouter({skills,flows})
+  const {skills,flows,revision,discovery} = JSON.parse($('#directory').textContent)
+  const match = createRouter({skills,flows,discovery})
+  const negative = new RegExp(discovery.negative,'i')
   const dialog = $('dialog'), task = $('#task')
   const picked = new Set()
+  const prototypeOnly = new RegExp(discovery.prototypeOnly,'i')
+  const constrained = () => {
+    const q=normalizeTask(task.value)
+    return negative.test(q) || prototypeOnly.test(q)
+  }
+  const workflowIntro = $('#workflows p').textContent
+  const emptyTip = $('#empty p').textContent
   const command = text => 'Terapkan https://vea.manef.dev ' + text
   const taskName = id => id==='code-review' ? 'audit security' : id
   const plain = text => String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -13,6 +21,7 @@
   const categories = ['All',...new Set(Object.values(skills).map(s=>s.group))]
   let active = 'All'
   const timers = new WeakMap()
+  $('.numbers a[href="#review"]').onclick=()=>{$('#review').open=true}
   const box = text => `<div class="command"><code lang="id" id="command">${plain(command(text))}</code>
     <button data-copy="command">Copy</button></div>`
   function display(tag, title, markup) {
@@ -22,7 +31,15 @@
     $('#close').focus({preventScroll:true})
     dialog.scrollTop = 0
   }
+  const core = 'https://github.com/rahmanef63/vea/blob/'+revision+'/'
+  function evidence({scope,test,gap}) {
+    const coverage = scope ? 'Tested scope · <a href="'+core+plain(test)+'">'+plain(scope)+'</a>.' :
+      'Procedure with a self-check. No automated test for this practice is recorded.'
+    return '<h3>Evidence and limits</h3><p>'+coverage+'</p><p>Still to test · '+plain(gap)+'</p>'+
+      '<a href="'+core+'registry/skill-audit.json">Review record · '+revision.slice(0,7)+'</a>'
+  }
   function guide(id, back) {
+    if(constrained() && rows[id].hidden) return task.focus()
     const s = skills[id], security = id==='code-review'
     display(s.group+' / '+id, s.title,
       (back?'<button id="return">← Back to workflow</button>':'') +
@@ -36,6 +53,7 @@
        <h3>${security?'Read-only security audit':plain(s.practice)}</h3>
        <p>${security?'Review access controls, handling of sensitive data, dependencies and configuration. Report severity, file, line, evidence, impact and a minimal fix. Do not request secrets or probe live systems.':plain(s.example)}</p>
        <h3>How to verify</h3><p>${security?'Tie each risk to a safe regression test. Separate confirmed issues from untested assumptions.':plain(s.check)}</p>
+       ${evidence(s.evidence)}
        ${window.VEASourceRefs.render(id)}</details>`)
     if (back) $('#return').onclick=back
   }
@@ -45,6 +63,7 @@
     <h3>Illustrative result</h3><p>${plain(e.sample)}</p><h3>How to check it</h3><p>${plain(e.check)}</p>
     <p class="aside">Written for this brief. It is not a recorded model response.</p></details>`
   function workflow(title, stages, instruction, sample) {
+    if(constrained()) return task.focus()
     const restart=()=>workflow(title,stages,instruction,sample)
     display('Workflow · '+stages.flat().length+' skills',title,
       `<p>Use each result as input for the next step. Skills on the same line can run together.</p>
@@ -62,7 +81,7 @@
   }
   const custom=ids=>workflow('Your workflow',ids.map(id=>[id]),ids.map(taskName).join(' → '))
   function updateSelection() {
-    $('#selection').hidden=!picked.size
+    $('#selection').hidden=constrained()||!picked.size
     $('#selection strong').textContent=picked.size+' selected'
     for (const el of all('article[data-skill]')) {
       const id=el.dataset.skill, present=picked.has(id), add=el.querySelector('.add')
@@ -146,7 +165,24 @@
     for(const id of visible) $('#rows').append(rows[id])
     const suggest=$('#suggest')
     suggest.replaceChildren()
-    if(active==='All'){
+    const limited = constrained()
+    // A previously chosen example must not put a forbidden skill back
+    // on screen. Keep the public guide and ZIP links available.
+    for(const selector of ['.try .command','.examples','#route']) $(selector).hidden=limited
+    $('#try-limits').hidden=!limited
+    // Preserve a manual selection, but do not surface a preselected recipe
+    // or let it be copied while the visitor has an exclusion in the search.
+    $('#recipes').hidden=limited
+    $('#workflows p').textContent=limited ? 'Clear your limits to see complete workflows.' : workflowIntro
+    $('#empty p').textContent=limited ? 'Try one allowed skill by name.' : emptyTip
+    $('#hint').hidden=limited
+    $('#selection').hidden=limited||!picked.size
+    for (const el of Object.values(rows)) el.querySelector('.add').hidden=limited
+    if(limited){
+      // Never interpolate a private search into the clipboard. A generic workflow
+      // could silently reintroduce a step the visitor excluded.
+      suggest.append(make('p',visible.length ? 'Check the skill before copying. The prompt only names it. Add any limits in chat.' : 'Workflows are hidden from search suggestions. Try the name of one allowed skill.'))
+    } else if(active==='All'){
       if(workflows.length && workflows.length+guides.length>1) {
         const ids=[...new Set([...workflows.flatMap(id=>flows[id].stages.flat()),...guides])]
         const terms=[...workflows.map(id=>flows[id].aliases[0]),...guides.map(taskName)]
@@ -192,6 +228,7 @@
   $('.examples button').click()
   search('All')
   function route(){
+    if(location.hash==='#review') $('#review').open=true
     const moved=legacy(location.hash,'/')
     if(moved)return location.replace(moved)
     const [name,id]=location.hash.slice(1).split('/')

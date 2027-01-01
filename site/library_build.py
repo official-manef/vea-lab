@@ -157,6 +157,10 @@ def write_guides(out, texts, skills, flows, version, references):
                     f'It holds its guides in order. [All agents]({BASE}agents/index.md)\n')
     if 'grill-me.md' in references.get('requirements', {}):
         manifest.append('\nOpt-in `/grill-me`: use Requirements and [its decision interview reference]('+BASE+'skills/requirements/references/grill-me.md). Do not load it by default.\n')
+    if 'creative-storytelling.md' in references.get('vea-write-storytelling', {}):
+        manifest.append('\nFor `cerita-kreatif` or `creative-storytelling`, open vea-write-storytelling and '
+                        '[its Indonesian scenes](' + BASE + 'skills/vea-write-storytelling/references/creative-storytelling.md). '
+                        'Keep the reference optional. For social scripts use vea-video-script and vea-write-humanize.\n')
     if 'product-demo.md' in references.get('vea-video-product', {}):
         manifest.append('\nOptional [Video Demo Product recipe]('+BASE+'skills/vea-video-product/references/product-demo.md): '
                         'use video-product for launch story and evidence QA. Do not load this reference by default.\n')

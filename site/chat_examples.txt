@@ -1,5 +1,5 @@
 vea-video-caption|Video & audio|Takarir SRT|Buat SRT dwibahasa. Pada 0–2 detik terdengar “Welcome back”, lalu 2,5–5 detik “Let’s begin”. Bahasa Inggris di atas dan Indonesia di bawah. Keluarkan SRT mentah saja.
-vea-video-script|Video & audio|Naskah video|Tulis naskah Reels 30 detik tentang cara memisahkan sampah kertas dan plastik. Rancang satu aksi visual per kalimat.
+vea-video-script|Video & audio|Naskah video|Tulis naskah Reels 30 detik tentang cara memisahkan sampah kertas dan plastik. Tunjukkan masalahnya dalam waktu kurang dari 3 detik. Pakai bahasa sehari-hari. Rancang satu aksi visual per kalimat.
 vea-video-storyboard|Video & audio|Storyboard|Buat storyboard 15 detik untuk peluncuran kedai kopi. Bagi menjadi lima shot dengan durasi, kamera, aksi, dan transisi.
 vea-video-clip|Video & audio|Klip pendek|Pilih bagian paling kuat untuk klip 12 detik dari transkrip ini. 0–5 dtk pembuka, 5–12 dtk masalah stok, 12–17 dtk akibat stok ganda, 17–23 dtk penutup. Jelaskan potongannya.
 vea-video-product|Video & audio|Video produk|Rencanakan video vertikal 15 detik untuk lampu meja lipat. Perlihatkan ukuran dan engsel tanpa mengarang daya atau ketahanan baterai.
@@ -22,7 +22,7 @@ vea-education-lesson|Pendidikan|Rencana belajar|Buat aktivitas 20 menit untuk me
 vea-education-assessment|Pendidikan|Kuis & rubrik|Buat lima soal pecahan beserta kunci dan penjelasan miskonsepsi untuk setiap opsi salah.
 vea-write-copy|Konten & bisnis|Copywriting|Tulis tiga versi ajakan mencoba kelas menulis gratis 30 menit untuk pemula. Tanpa janji hasil atau kelangkaan palsu.
 vea-write-humanize|Konten & bisnis|Sunting gaya bahasa|Sunting kalimat ini supaya mudah dipahami guru. “Pelaksanaan proses registrasi dapat dilakukan melalui kanal digital yang telah tersedia.”
-vea-write-storytelling|Konten & bisnis|Cerita pengguna|Ubah catatan ini menjadi cerita 120 kata tanpa menambah klaim. Pemilik toko mencatat pesanan dua kali. Tim mencoba satu buku bersama. Angka hasil belum dicatat.
+vea-write-storytelling|Konten & bisnis|Cerita pengguna|Tulis cerita 120 kata. Munculkan lagi satu detail dari awal dengan makna baru. Pertahankan faktanya. Pemilik toko mencatat pesanan dua kali. Tim mencoba satu buku bersama. Angka hasil belum dicatat.
 clear-writing|Konten & bisnis|Tulisan yang jelas|Jelaskan perubahan jadwal kelas dari Rabu pukul 14.00 ke Kamis pukul 16.00 dalam maksimal 50 kata. Tautan tetap sama.
 concise-output|Konten & bisnis|Ringkasan|Ringkas menjadi dua butir. Toko tutup Sabtu, buka lagi Senin pukul 09.00, pesanan lama tetap dikirim Jumat, biaya antar tidak berubah.
 vea-growth-seo|Konten & bisnis|SEO & pencarian|Siapkan judul halaman, deskripsi, dan tiga pertanyaan pembaca untuk panduan membuat takarir SRT Indonesia. Tandai asumsi yang perlu dicek.

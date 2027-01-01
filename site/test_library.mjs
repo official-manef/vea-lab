@@ -31,6 +31,10 @@ for(const [id,s] of Object.entries(directory.skills)) {
     shortIds++
   }
 }
+assert.deepEqual(route('cerita kreatif, naskah sosmed, antislop').guides,
+                 ['vea-write-storytelling', 'vea-video-script', 'vea-write-humanize'])
+assert.deepEqual(route('copywriting tanpa antislop').guides, ['vea-write-copy'])
+assert.ok(!route('JavaScript callback function').matches.includes('vea-write-storytelling'))
 // BM25 may suggest nearby reading, never a selected guide or workflow.
 for (const query of ['please find inconsistent units in this snapshot',
                      'look at duplicate values and units']) {

@@ -141,6 +141,12 @@ assert markdown['continue'] and markdown['headers']['X-Content-Type-Options'] ==
 assert not re.fullmatch(markdown['src'], '/skills/vea-design-ui/references/../open-ui.md')
 assert not (out / 'skills/ui-audit/references/open-ui.md').exists()
 
+story_ref = 'skills/vea-write-storytelling/references/creative-storytelling.md'
+assert story_ref in public_refs and '](https://vea.manef.dev/' + story_ref + ')' in manifest
+assert '](' + story_ref.removeprefix('skills/') + ')' in (out/'skills/vea-write-storytelling.md').read_text()
+assert 'under 3 seconds' in (out/'skills/vea-video-script.md').read_text()
+assert 'Contoh rekaan' in (out/story_ref).read_text()
+
 demo_ref = 'skills/vea-video-product/references/product-demo.md'
 assert demo_ref in public_refs and public_refs[demo_ref] == '89d9e716fc0d6ad8669806d436c95222e2851257ac208f54139e9d0dcbc23b85'
 demo_href = 'https://vea.manef.dev/'+demo_ref

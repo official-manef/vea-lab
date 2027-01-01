@@ -12,8 +12,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
-PUBLIC_CORE_GRAPH = '2ff080604bac628c1bf994a37194d24e3e6052e612eae5ad3220554cae13e603'
-PUBLIC_SOURCE_REGISTRY_SHA256 = '24c5af0353fc5a5eaddaf7993e04b1cde29ede425b43c0478930765b4ac470aa'
+PUBLIC_CORE_GRAPH = '1f3fca7cd5c487ac864eb01e397de4f24fd23c678fc5da089626a7799599f4af'
+PUBLIC_SOURCE_REGISTRY_SHA256 = '1eb3a3d8b7346fc8e3c15ec9c77e2fadc15f06cbb38344f6d9cb4b93c9183bc1'
 # Guides added after the published evidence was frozen. No published result covers them.
 LATER_GUIDES = {'reincarnation'}
 EVIDENCE_REF = '5e5fe57f5e9f2c4ac1e7e06abdb46d505d3bd579'
